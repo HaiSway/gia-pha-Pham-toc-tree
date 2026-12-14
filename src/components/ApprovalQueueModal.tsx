@@ -358,11 +358,13 @@ export const ApprovalQueueModal: React.FC<ApprovalQueueModalProps> = ({
                           {entries.map(([field, delta]) => {
                             const label =
                               FIELD_LABELS[field as CsvColumnKey] || field;
-                            const currentVal = target
-                              ? String((target as any)[field] ?? '')
-                              : '';
-                            const oldVal = String(delta.old ?? '');
-                            const newVal = String(delta.new ?? '');
+                            const displayVal = (v: string) =>
+                              ['id_me', 'id_bo', 'id_chong'].includes(field) && v
+                                ? `${byId.get(v)?.ho_ten ?? v} (${v})`
+                                : v;
+                            const currentVal = displayVal(target ? String((target as any)[field] ?? '') : '');
+                            const oldVal = displayVal(String(delta.old ?? ''));
+                            const newVal = displayVal(String(delta.new ?? ''));
 
                             const isConflict = !isCreateNew && target && currentVal !== oldVal;
                             const chosen = reqResolutions[field] ?? 'use_new';

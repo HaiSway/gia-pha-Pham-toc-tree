@@ -46,6 +46,7 @@ import { TreeControlActions, TreeDisplayControls } from './components/TreeDispla
 import { useGenealogyStore } from './hooks/useGenealogyStore';
 import { CsvColumnKey, Member, MemberChange } from './types/genealogy';
 import { detectDataWarnings, hasOcrWarningText } from './utils/genealogyRules';
+import { motherProposalChange, motherProposalNote } from './utils/motherProposal';
 import { daysLeftLabel, upcomingAnniversaries } from './utils/lunar';
 
 export function App() {
@@ -1201,6 +1202,17 @@ export function App() {
             ? (member, adminName) => store.adminRevokeConfirmation(member, adminName)
             : undefined
         }
+        onProposeChildMother={async (child, motherId, byName) => {
+          const mother = motherId ? (store.members.find((m) => m.id === motherId) ?? null) : null;
+          await store.submitPendingRequest({
+            targetId: child.id,
+            baseVersion: child.version || 1,
+            type: 'gan_me',
+            note: motherProposalNote(child, mother),
+            by: byName,
+            changes: motherProposalChange(child, motherId),
+          });
+        }}
         gioSelected={
           selectedMember ? store.gioSelectedIds.includes(selectedMember.id) : false
         }
