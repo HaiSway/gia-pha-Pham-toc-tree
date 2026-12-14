@@ -523,7 +523,7 @@ export function MemberDetailDrawer({
                     {assignMotherError}
                   </p>
                 )}
-                {role === 'admin' && onAssignChildMother ? (
+                {onAssignChildMother ? (
                   <div className="mt-2 space-y-1.5">
                     {husbandChildren.map((child) => {
                       const currentMother = child.id_me
@@ -538,7 +538,7 @@ export function MemberDetailDrawer({
                           <input
                             type="checkbox"
                             checked={checked}
-                            disabled={assigningChildId === child.id}
+                            disabled={role !== 'admin' || assigningChildId === child.id}
                             onChange={(e) =>
                               void handleAssignMother(child, e.target.checked ? member.id : '')
                             }
