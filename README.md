@@ -36,19 +36,23 @@ giữa khổ; họ đông người cây sẽ trải rộng hơn):
 
 ## Cài đặt từng bước
 
-### 1. Tạo project Supabase
+### 1. Lấy mã nguồn
+
+Lấy mã nguồn: đăng nhập GitHub, bấm Fork ở góc trên phải để có bản riêng (cần bản này để Vercel tự cập nhật). Không dùng GitHub thì bấm Code > Download ZIP.
+
+### 2. Tạo project Supabase
 
 Tạo project mới của riêng dòng họ bạn, chọn vùng gần Việt Nam
 (Singapore). Đặt mật khẩu database và lưu lại cẩn thận.
 
-### 2. Chạy file SQL
+### 3. Chạy file SQL
 
 Mở **SQL Editor → New query**, dán toàn bộ nội dung `supabase/schema.sql`
 và chạy. File này tạo đủ bảng, bucket ảnh `gia-pha-media`, hàm lưu chỉ
 Admin và bật RLS: chưa đăng nhập (anon) không đọc, không ghi được gì;
 Thành viên chỉ đọc + gửi đề xuất; chỉ Admin ghi dữ liệu chính.
 
-### 3. Tạo tài khoản đăng nhập
+### 4. Tạo tài khoản đăng nhập
 
 Trong **Authentication → Sign In / Providers**, tắt "Confirm email" và tắt
 "Allow new users to sign up". Trong **Authentication → Users**, tạo hai
@@ -61,7 +65,7 @@ Tự đặt mật khẩu của riêng bạn (tối thiểu 6 ký tự). Bản n�
 khẩu mặc định ở bất kỳ đâu. Gán vai trò bằng `app_metadata.role`
 (`admin` / `member`) cho từng tài khoản trong Authentication → Users.
 
-### 4. Điền biến môi trường
+### 5. Điền biến môi trường
 
 Sao chép `.env.example` thành `.env` và điền URL + anon/publishable key
 của project Supabase của bạn (Settings → API Keys):
@@ -71,7 +75,7 @@ VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
 ```
 
-### 5. Chạy thử và deploy Vercel
+### 6. Chạy thử và deploy Vercel
 
 ```bash
 npm install
@@ -86,7 +90,7 @@ thêm biến phía server `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
 `RESEND_API_KEY`, `REMINDER_FROM_EMAIL`, `CRON_SECRET` trên Vercel
 (tuyệt đối không tiền tố `VITE_`, không đưa vào code/repo).
 
-### 6. Nạp dữ liệu mẫu, rồi nhập họ của bạn
+### 7. Nạp dữ liệu mẫu, rồi nhập họ của bạn
 
 - Đăng nhập Admin, dùng nút nạp dữ liệu mẫu để xem thử họ "Mẫu"
   (`data/gia-pha-mau.csv`, 23 cột).
