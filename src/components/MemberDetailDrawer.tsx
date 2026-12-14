@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { X, Users, Calendar, MapPin, Phone, ShieldCheck, Cake, Heart, Info, AlertTriangle, Clock, GitBranch, Pencil, UserPlus, HeartHandshake } from 'lucide-react';
 import type { Member, MemberChange, MemberMedia, MemberStory, PendingRequest, UserRole } from '../types/genealogy';
 import { MemberMediaSections } from './MemberMediaSections';
-import { FIELD_LABELS, VAI_TRO_LABELS, TRANG_THAI_LABELS, XAC_NHAN_LABELS } from '../types/genealogy';
+import { VAI_TRO_LABELS, TRANG_THAI_LABELS, XAC_NHAN_LABELS } from '../types/genealogy';
 import { confirmerLabel, untickNote } from '../utils/confirmation';
 import { canRemindGio } from '../utils/gioReminder';
 import { confirmationStatusBadgeClass } from './ConfirmationPage';
@@ -646,27 +646,6 @@ export function MemberDetailDrawer({
             )}
           </section>
 
-          <section>
-            <h3 className="flex items-center gap-1.5 font-bold text-stone-900 mb-2">
-              <Info className="w-4 h-4" /> Toàn bộ trường dữ liệu
-            </h3>
-            <div className="border border-stone-200 rounded-xl overflow-hidden">
-              {(Object.keys(FIELD_LABELS) as (keyof typeof FIELD_LABELS)[]).map((key) => {
-                const value = member[key as keyof Member];
-                return (
-                  <div
-                    key={key}
-                    className="flex gap-2 px-3 py-1.5 border-b border-stone-100 last:border-b-0 odd:bg-white even:bg-stone-50"
-                  >
-                    <span className="w-36 shrink-0 text-stone-500">{FIELD_LABELS[key]}</span>
-                    <span className="font-medium text-stone-900 break-words min-w-0">
-                      {String(value ?? '—')}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
 
           {fetchMemberChanges && (
             <MemberHistorySection
