@@ -29,7 +29,7 @@ import {
   saveEditorName,
   changeContextColumns,
 } from '../utils/changeLog';
-import { reassignThuTuByAge, syncSpouseNoteName } from '../utils/genealogyRules';
+import { reassignThuTuByAge, syncSpouseNoteName, canonicalWifeOfNote, canonicalSpouseLabelNote } from '../utils/genealogyRules';
 import type { SelectedWritePlan } from '../utils/diffCompare';
 import { compressImage, deleteMediaFile, resolveMediaUrls, signedMediaUrl, uploadMediaFile } from '../utils/media';
 import {
@@ -859,7 +859,7 @@ export function useGenealogyStore() {
       const allKnown = new Map([...currentById, ...result]);
       for (const updated of updatedRows) {
         const current = currentById.get(updated.id);
-        if (!current || current.ho_ten.trim() === updated.ho_ten.trim()) continue;
+        if (!current) continue;
         const spouseIds = new Set<string>();
         for (const version of [current, updated]) {
           if (version.vai_tro === 'xuat_dinh') {
@@ -870,12 +870,37 @@ export function useGenealogyStore() {
             spouseIds.add(version.id_chong);
           }
         }
+        // Ghi chú của chính người vừa sửa: vợ thì đoạn "vợ của …" luôn
+        // khớp tên chồng theo id_chong (kể cả khi chỉ sửa tên vợ, hoặc
+        // khôi phục tên chồng từ lịch sử — kéo theo ghi chú phối ngẫu).
+        {
+          const selfBase = result.get(updated.id) ?? updated;
+          let selfNote = selfBase.ghi_chu;
+          if (updated.vai_tro === 'vo_dau' && updated.id_chong) {
+            const husband = allKnown.get(updated.id_chong);
+            if (husband) {
+              selfNote = canonicalSpouseLabelNote(
+                canonicalWifeOfNote(selfNote, husband.ho_ten), 'Chồng', husband.ho_ten);
+            }
+          }
+          if (selfNote !== selfBase.ghi_chu) {
+            result.set(updated.id, { ...selfBase, ghi_chu: selfNote });
+          }
+        }
         for (const spouseId of spouseIds) {
           if (spouseId === updated.id) continue;
           if (replaceAll && !result.has(spouseId)) continue;
           const base = result.get(spouseId) ?? currentById.get(spouseId);
           if (!base) continue;
-          const syncedNote = syncSpouseNoteName(base.ghi_chu, current.ho_ten, updated.ho_ten);
+          let syncedNote = syncSpouseNoteName(base.ghi_chu, current.ho_ten, updated.ho_ten);
+          // Chuẩn hoá theo quan hệ thật: ghi chú vợ khớp tên chồng mới
+          // dù đang ghi tên trung gian sai; ghi chú chồng khớp tên vợ mới.
+          if (base.vai_tro === 'vo_dau' && base.id_chong === updated.id) {
+            syncedNote = canonicalSpouseLabelNote(
+              canonicalWifeOfNote(syncedNote, updated.ho_ten), 'Chồng', updated.ho_ten);
+          } else if (updated.vai_tro === 'vo_dau' && updated.id_chong === base.id) {
+            syncedNote = canonicalSpouseLabelNote(syncedNote, 'Vợ', updated.ho_ten);
+          }
           if (syncedNote === base.ghi_chu) continue;
           result.set(spouseId, {
             ...base,

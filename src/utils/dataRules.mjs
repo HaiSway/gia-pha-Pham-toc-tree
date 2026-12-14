@@ -1,4 +1,4 @@
-// Kiểm tra dữ liệu tự động R1–R8 (mục 3 cải tiến 12/12/2026).
+// Kiểm tra dữ liệu tự động R1–R9 (mục 3 cải tiến 12/12/2026).
 // Module dùng chung cho app (import qua dataRules.d.ts), script
 // scripts/validate-csv.mjs và bước kiểm tra trước khi xuất/in.
 // Thuần logic, không phụ thuộc React/Supabase: nhận mảng member dạng
@@ -21,6 +21,7 @@ export const DATA_RULES = [
   { code: 'R6', level: 'warn', label: 'Năm mất ≥ năm sinh; con sinh khi bố ≥ 15 tuổi, không quá 1 năm sau khi bố mất' },
   { code: 'R7', level: 'block', label: 'Không vòng lặp bố–con' },
   { code: 'R8', level: 'block', label: 'Số liệu đầu trang/ảnh in khớp members tại lúc in' },
+  { code: 'R9', level: 'warn', label: 'Ghi chú "vợ của …" khớp tên chồng theo id_chong' },
 ];
 
 const RULE_LEVEL = Object.fromEntries(DATA_RULES.map((r) => [r.code, r.level]));
@@ -151,6 +152,19 @@ export function checkDataRules(members, opts = {}) {
           push('R2', m, `Chồng ${husband.ho_ten} (${husband.id}) không phải xuat_dinh.`);
         else if (num(husband.doi) !== doi)
           push('R3', m, `Đời vợ (${doi}) lệch đời chồng ${husband.ho_ten} (${num(husband.doi)}).`);
+        // R9: ghi chú "vợ của X" phải khớp tên chồng theo id_chong
+        // (so không phân biệt hoa/thường; đuôi năm sinh chồng được giữ).
+        if (husband) {
+          const note = String(m.ghi_chu ?? '').normalize('NFC');
+          const seg = note.match(/vợ của\s+([^;.\n,]+)/i)?.[1]?.trim();
+          if (seg) {
+            const segUp = seg.toLocaleUpperCase('vi-VN');
+            const husUp = String(husband.ho_ten ?? '').normalize('NFC').trim().toLocaleUpperCase('vi-VN');
+            if (husUp && segUp !== husUp && !segUp.startsWith(husUp + ' ') && !segUp.startsWith(husUp + '(')) {
+              push('R9', m, `Ghi chú ghi "vợ của ${seg}" nhưng chồng theo id_chong là ${husband.ho_ten} — ghi chú lệch tên chồng.`);
+            }
+          }
+        }
       }
     } else if (doi > 1) {
       if (!m.id_bo) {

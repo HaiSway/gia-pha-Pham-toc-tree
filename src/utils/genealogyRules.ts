@@ -516,6 +516,44 @@ export function syncSpouseNoteName(note: string, oldName: string, newName: strin
   return next;
 }
 
+/**
+ * Chuẩn hoá đoạn "vợ của X" trong ghi chú theo tên chồng đúng (theo id_chong),
+ * bất kể X đang ghi tên cũ/sai nào (ca D3_003_V1 14/12/2026: khôi phục tên
+ * chồng nhưng ghi chú vợ còn tên trung gian sai nên thay tên cũ->mới không
+ * chữa được). Giữ phần đuôi sau tên đúng (vd năm sinh chồng "… 1999").
+ */
+export function canonicalWifeOfNote(note: string, husbandName: string): string {
+  const husband = normalizeHoTen(husbandName);
+  if (!note || !husband) return note;
+  const variants = [...new Set([husband, titleCaseName(husband), husband.toLocaleLowerCase('vi-VN')])];
+  return note.replace(/(vợ của\s+)([^;.\n,]+)/gi, (whole, prefix: string, segment: string) => {
+    const seg = segment.trim();
+    for (const v of variants) {
+      if (seg === v) return prefix + husband;
+      if (seg.startsWith(v + ' ') || seg.startsWith(v + '(')) {
+        return prefix + husband + seg.slice(v.length);
+      }
+    }
+    const year = seg.match(/\s+((?:1[6-9]|20)\d{2})$/);
+    return prefix + husband + (year ? ' ' + year[1] : '');
+  });
+}
+
+/** Chuẩn hoá đoạn "Chồng: X" / "Vợ: X" trong ghi chú theo tên phối ngẫu đúng. */
+export function canonicalSpouseLabelNote(note: string, label: 'Chồng' | 'Vợ', spouseName: string): string {
+  const spouse = normalizeHoTen(spouseName);
+  if (!note || !spouse) return note;
+  const re = new RegExp('(' + label + ':\\s*)([^;.\\n,]+)', 'gi');
+  return note.replace(re, (_whole, prefix: string, segment: string) => {
+    const seg = segment.trim();
+    const year = seg.match(/\s+((?:1[6-9]|20)\d{2})$/);
+    const startsRight = [spouse, titleCaseName(spouse)].some(
+      (v) => seg === v || seg.startsWith(v + ' ') || seg.startsWith(v + '('),
+    );
+    return prefix + spouse + (startsRight ? seg.slice(spouse.length) : year ? ' ' + year[1] : '');
+  });
+}
+
 export { calculateVietnameseKinship } from './kinship';
 export type { KinshipResult } from './kinship';
 
