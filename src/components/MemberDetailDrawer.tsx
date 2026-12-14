@@ -95,6 +95,7 @@ export function MemberDetailDrawer({
 }: Props) {
   const [avatarZoom, setAvatarZoom] = useState(false);
   const [assigningChildId, setAssigningChildId] = useState<string | null>(null);
+  const [assignMotherError, setAssignMotherError] = useState('');
   const [branchLinkCopied, setBranchLinkCopied] = useState(false);
   const [confirmName, setConfirmName] = useState(() => {
     try {
@@ -171,10 +172,13 @@ export function MemberDetailDrawer({
   const handleAssignMother = async (child: Member, motherId: string) => {
     if (!onAssignChildMother || assigningChildId) return;
     setAssigningChildId(child.id);
+    setAssignMotherError('');
     try {
       await onAssignChildMother(child, motherId);
-    } catch {
-      // Store đã hiện toast lỗi.
+    } catch (err) {
+      setAssignMotherError(
+        err instanceof Error ? err.message : 'Không lưu được gán mẹ, anh thử lại giúp em.',
+      );
     } finally {
       setAssigningChildId(null);
     }
@@ -509,6 +513,16 @@ export function MemberDetailDrawer({
                   Các con của mẹ này
                   {role === 'admin' ? ' (tích để gán mẹ, bỏ tích để gỡ)' : ''}
                 </p>
+                {role !== 'admin' && (
+                  <p className="mt-1 text-base text-amber-800">
+                    Chọn con cho mẹ này cần đăng nhập Admin. Đang đăng nhập Thành viên thì chỉ xem được.
+                  </p>
+                )}
+                {assignMotherError && (
+                  <p className="mt-2 rounded-lg bg-red-50 border border-red-200 px-2.5 py-2 text-base text-red-800">
+                    {assignMotherError}
+                  </p>
+                )}
                 {role === 'admin' && onAssignChildMother ? (
                   <div className="mt-2 space-y-1.5">
                     {husbandChildren.map((child) => {
@@ -528,7 +542,7 @@ export function MemberDetailDrawer({
                             onChange={(e) =>
                               void handleAssignMother(child, e.target.checked ? member.id : '')
                             }
-                            className="mt-0.5 w-4 h-4 accent-red-800 cursor-pointer disabled:opacity-50"
+                            className="mt-0.5 w-6 h-6 shrink-0 accent-red-800 cursor-pointer disabled:opacity-50"
                           />
                           <span className="min-w-0">
                             <span className="font-semibold text-stone-900">
