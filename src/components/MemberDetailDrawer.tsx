@@ -38,8 +38,8 @@ interface Props {
   onDeleteStory?: (story: MemberStory) => Promise<void>;
   /** Admin: gán/gỡ mẹ cho một người con (id_me). */
   onAssignChildMother?: (child: Member, motherId: string) => Promise<void>;
-  /** Thành viên: gửi đề xuất gán/gỡ mẹ chờ Admin xác nhận. */
-  onProposeChildMother?: (child: Member, motherId: string, byName: string) => Promise<void>;
+  /** Thành viên: tích chọn + xác nhận thông tin, áp dụng gán/gỡ mẹ ngay. */
+  onConfirmChildMother?: (mother: Member, changes: { child: Member; motherId: string }[], byName: string) => Promise<void>;
   showToast?: (message: string, tone?: 'success' | 'error' | 'info') => void;
   onClose: () => void;
   onNavigateToMember: (m: Member) => void;
@@ -79,7 +79,7 @@ export function MemberDetailDrawer({
   onSaveStory,
   onDeleteStory,
   onAssignChildMother,
-  onProposeChildMother,
+  onConfirmChildMother,
   showToast,
   onClose,
   onNavigateToMember,
@@ -194,20 +194,18 @@ export function MemberDetailDrawer({
     return draft !== undefined && draft !== (child.id_me === member.id);
   });
   const handleProposeMother = async () => {
-    if (!onProposeChildMother || proposingMother) return;
+    if (!onConfirmChildMother || proposingMother) return;
     const byName = confirmName.trim();
-    if (!byName) { setAssignMotherError('Vui lòng gõ họ tên người đề xuất trước khi gửi.'); return; }
+    if (!byName) { setAssignMotherError('Vui lòng gõ họ tên người xác nhận trước khi xác nhận.'); return; }
     if (!motherDraftChanges.length) return;
     setProposingMother(true); setAssignMotherError(''); setProposeMotherDone('');
     try {
       localStorage.setItem('gia_pha_xac_nhan_name_v1', byName);
-      for (const child of motherDraftChanges) {
-        await onProposeChildMother(child, motherDraft[child.id] ? member.id : '', byName);
-      }
+      await onConfirmChildMother(member, motherDraftChanges.map((child) => ({ child, motherId: motherDraft[child.id] ? member.id : '' })), byName);
       setMotherDraft({});
-      setProposeMotherDone(`Đã gửi ${motherDraftChanges.length} đề xuất chọn con vào hàng chờ. Admin xác nhận duyệt mới áp dụng.`);
+      setProposeMotherDone(`Đã xác nhận và áp dụng ngay ${motherDraftChanges.length} thay đổi gán con. Nhật ký đã ghi người xác nhận: ${byName}.`);
     } catch (err) {
-      setAssignMotherError(err instanceof Error ? err.message : 'Không gửi được đề xuất, anh thử lại giúp em.');
+      setAssignMotherError(err instanceof Error ? err.message : 'Không áp dụng được gán con, anh thử lại giúp em.');
     } finally { setProposingMother(false); }
   };
   const wives =
@@ -538,15 +536,15 @@ export function MemberDetailDrawer({
               <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3">
                 <p className="font-bold text-stone-900">
                   Các con của mẹ này
-                  {role === 'admin' ? ' (Admin tích để gán/gỡ ngay)' : role === 'member' ? ' (tích chọn rồi gửi đề xuất, Admin xác nhận mới áp dụng)' : ''}
+                  {role === 'admin' ? ' (Admin tích để gán/gỡ ngay)' : role === 'member' ? ' (tích chọn rồi xác nhận thông tin, áp dụng ngay)' : ''}
                 </p>
                 {role === 'member' && (
                   <p className="mt-1 text-base text-amber-800">
-                    Thành viên tích chọn các con của mẹ này rồi bấm gửi đề xuất. Đề xuất vào hàng chờ, Admin xác nhận duyệt mới áp dụng.
+                    Thành viên tích chọn các con của mẹ này, gõ họ tên rồi bấm xác nhận thông tin. Gán con áp dụng ngay, nhật ký ghi người xác nhận.
                   </p>
                 )}
                 {role === 'guest' && (
-                  <p className="mt-1 text-base text-amber-800">Đăng nhập Thành viên để đề xuất chọn con, hoặc Admin để sửa trực tiếp.</p>
+                  <p className="mt-1 text-base text-amber-800">Đăng nhập Thành viên để tích chọn và xác nhận gán con, hoặc Admin để sửa trực tiếp.</p>
                 )}
                 {proposeMotherDone && <p className="mt-2 rounded-lg bg-emerald-50 border border-emerald-200 px-2.5 py-2 text-base text-emerald-800">{proposeMotherDone}</p>}
                 {assignMotherError && (
@@ -570,7 +568,7 @@ export function MemberDetailDrawer({
                           <input
                             type="checkbox"
                             checked={checked}
-                            disabled={(role !== 'admin' && role !== 'member') || assigningChildId === child.id || proposingMother || (role === 'member' && !!pendingMother)}
+                            disabled={(role !== 'admin' && role !== 'member') || assigningChildId === child.id || proposingMother}
                             onChange={(e) => {
                               if (role === 'admin') void handleAssignMother(child, e.target.checked ? member.id : '');
                               else setMotherDraft((prev) => ({ ...prev, [child.id]: e.target.checked }));
@@ -585,13 +583,13 @@ export function MemberDetailDrawer({
                             </span>
                             <span className="block text-base text-stone-500">
                               {pendingMother
-                                ? `Đang chờ Admin xác nhận đề xuất ${String(pendingMother.changes.id_me?.new ?? '') === member.id ? 'gán cho mẹ này' : 'gỡ/chuyển mẹ'} của ${pendingMother.by}`
+                                ? `Có đề xuất cũ đang chờ của ${pendingMother.by} — tích chọn và xác nhận tại đây sẽ áp dụng ngay`
                                 : role === 'member' && motherDraft[child.id] !== undefined && motherDraft[child.id] !== (child.id_me === member.id)
-                                  ? (checked ? 'Sẽ đề xuất gán cho mẹ này — chưa áp dụng' : 'Sẽ đề xuất gỡ mẹ này — chưa áp dụng')
+                                  ? (checked ? 'Sẽ gán cho mẹ này khi bấm xác nhận' : 'Sẽ gỡ mẹ này khi bấm xác nhận')
                                   : checked
                                     ? 'Đang gán cho mẹ này'
                                     : currentMother
-                                      ? `Đang gán mẹ: ${currentMother.ho_ten} — tích sẽ ${role === 'admin' ? 'chuyển' : 'đề xuất chuyển'} sang mẹ này`
+                                      ? `Đang gán mẹ: ${currentMother.ho_ten} — tích sẽ chuyển sang mẹ này`
                                       : 'Chưa gán mẹ'}
                             </span>
                           </span>
@@ -600,11 +598,11 @@ export function MemberDetailDrawer({
                     })}
                   </div>
                 ) : null}
-                {role === 'member' && onProposeChildMother && (
+                {role === 'member' && onConfirmChildMother && (
                   <div className="mt-3 space-y-2">
-                    <input value={confirmName} onChange={(e) => setConfirmName(e.target.value)} placeholder="Họ tên người đề xuất" aria-label="Họ tên người đề xuất chọn con" className="w-full px-3 py-2.5 rounded-lg border-2 border-amber-400 bg-white text-base" />
+                    <input value={confirmName} onChange={(e) => setConfirmName(e.target.value)} placeholder="Họ tên người xác nhận" aria-label="Họ tên người xác nhận gán con" className="w-full px-3 py-2.5 rounded-lg border-2 border-amber-400 bg-white text-base" />
                     <button type="button" disabled={!motherDraftChanges.length || proposingMother} onClick={() => void handleProposeMother()} className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-red-800 text-white font-bold disabled:opacity-40 cursor-pointer">
-                      {proposingMother ? 'Đang gửi đề xuất…' : `Gửi đề xuất chọn con (${motherDraftChanges.length}) — chờ Admin xác nhận`}
+                      {proposingMother ? 'Đang áp dụng…' : `Xác nhận thông tin gán con (${motherDraftChanges.length}) — áp dụng ngay`}
                     </button>
                   </div>
                 )}

@@ -235,7 +235,8 @@ export type ChangeSource =
   | 'undo'
   | 'create'
   | 'delete'
-  | 'xac_nhan';
+  | 'xac_nhan'
+  | 'member_confirm';
 
 export const CHANGE_SOURCE_LABELS: Record<ChangeSource, string> = {
   admin_direct: 'Admin sửa trực tiếp',
@@ -245,6 +246,7 @@ export const CHANGE_SOURCE_LABELS: Record<ChangeSource, string> = {
   create: 'Thêm người mới',
   delete: 'Xóa người',
   xac_nhan: 'Xác nhận cả họ',
+  member_confirm: 'Thành viên xác nhận',
 };
 
 /**

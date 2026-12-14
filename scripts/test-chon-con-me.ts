@@ -1,9 +1,11 @@
-import { motherProposalChange, motherProposalNote, pendingMotherProposal } from '../src/utils/motherProposal.ts';
+import { motherConfirmNote, motherConfirmRows } from '../src/utils/motherProposal.ts';
 let pass=0; const ok=(c,m)=>{if(!c) throw new Error(m); pass++;};
-const child={id:'D6_001',ho_ten:'CON',id_me:''}; const mother={id:'D5_006_V2',ho_ten:'ME'};
-ok(motherProposalChange(child,mother.id).id_me.new===mother.id,'gan');
-ok(motherProposalChange({...child,id_me:mother.id},'').id_me.new==='','go');
-ok(motherProposalNote(child,mother).includes('Chờ Admin xác nhận'),'note');
-ok(pendingMotherProposal([{status:'PENDING',target_id:child.id,changes:{id_me:{old:'',new:mother.id}}}],child.id),'pending');
-ok(!pendingMotherProposal([{status:'APPROVED',target_id:child.id,changes:{id_me:{old:'',new:mother.id}}}],child.id),'approved not pending');
+const child={id:'D6_001',ho_ten:'CON A',id_me:''}; const child2={id:'D6_002',ho_ten:'CON B',id_me:'D5_006_V2'}; const mother={id:'D5_006_V2',ho_ten:'ME'};
+const rows=motherConfirmRows([{child,motherId:mother.id},{child:child2,motherId:''}]);
+ok(rows[0].id_me===mother.id,'gan ngay');
+ok(rows[1].id_me==='','go ngay');
+const note=motherConfirmNote(mother,[{child,motherId:mother.id},{child:child2,motherId:''}],'Nguyen Van X');
+ok(note.includes('Thành viên xác nhận thông tin'),'note xac nhan');
+ok(note.includes('Người xác nhận: Nguyen Van X'),'note nguoi xac nhan');
+ok(!note.includes('Chờ Admin'),'khong cho admin');
 console.log(`test-chon-con-me: ${pass}/${pass} PASS`);
