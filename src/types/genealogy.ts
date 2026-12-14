@@ -191,14 +191,14 @@ export interface UndoAction {
 }
 
 export const FIELD_LABELS: Record<CsvColumnKey, string> = {
-  id: 'Mã định danh (ID)',
+  id: 'Hồ sơ',
   ho_ten: 'Họ và tên',
   vai_tro: 'Vai trò',
   gioi_tinh: 'Giới tính',
   doi: 'Đời thứ',
-  id_bo: 'Mã Bố (id_bo)',
-  id_chong: 'Mã Chồng (id_chong)',
-  thu_tu: 'Thứ tự (thu_tu)',
+  id_bo: 'Bố',
+  id_chong: 'Chồng',
+  thu_tu: 'Thứ tự',
   trang_thai: 'Trạng thái',
   nam_sinh: 'Năm / Ngày sinh',
   ngay_mat: 'Ngày / Năm mất',
@@ -213,7 +213,7 @@ export const FIELD_LABELS: Record<CsvColumnKey, string> = {
   dia_chi: 'Địa chỉ cư trú',
   ghi_chu: 'Ghi chú',
   chua_xac_minh: 'Chưa xác minh (hiện dấu "?")',
-  id_me: 'Mẹ (id)',
+  id_me: 'Mẹ',
 };
 
 export const VAI_TRO_LABELS: Record<VaiTro, string> = {

@@ -368,8 +368,7 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
               Gửi Đề Xuất Cập Nhật Thông Tin Gia Phả
             </h2>
             <p className="text-xs text-red-100/90">
-              Đối tượng gốc: <strong>{targetMember.ho_ten}</strong> (Đời {targetMember.doi} •{' '}
-              {targetMember.id})
+              Đối tượng gốc: <strong>{targetMember.ho_ten}</strong> (Đời {targetMember.doi})
             </p>
           </div>
           <button
@@ -578,15 +577,6 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                       className="w-full px-2.5 py-1.5 border border-stone-300 rounded-lg bg-white"
                     />
                   </div>
-                  <div>
-                    <label className="block font-semibold text-stone-700 mb-1">Mã ID tự động</label>
-                    <input
-                      type="text"
-                      readOnly
-                      value={String(draft.id ?? '')}
-                      className="w-full px-2.5 py-1.5 border border-stone-200 rounded-lg bg-stone-100 font-mono"
-                    />
-                  </div>
                 </div>
               )}
 
@@ -604,15 +594,6 @@ export const ProposalModal: React.FC<ProposalModalProps> = ({
                         setDraft((prev) => ({ ...prev, thu_tu: Number(e.target.value) || 1 }))
                       }
                       className="w-full px-2.5 py-1.5 border border-stone-300 rounded-lg bg-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-stone-700 mb-1">Mã ID tự động</label>
-                    <input
-                      type="text"
-                      readOnly
-                      value={String(draft.id ?? '')}
-                      className="w-full px-2.5 py-1.5 border border-stone-200 rounded-lg bg-stone-200 font-mono"
                     />
                   </div>
                 </div>

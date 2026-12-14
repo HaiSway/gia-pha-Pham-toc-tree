@@ -272,8 +272,7 @@ export function MemberDetailDrawer({
               </p>
               <p className="text-base text-white/85">
                 {member.gioi_tinh === 'Nam' ? 'Nam' : 'Nữ'} • Thứ tự:{' '}
-                {member.vai_tro === 'vo_dau' ? `Vợ thứ ${member.thu_tu}` : `Con thứ ${member.thu_tu}`} •{' '}
-                <span className="font-mono">ID: {member.id}</span>
+                {member.vai_tro === 'vo_dau' ? `Vợ thứ ${member.thu_tu}` : `Con thứ ${member.thu_tu}`}
               </p>
             </div>
           </div>

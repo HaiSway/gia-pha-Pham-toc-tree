@@ -95,7 +95,7 @@ export const AdminDirectEditModal: React.FC<AdminDirectEditModalProps> = ({
     try {
       await onSave(
         draft,
-        isNew ? `Thêm mới ${draft.ho_ten} (${draft.id})` : `Sửa trực tiếp ${draft.ho_ten} (${draft.id})`,
+        isNew ? `Thêm mới ${draft.ho_ten}` : `Sửa trực tiếp ${draft.ho_ten}`,
         { confirmedBy: confirmedByWithBypass, changedBy: editorName.trim() },
       );
       onClose();
@@ -138,7 +138,7 @@ export const AdminDirectEditModal: React.FC<AdminDirectEditModalProps> = ({
             onReasonsChange={setBypassReasons}
           />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {CSV_COLUMNS.map((col) => {
+            {CSV_COLUMNS.filter((col) => col !== 'id').map((col) => {
               const label = FIELD_LABELS[col];
               const spanFull = col === 'ghi_chu' || col === 'dia_chi';
 
@@ -230,12 +230,12 @@ export const AdminDirectEditModal: React.FC<AdminDirectEditModalProps> = ({
                       <option value="">-- Chưa rõ / chưa gán mẹ --</option>
                       {currentMother && (
                         <option value={currentMother.id}>
-                          {currentMother.ho_ten} ({currentMother.id}) — hiện tại, không phải vợ của bố
+                          {currentMother.ho_ten} — hiện tại, không phải vợ của bố
                         </option>
                       )}
                       {motherCandidates.map((c) => (
                         <option key={c.id} value={c.id}>
-                          {c.ho_ten} ({c.id}){c.nam_sinh ? ` • sinh ${c.nam_sinh}` : ''}
+                          {c.ho_ten}{c.nam_sinh ? ` • sinh ${c.nam_sinh}` : ''}
                         </option>
                       ))}
                     </select>
@@ -294,7 +294,7 @@ export const AdminDirectEditModal: React.FC<AdminDirectEditModalProps> = ({
                       <option value="">-- Chưa nối / Trống --</option>
                       {candidates.map((c) => (
                         <option key={c.id} value={c.id}>
-                          [Đời {c.doi}] {c.ho_ten} ({c.id})
+                          [Đời {c.doi}] {c.ho_ten}
                           {col === 'id_bo' && c.vai_tro === 'con_gai' ? ' — mẹ (nối theo mẹ)' : ''}
                         </option>
                       ))}
@@ -350,16 +350,11 @@ export const AdminDirectEditModal: React.FC<AdminDirectEditModalProps> = ({
                   <label className="block font-bold text-stone-700 mb-1">{label}</label>
                   <input
                     type="text"
-                    readOnly={col === 'id' && !isNew}
                     value={String(draft[col] ?? '')}
                     onChange={(e) =>
                       setDraft((prev) => (prev ? { ...prev, [col]: e.target.value } : prev))
                     }
-                    className={`w-full px-2.5 py-1.5 border rounded-lg ${
-                      col === 'id' && !isNew
-                        ? 'bg-stone-100 border-stone-200 font-mono'
-                        : 'bg-white border-stone-300'
-                    }`}
+                    className="w-full px-2.5 py-1.5 border rounded-lg bg-white border-stone-300"
                   />
                 </div>
               );

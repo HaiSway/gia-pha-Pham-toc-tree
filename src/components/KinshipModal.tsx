@@ -124,7 +124,7 @@ export const KinshipModal: React.FC<KinshipModalProps> = ({
               >
                 {optionsA.map((m) => (
                   <option key={m.id} value={m.id}>
-                    [Đời {m.doi}] {m.ho_ten} {m.nam_sinh ? `(${m.nam_sinh})` : ''} - {m.id}
+                    [Đời {m.doi}] {m.ho_ten} {m.nam_sinh ? `(${m.nam_sinh})` : ''}
                   </option>
                 ))}
               </select>
@@ -147,7 +147,7 @@ export const KinshipModal: React.FC<KinshipModalProps> = ({
               >
                 {optionsB.map((m) => (
                   <option key={m.id} value={m.id}>
-                    [Đời {m.doi}] {m.ho_ten} {m.nam_sinh ? `(${m.nam_sinh})` : ''} - {m.id}
+                    [Đời {m.doi}] {m.ho_ten} {m.nam_sinh ? `(${m.nam_sinh})` : ''}
                   </option>
                 ))}
               </select>

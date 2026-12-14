@@ -317,7 +317,7 @@ export function App() {
           setSearchQuery(e.target.value);
           setSearchDropdownOpen(true);
         }}
-        placeholder="Tìm họ tên, mã ID, năm sinh, ngày giỗ..."
+        placeholder="Tìm họ tên, năm sinh, ngày giỗ..."
         className={
           variant === 'header'
             ? 'w-full pl-9 pr-8 py-1.5 rounded-xl bg-red-950/70 border border-amber-300/35 text-xs sm:text-sm text-white placeholder:text-amber-200/55 focus:outline-none focus:ring-2 focus:ring-amber-400'
@@ -363,7 +363,7 @@ export function App() {
                 <div className="min-w-0">
                   <div className="font-bold text-xs text-stone-900 truncate">{m.ho_ten}</div>
                   <div className="text-[11px] text-stone-500 truncate">
-                    Đời {m.doi} • {m.id}
+                    Đời {m.doi}
                     {m.nam_sinh ? `• Sinh: ${m.nam_sinh}` : ''}
                     {m.ngay_gio_am ? `• Giỗ: ${m.ngay_gio_am} ÂL` : ''}
                   </div>

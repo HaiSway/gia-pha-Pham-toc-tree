@@ -149,7 +149,7 @@ export function detectDataWarnings(members: Member[]): DataWarning[] {
           memberName: m.ho_ten,
           doi: m.doi,
           vaiTro: m.vai_tro,
-          message: `Thẻ Vợ / Con dâu chưa gắn Mã Chồng (id_chong).`,
+          message: `Thẻ Vợ / Con dâu chưa nối chồng.`,
         });
       } else {
         const husband = byId.get(m.id_chong);
@@ -161,7 +161,7 @@ export function detectDataWarnings(members: Member[]): DataWarning[] {
             memberName: m.ho_ten,
             doi: m.doi,
             vaiTro: m.vai_tro,
-            message: `Mã chồng "${m.id_chong}" không tồn tại trong danh sách.`,
+            message: `Mã chồng "người thân" không tồn tại trong danh sách.`,
           });
         } else if (husband.vai_tro !== 'xuat_dinh') {
           warnings.push({
@@ -171,7 +171,7 @@ export function detectDataWarnings(members: Member[]): DataWarning[] {
             memberName: m.ho_ten,
             doi: m.doi,
             vaiTro: m.vai_tro,
-            message: `Mã chồng "${m.id_chong}" (${husband.ho_ten}) không phải thẻ Suất đinh.`,
+            message: `Mã chồng "người thân" (người thân) không phải thẻ Suất đinh.`,
           });
         } else if (husband.doi !== m.doi) {
           warnings.push({
@@ -198,7 +198,7 @@ export function detectDataWarnings(members: Member[]): DataWarning[] {
             memberName: m.ho_ten,
             doi: m.doi,
             vaiTro: m.vai_tro,
-            message: `Mã Bố "${m.id_bo}" không tồn tại trong danh sách.`,
+            message: `Người thân đã chọn không tồn tại hoặc không đúng vai trò.`,
           });
         } else if (father.vai_tro !== 'xuat_dinh' && !isMotherLink(father)) {
           warnings.push({
@@ -208,7 +208,7 @@ export function detectDataWarnings(members: Member[]): DataWarning[] {
             memberName: m.ho_ten,
             doi: m.doi,
             vaiTro: m.vai_tro,
-            message: `Mã Bố "${m.id_bo}" (${father.ho_ten}) không phải thẻ Suất đinh.`,
+            message: `Người thân đã chọn không tồn tại hoặc không đúng vai trò.`,
           });
         } else if (father.doi !== m.doi - 1) {
           warnings.push({
@@ -236,7 +236,7 @@ export function detectDataWarnings(members: Member[]): DataWarning[] {
           memberName: m.ho_ten,
           doi: m.doi,
           vaiTro: m.vai_tro,
-          message: `Mã Mẹ "${m.id_me}" không tồn tại trong danh sách.`,
+          message: `Người thân đã chọn không tồn tại hoặc không đúng vai trò.`,
         });
       } else if (mother.vai_tro === 'vo_dau') {
         if (mother.doi !== m.doi - 1) {
@@ -257,7 +257,7 @@ export function detectDataWarnings(members: Member[]): DataWarning[] {
             memberName: m.ho_ten,
             doi: m.doi,
             vaiTro: m.vai_tro,
-            message: `Mẹ ${mother.ho_ten} không phải vợ của bố (id_bo "${m.id_bo || '(trống)'}") — kiểm tra lại gán mẹ.`,
+            message: `Mẹ ${mother.ho_ten} không phải vợ của bố — kiểm tra lại gán mẹ.`,
           });
         }
       } else if (!(mother.vai_tro === 'con_gai' && m.id_bo === mother.id)) {
@@ -268,7 +268,7 @@ export function detectDataWarnings(members: Member[]): DataWarning[] {
           memberName: m.ho_ten,
           doi: m.doi,
           vaiTro: m.vai_tro,
-          message: `Mã Mẹ "${m.id_me}" (${mother.ho_ten}) phải là Vợ/Con dâu hoặc mẹ con gái nối theo mẹ.`,
+          message: `Người thân đã chọn không tồn tại hoặc không đúng vai trò.`,
         });
       }
     }
@@ -310,10 +310,10 @@ export function validateNewMember(
     }
     const husband = byId.get(data.id_chong.trim());
     if (!husband) {
-      return { ok: false, error: `Mã Chồng "${data.id_chong}" không tồn tại.` };
+      return { ok: false, error: `Người thân đã chọn không tồn tại.` };
     }
     if (husband.vai_tro !== 'xuat_dinh') {
-      return { ok: false, error: 'Mã Chồng phải là thẻ Suất đinh.' };
+      return { ok: false, error: 'Chồng phải là suất đinh.' };
     }
     if (husband.doi !== data.doi) {
       return {
@@ -323,14 +323,14 @@ export function validateNewMember(
     }
   } else {
     if (!data.id_bo.trim()) {
-      return { ok: false, error: 'Suất đinh / Con gái bắt buộc phải có Mã Bố (id_bo).' };
+      return { ok: false, error: 'Suất đinh / Con gái bắt buộc phải nối bố/mẹ.' };
     }
     const father = byId.get(data.id_bo.trim());
     if (!father) {
-      return { ok: false, error: `Mã Bố "${data.id_bo}" không tồn tại.` };
+      return { ok: false, error: `Người thân đã chọn không tồn tại.` };
     }
     if (father.vai_tro !== 'xuat_dinh' && !isMotherLink(father)) {
-      return { ok: false, error: 'Mã Bố phải là thẻ Suất đinh (hoặc mẹ, trong trường hợp nối theo mẹ đã xác nhận).' };
+      return { ok: false, error: 'Bố phải là suất đinh (hoặc mẹ, trong trường hợp nối theo mẹ đã xác nhận).' };
     }
     if (father.doi !== data.doi - 1) {
       return {
@@ -468,7 +468,7 @@ export function getFamilyRelations(members: Member[], memberId: string): FamilyR
   } else if (member.vai_tro === 'vo_dau' && member.id_chong) {
     spouse = byId.get(member.id_chong) ?? null;
   }
-  // Con của một người: suất đinh/con_gai theo id_bo (cây vẫn nhóm theo bố);
+  // Con của một người: suất đinh/con_gai theo bố/mẹ (cây vẫn nhóm theo bố);
   // vợ/con dâu theo id_me (các con đã gán mẹ là người này).
   const children = members
     .filter((m) => (member.vai_tro === 'vo_dau' ? m.id_me === member.id : m.id_bo === member.id))

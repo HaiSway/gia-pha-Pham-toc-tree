@@ -162,7 +162,7 @@ export const LunarCalendarModal: React.FC<LunarCalendarModalProps> = ({
                             {item.member.ho_ten}
                           </div>
                           <div className="text-xs text-stone-500 truncate">
-                            Đời {item.member.doi} • {item.member.id}
+                            Đời {item.member.doi}
                             {item.spouseOrFatherInfo ? `• ${item.spouseOrFatherInfo}` : ''}
                             {item.member.ngay_mat ? `• Mất: ${item.member.ngay_mat}` : ''}
                           </div>

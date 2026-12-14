@@ -1584,11 +1584,11 @@ export function useGenealogyStore() {
       );
       if (earlierForSameTarget) {
         throw new Error(
-          `Khóa thứ tự FIFO: Cần xử lý yêu cầu ${earlierForSameTarget.req_id} gửi trước cho cùng thành viên ${req.target_id}.`
+          `Cần xử lý đề xuất gửi trước cho cùng thành viên trước.`
         );
       }
 
-      pushUndo(`Duyệt đề xuất ${req.req_id} (${req.target_id})`, members);
+      pushUndo(`Duyệt đề xuất $`, members);
 
       const existing = members.find((m) => m.id === req.target_id);
       const isCreateNew = req.changes._action?.new === 'CREATE_MEMBER' || !existing;
@@ -1703,7 +1703,7 @@ export function useGenealogyStore() {
       }
       await reevaluateConfirmation(req.target_id, {
         changedBy: editorName.trim() || 'Admin',
-        confirmedBy: `Sau khi duyệt đề xuất ${req.req_id} của ${req.by}${
+        confirmedBy: `Sau khi duyệt đề xuất $ của ${req.by}${
           opts.disputeReason?.trim() ? ` [Phân xử tranh chấp: ${opts.disputeReason.trim()}]` : ''
         }`,
         requests: nextReqs,
@@ -1727,7 +1727,7 @@ export function useGenealogyStore() {
       );
       if (earlierForSameTarget) {
         throw new Error(
-          `Khóa thứ tự FIFO: Cần xử lý yêu cầu ${earlierForSameTarget.req_id} gửi trước cho cùng thành viên ${req.target_id}.`
+          `Cần xử lý đề xuất gửi trước cho cùng thành viên trước.`
         );
       }
 
@@ -1752,10 +1752,10 @@ export function useGenealogyStore() {
       requestsRef.current = nextReqs;
       await reevaluateConfirmation(req.target_id, {
         changedBy: editorName.trim() || 'Admin',
-        confirmedBy: `Sau khi từ chối đề xuất ${req.req_id} của ${req.by}`,
+        confirmedBy: `Sau khi từ chối đề xuất $ của ${req.by}`,
         requests: nextReqs,
       });
-      showToast(`Đã từ chối đề xuất ${req.req_id}.`, 'info');
+      showToast(`Đã từ chối đề xuất $.`, 'info');
     },
     [editorName, persistLocal, reevaluateConfirmation, requests, showToast]
   );
@@ -1831,7 +1831,7 @@ export function useGenealogyStore() {
     ) => {
       const target = members.find((m) => m.id === memberId);
       if (!target) return;
-      pushUndo(`Xóa thẻ ${target.ho_ten} (${target.id})`, members);
+      pushUndo(`Xóa thẻ ${target.ho_ten}`, members);
 
       const next = reassignThuTuByAge(members.filter((m) => m.id !== memberId));
       setMembers(next);

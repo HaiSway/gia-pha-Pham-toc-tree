@@ -248,7 +248,7 @@ export const CompareChangesModal: React.FC<CompareChangesModalProps> = ({
                       </td>
                       <td className="py-2 pr-2 font-semibold text-stone-900">
                         {cell.memberName}
-                        <div className="font-normal text-stone-400">{cell.memberId}</div>
+                        
                       </td>
                       <td className="py-2 pr-2 text-stone-700">{cell.fieldLabel}</td>
                       <td className="py-2 pr-2 text-stone-600 break-words">

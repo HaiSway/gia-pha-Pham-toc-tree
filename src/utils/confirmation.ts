@@ -109,7 +109,7 @@ export function evaluateConfirmationState(params: {
 }
 
 /**
- * Con cháu của một người theo id_bo (gồm chính người đó + vợ của họ và vợ
+ * Con cháu của một người theo bố/mẹ (gồm chính người đó + vợ của họ và vợ
  * của mọi con cháu xuat_dinh/con_gai trong nhánh). Dùng cho link theo chi
  * /xac-nhan/<id> và đếm tiến độ theo chi.
  */
@@ -204,8 +204,8 @@ export function branchProgress(members: Member[]): BranchProgress {
   ).length;
   const note =
     headDoi === 2
-      ? `Chi = nhánh con của Cụ Tổ: lấy ${heads.length} người đời 2 làm đầu chi (gồm vợ của họ và toàn bộ con cháu theo id_bo).`
-      : `Đời 2 chỉ có ${doi2Heads.length} chi nên chia nhỏ theo đời 3: lấy ${heads.length} người đời 3 (không phải vợ) làm đầu chi, gồm vợ của họ và toàn bộ con cháu theo id_bo. Cụ Tổ và đời trên đầu chi gom riêng ở dòng đầu bảng.`;
+      ? `Chi = nhánh con của Cụ Tổ: lấy ${heads.length} người đời 2 làm đầu chi (gồm vợ của họ và toàn bộ con cháu theo bố/mẹ).`
+      : `Đời 2 chỉ có ${doi2Heads.length} chi nên chia nhỏ theo đời 3: lấy ${heads.length} người đời 3 (không phải vợ) làm đầu chi, gồm vợ của họ và toàn bộ con cháu theo bố/mẹ. Cụ Tổ và đời trên đầu chi gom riêng ở dòng đầu bảng.`;
   return {
     headDoi,
     note,

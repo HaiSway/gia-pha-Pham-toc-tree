@@ -59,7 +59,6 @@ interface AdminBranchEditorTabProps {
 }
 
 const EXCEL_EDIT_COLUMNS: CsvColumnKey[] = [
-  'id',
   'ho_ten',
   'vai_tro',
   'gioi_tinh',
@@ -386,7 +385,7 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
       // Ngắt khỏi bố thì gỡ luôn gán mẹ để tránh mẹ của nhà cũ còn dính lại.
       id_me: member.vai_tro === 'vo_dau' ? member.id_me : '',
     };
-    await requestCompare([updated], `✂️ Ngắt nhánh ${member.ho_ten} (${member.id})`);
+    await requestCompare([updated], `✂️ Ngắt nhánh ${member.ho_ten}`);
   };
 
   // Connect source card (`🔗`) to a target RED `xuat_dinh` card
@@ -873,7 +872,7 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
                         <div>
                           <div className="font-bold text-stone-900">{u.ho_ten}</div>
                           <div className="text-[10px] text-stone-600">
-                            {u.id} • Đời {u.doi} •{' '}
+                            Đời {u.doi} •{' '}
                             {u.vai_tro === 'vo_dau'
                               ? 'Vợ/Dâu (cần nối Chồng)'
                               : u.vai_tro === 'con_gai'
@@ -934,7 +933,7 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
                             .filter((f) => f.id !== u.id)
                             .map((f) => (
                               <option key={f.id} value={f.id}>
-                                [Đời {f.doi}] {f.ho_ten} ({f.id})
+                                [Đời {f.doi}] {f.ho_ten}
                               </option>
                             ))}
                         </select>
@@ -1169,6 +1168,20 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
                           );
                         }
 
+                        if (col === 'id_bo' || col === 'id_chong') {
+                          const candidates = members.filter((m) => col === 'id_chong' ? m.vai_tro === 'xuat_dinh' : m.vai_tro !== 'vo_dau');
+                          const current = val && !candidates.some((c) => c.id === val) ? byId.get(String(val)) : undefined;
+                          return (
+                            <td key={col} className="p-0.5 border-r border-stone-200">
+                              <select value={String(val ?? '')} onChange={(e) => updateExcelCell(row.id, col, e.target.value)} className="w-44 px-1.5 py-1 rounded bg-transparent focus:bg-white focus:outline-none focus:ring-1 focus:ring-red-700">
+                                <option value="">-- Chưa nối --</option>
+                                {current && <option value={current.id}>{current.ho_ten} — hiện tại</option>}
+                                {candidates.map((c) => <option key={c.id} value={c.id}>[Đời {c.doi}] {c.ho_ten}</option>)}
+                              </select>
+                            </td>
+                          );
+                        }
+
                         if (col === 'id_me') {
                           const rowFather = merged.id_bo ? byId.get(merged.id_bo) : undefined;
                           const candidates =
@@ -1190,17 +1203,17 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
                                 disabled={merged.vai_tro === 'vo_dau'}
                                 onChange={(e) => updateExcelCell(row.id, col, e.target.value)}
                                 className="w-44 px-1.5 py-1 rounded bg-transparent focus:bg-white focus:outline-none focus:ring-1 focus:ring-red-700 disabled:text-stone-400"
-                                title="Mẹ (id_me) — chọn trong các vợ của bố"
+                                title="Mẹ — chọn trong các vợ của bố"
                               >
                                 <option value="">-- Chưa gán mẹ --</option>
                                 {current && (
                                   <option value={current.id}>
-                                    {current.ho_ten} ({current.id}) — hiện tại
+                                    {current.ho_ten} — hiện tại
                                   </option>
                                 )}
                                 {candidates.map((c) => (
                                   <option key={c.id} value={c.id}>
-                                    {c.ho_ten} ({c.id})
+                                    {c.ho_ten}
                                   </option>
                                 ))}
                               </select>

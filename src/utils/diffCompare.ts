@@ -121,12 +121,12 @@ export function buildMemberDiff(
       cells.push({
         key: `${next.id}|*`,
         memberId: next.id,
-        memberName: next.ho_ten || next.id,
+        memberName: next.ho_ten || 'Người mới',
         field: '*',
         fieldLabel: 'Thêm người mới',
         kind: 'add',
         currentValue: '',
-        newValue: next.ho_ten || next.id,
+        newValue: next.ho_ten || 'Người mới',
       });
       continue;
     }
@@ -139,7 +139,7 @@ export function buildMemberDiff(
       cells.push({
         key: `${next.id}|${field}`,
         memberId: next.id,
-        memberName: cur.ho_ten || next.id,
+        memberName: cur.ho_ten || 'Người trong gia phả',
         field,
         fieldLabel: FIELD_LABELS[field],
         kind: 'change',
@@ -157,11 +157,11 @@ export function buildMemberDiff(
       cells.push({
         key: `${cur.id}|*`,
         memberId: cur.id,
-        memberName: cur.ho_ten || cur.id,
+        memberName: cur.ho_ten || 'Người trong gia phả',
         field: '*',
         fieldLabel: 'Xóa người',
         kind: 'delete',
-        currentValue: cur.ho_ten || cur.id,
+        currentValue: cur.ho_ten || 'Người trong gia phả',
         newValue: '',
       });
     }

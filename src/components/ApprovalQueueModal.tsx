@@ -238,8 +238,8 @@ export const ApprovalQueueModal: React.FC<ApprovalQueueModalProps> = ({
                             </span>
                             <span className="font-bold text-stone-900 text-sm">
                               {isCreateNew
-                                ? `[Thêm mới] ${req.changes.ho_ten?.new || req.target_id}`
-                                : `${target?.ho_ten} (${req.target_id})`}
+                                ? `[Thêm mới] ${req.changes.ho_ten?.new || 'Người mới'}`
+                                : `${target?.ho_ten}`}
                             </span>
                             <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">
                               {REQUEST_TYPE_LABELS[req.type] || req.type}
@@ -259,8 +259,6 @@ export const ApprovalQueueModal: React.FC<ApprovalQueueModalProps> = ({
                             {target && <span>→ Hiện tại v{target.version}</span>}
                           </div>
                         </div>
-
-                        <span className="font-mono text-[11px] text-stone-400">{req.req_id}</span>
                       </div>
 
                       {/* Sequential Lock Banner if another earlier request targets the same member */}
@@ -270,7 +268,7 @@ export const ApprovalQueueModal: React.FC<ApprovalQueueModalProps> = ({
                           <span>
                             Khóa thứ tự FIFO theo đối tượng: Vui lòng Duyệt hoặc Từ chối yêu cầu{' '}
                             <code className="bg-white px-1.5 py-0.5 rounded">{firstReqIdForTarget}</code>{' '}
-                            gửi trước cho cùng thành viên <strong>{req.target_id}</strong> trước khi xử lý
+                            gửi trước cho cùng thành viên trước khi xử lý
                             yêu cầu này.
                           </span>
                         </div>
@@ -360,7 +358,7 @@ export const ApprovalQueueModal: React.FC<ApprovalQueueModalProps> = ({
                               FIELD_LABELS[field as CsvColumnKey] || field;
                             const displayVal = (v: string) =>
                               ['id_me', 'id_bo', 'id_chong'].includes(field) && v
-                                ? `${byId.get(v)?.ho_ten ?? v} (${v})`
+                                ? `${byId.get(v)?.ho_ten ?? 'Người thân'}`
                                 : v;
                             const currentVal = displayVal(target ? String((target as any)[field] ?? '') : '');
                             const oldVal = displayVal(String(delta.old ?? ''));
@@ -538,7 +536,7 @@ export const ApprovalQueueModal: React.FC<ApprovalQueueModalProps> = ({
                             {r.status === 'APPROVED' ? 'ĐÃ DUYỆT' : 'TỪ CHỐI'}
                           </span>
                           <strong className="text-stone-900">
-                            {target?.ho_ten || r.target_id}
+                            {target?.ho_ten || 'Người trong gia phả'}
                           </strong>
                           <span className="text-stone-500">
                             • Người gửi: {r.by} • {new Date(r.ts).toLocaleString('vi-VN')}
@@ -546,7 +544,6 @@ export const ApprovalQueueModal: React.FC<ApprovalQueueModalProps> = ({
                         </div>
                         <div className="text-stone-600 mt-1">Ghi chú: {r.note}</div>
                       </div>
-                      <span className="font-mono text-[10px] text-stone-400">{r.req_id}</span>
                     </div>
                   );
                 })

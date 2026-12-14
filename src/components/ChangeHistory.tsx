@@ -65,7 +65,7 @@ const ChangeRow: React.FC<{
           {' '}• Người xác nhận / nguồn: <strong>{change.confirmed_by}</strong>
         </>
       )}
-      {change.request_id && <> • Đề xuất: {change.request_id}</>}
+      
     </div>
     {canRestore && change.field !== '*' && change.field !== 'id' && onRestore && (
       <button

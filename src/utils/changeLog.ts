@@ -136,6 +136,7 @@ export function formatChangeValue(field: string, value: string | null | undefine
     return labels[(value ?? '').trim()] ?? (value ?? '(trống)');
   }
   const v = (value ?? '').trim();
+  if (['id', 'id_bo', 'id_chong', 'id_me'].includes(field)) return v === '' ? '(chưa nối)' : '(đã nối người thân)';
   return v === '' ? '(trống)' : v;
 }
 

@@ -642,8 +642,8 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
                   <div>
                     <div className="font-bold text-stone-900">{u.ho_ten}</div>
                     <div className="text-[10px] text-stone-500">
-                      {u.id} • Đời {u.doi} •{' '}
-                      {u.vai_tro === 'vo_dau' ? 'Vợ/Dâu (thiếu id_chong)' : 'Thiếu id_bo'}
+                      Đời {u.doi} •{' '}
+                      {u.vai_tro === 'vo_dau' ? 'Vợ/Dâu chưa rõ chồng' : 'Chưa nối bố/mẹ'}
                     </div>
                   </div>
                   {editableMode && onStartConnect && (

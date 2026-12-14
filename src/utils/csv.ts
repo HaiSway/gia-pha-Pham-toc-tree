@@ -80,7 +80,7 @@ export function parseCSVToMembers(content: string): {
     const get = (k: CsvColumnKey) => (r[colIdx[k]] ?? '').trim();
     const id = get('id');
     if (!id) {
-      errors.push(`Dòng ${line + 1}: thiếu Mã định danh (ID).`);
+      errors.push(`Dòng ${line + 1}: thiếu thông tin định danh trong file.`);
       continue;
     }
     if (seen.has(id)) {
@@ -195,7 +195,7 @@ export function exportCSV(members: Member[], pendingRequests: PendingRequest[]):
         get('id_me'),
       ];
       const pendingLine = base.map((v) => csvEscape(v)).join(',');
-      return `#PENDING|${r.req_id}|${r.type}|${r.target_id ?? ''}|${r.by}|${r.ts}|${pendingLine}`;
+      return `#PENDING|$|${r.type}|${r.target_id ?? ''}|${r.by}|${r.ts}|${pendingLine}`;
     });
   return [header, ...rows, ...pending].join('\n');
 }
