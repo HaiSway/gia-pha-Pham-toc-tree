@@ -163,8 +163,8 @@ interface InternalTreeNode {
 
 export const GAP_CARD_WIDTH = 420;
 export const GAP_CARD_HEIGHT = 64;
-export const FOUNDER_SCROLL_WIDTH = 390;
-export const FOUNDER_SCROLL_HEIGHT = 165;
+export const FOUNDER_SCROLL_WIDTH = 304;
+export const FOUNDER_SCROLL_HEIGHT = 215;
 export const VERTICAL_CARD_WIDTH = 88;
 
 /** Tách tên thành từng tiếng (mỗi tiếng 1 dòng) cho ô đứng trên App từ Đời 6+ (Đời 15–21). */

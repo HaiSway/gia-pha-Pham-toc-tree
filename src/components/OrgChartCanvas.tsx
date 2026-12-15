@@ -1015,7 +1015,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
           className={`org-card group absolute rounded-xl cursor-pointer transition hover:brightness-105 ${
             isDimmed ? 'opacity-25' : 'opacity-100'
           } ${isSelected ? 'ring-4 ring-amber-400 shadow-xl z-10' : isHighlighted ? 'ring-4 ring-amber-500 animate-pulse shadow-xl z-10' : ''}`}
-          title={`${displayName} — bấm để xem chi tiết`}
+          title={`Thủy Tổ ${displayName} — bấm để xem chi tiết`}
         >
           <img
             src="/images/a0-root-scroll.png"
@@ -1023,10 +1023,23 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
             className="w-full h-full object-fill rounded-xl select-none pointer-events-none drop-shadow-md"
             draggable={false}
           />
-          <div className="absolute inset-0 flex items-center justify-center px-[27%] text-center pointer-events-none">
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{ fontFamily: '"Noto Serif", Georgia, serif' }}
+          >
             <span
-              className="font-extrabold tracking-wide text-amber-200 leading-tight drop-shadow-[0_2px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
-              style={{ fontSize: displayName.length > 18 ? 14 : displayName.length > 14 ? 16 : 18 }}
+              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[12px] font-bold tracking-[0.14em] text-amber-200 leading-none drop-shadow-[0_1.5px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
+              style={{ top: '35%' }}
+            >
+              THỦY TỔ
+            </span>
+            <span
+              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-extrabold text-amber-100 leading-none drop-shadow-[0_2px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
+              style={{
+                top: '52%',
+                fontSize: displayName.length > 18 ? 17 : displayName.length > 14 ? 19.5 : 22,
+                transform: 'scaleY(1.32)',
+              }}
             >
               {displayName}
             </span>

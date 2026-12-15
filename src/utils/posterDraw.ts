@@ -75,23 +75,34 @@ export function drawRootScrollBox(
   const rawName = (box.member.ho_ten || '').trim().toUpperCase();
   const displayName = rawName.startsWith('CỤ ') ? rawName : `CỤ ${rawName}`;
   const cx = box.x + box.w / 2;
-  const cy = box.y + box.h * 0.50;
-  // Bề rộng vùng lụa đỏ giữa hai trục cuộn thư (~46% tổng chiều rộng ảnh cuốn thư)
-  const maxTextW = box.w * 0.46;
-  let fontMm = isA0 ? 13.5 : 18.0;
-  const minMm = isA0 ? 8.5 : 11.0;
+  const cy = box.y + box.h * 0.52; // chính giữa vùng lụa đỏ cuốn thư
+  const maxTextW = box.w * 0.72;
+  let nameMm = isA0 ? 12.5 : 17.5;
+  const minMm = isA0 ? 7.5 : 10.5;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  while (fontMm > minMm) {
-    ctx.font = `800 ${fontMm}px "Be Vietnam Pro", serif`;
+  while (nameMm > minMm) {
+    ctx.font = `800 ${nameMm}px "Noto Serif", Georgia, serif`;
     if (ctx.measureText(displayName).width <= maxTextW) break;
-    fontMm -= 0.5;
+    nameMm -= 0.4;
   }
-  // Bóng chữ đỏ thẫm nhẹ giúp chữ vàng kim nổi bật, sắc nét trên nền lụa đỏ
+  const titleMm = isA0 ? 6.4 : 9.0;
+  // Dòng 1: THỦY TỔ
+  ctx.font = `700 ${titleMm}px "Noto Serif", Georgia, serif`;
   ctx.fillStyle = '#450a0a';
-  ctx.fillText(displayName, cx + 0.55, cy + 0.55);
+  ctx.fillText('THỦY TỔ', cx + 0.45, cy - box.h * 0.17 + 0.45);
+  ctx.fillStyle = '#fde68a';
+  ctx.fillText('THỦY TỔ', cx, cy - box.h * 0.17);
+  // Dòng 2: CỤ PHẠM VĂN HÙNG — kéo cao thanh thoát 1,32× chuẩn chữ đại tự cuốn thư
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, 1.32);
+  ctx.font = `800 ${nameMm}px "Noto Serif", Georgia, serif`;
+  ctx.fillStyle = '#450a0a';
+  ctx.fillText(displayName, 0.5, 0.45);
   ctx.fillStyle = '#fef08a';
-  ctx.fillText(displayName, cx, cy);
+  ctx.fillText(displayName, 0, 0);
+  ctx.restore();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 }

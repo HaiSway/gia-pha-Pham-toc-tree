@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index e8529de..fa4078f 100644
+index e8529de..c9f1f3b 100644
 --- a/index.html
 +++ b/index.html
 @@ -4,10 +4,10 @@
@@ -15,8 +15,12 @@ index e8529de..fa4078f 100644
      <meta name="mobile-web-app-capable" content="yes" />
      <link rel="manifest" href="/manifest.json" />
      <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-@@ -18,7 +18,7 @@
-       href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+@@ -15,10 +15,10 @@
+     <link rel="preconnect" href="https://fonts.googleapis.com" />
+     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+     <link
+-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
++      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif:wght@700;800&display=swap"
        rel="stylesheet"
      />
 -    <title>Gia Phả Dòng Tộc</title>
@@ -188,7 +192,7 @@ index 0c6a301..c0cd4a2 100644
  
  const ChangeRow: React.FC<{
 diff --git a/src/components/OrgChartCanvas.tsx b/src/components/OrgChartCanvas.tsx
-index 21f64de..1af5f8f 100644
+index 21f64de..7018e7a 100644
 --- a/src/components/OrgChartCanvas.tsx
 +++ b/src/components/OrgChartCanvas.tsx
 @@ -24,17 +24,20 @@ import {
@@ -337,7 +341,7 @@ index 21f64de..1af5f8f 100644
            className="w-full sm:w-auto sm:h-16 h-auto object-contain"
            draggable={false}
          />
-@@ -933,6 +953,197 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+@@ -933,6 +953,210 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
    }) => {
      const { member } = card;
  
@@ -403,7 +407,7 @@ index 21f64de..1af5f8f 100644
 +          className={`org-card group absolute rounded-xl cursor-pointer transition hover:brightness-105 ${
 +            isDimmed ? 'opacity-25' : 'opacity-100'
 +          } ${isSelected ? 'ring-4 ring-amber-400 shadow-xl z-10' : isHighlighted ? 'ring-4 ring-amber-500 animate-pulse shadow-xl z-10' : ''}`}
-+          title={`${displayName} — bấm để xem chi tiết`}
++          title={`Thủy Tổ ${displayName} — bấm để xem chi tiết`}
 +        >
 +          <img
 +            src="/images/a0-root-scroll.png"
@@ -411,10 +415,23 @@ index 21f64de..1af5f8f 100644
 +            className="w-full h-full object-fill rounded-xl select-none pointer-events-none drop-shadow-md"
 +            draggable={false}
 +          />
-+          <div className="absolute inset-0 flex items-center justify-center px-[27%] text-center pointer-events-none">
++          <div
++            className="absolute inset-0 pointer-events-none"
++            style={{ fontFamily: '"Noto Serif", Georgia, serif' }}
++          >
 +            <span
-+              className="font-extrabold tracking-wide text-amber-200 leading-tight drop-shadow-[0_2px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
-+              style={{ fontSize: displayName.length > 18 ? 14 : displayName.length > 14 ? 16 : 18 }}
++              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[12px] font-bold tracking-[0.14em] text-amber-200 leading-none drop-shadow-[0_1.5px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
++              style={{ top: '35%' }}
++            >
++              THỦY TỔ
++            </span>
++            <span
++              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-extrabold text-amber-100 leading-none drop-shadow-[0_2px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
++              style={{
++                top: '52%',
++                fontSize: displayName.length > 18 ? 17 : displayName.length > 14 ? 19.5 : 22,
++                transform: 'scaleY(1.32)',
++              }}
 +            >
 +              {displayName}
 +            </span>
@@ -535,7 +552,7 @@ index 21f64de..1af5f8f 100644
      // Strict Role Color Scheme per ANTIGRAVITY_SPEC.md:
      // - Đỏ (xuat_dinh): Đàn ông suất đinh trong họ
      // - Đen (vo_dau): Vợ / Con dâu
-@@ -1055,7 +1266,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+@@ -1055,7 +1279,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
            >
              <img
                src="/images/ui-title-banner.png"
@@ -544,7 +561,7 @@ index 21f64de..1af5f8f 100644
                className="w-full h-full object-contain bg-[#f7ead0]"
                draggable={false}
              />
-@@ -1128,13 +1339,34 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+@@ -1128,13 +1352,34 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                  <div className="flex-1 min-w-0">
                    {/* Tên chồng. Không còn chip "Đã mất" — người đã mất có huy
                        hiệu M (anh dặn 11/12 13:45). */}
@@ -827,7 +844,7 @@ index d06e03e..18895c0 100644
          'BEGIN:VALARM',
          'ACTION:DISPLAY',
 diff --git a/src/utils/posterDraw.ts b/src/utils/posterDraw.ts
-index c2d5fd5..e54b206 100644
+index c2d5fd5..6425b5c 100644
 --- a/src/utils/posterDraw.ts
 +++ b/src/utils/posterDraw.ts
 @@ -2,7 +2,7 @@
@@ -839,7 +856,7 @@ index c2d5fd5..e54b206 100644
  import { POSTER_FONTS } from './posterFonts';
  
  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-@@ -55,6 +55,47 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
+@@ -55,6 +55,58 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
  }
  
@@ -863,23 +880,34 @@ index c2d5fd5..e54b206 100644
 +  const rawName = (box.member.ho_ten || '').trim().toUpperCase();
 +  const displayName = rawName.startsWith('CỤ ') ? rawName : `CỤ ${rawName}`;
 +  const cx = box.x + box.w / 2;
-+  const cy = box.y + box.h * 0.50;
-+  // Bề rộng vùng lụa đỏ giữa hai trục cuộn thư (~46% tổng chiều rộng ảnh cuốn thư)
-+  const maxTextW = box.w * 0.46;
-+  let fontMm = isA0 ? 13.5 : 18.0;
-+  const minMm = isA0 ? 8.5 : 11.0;
++  const cy = box.y + box.h * 0.52; // chính giữa vùng lụa đỏ cuốn thư
++  const maxTextW = box.w * 0.72;
++  let nameMm = isA0 ? 12.5 : 17.5;
++  const minMm = isA0 ? 7.5 : 10.5;
 +  ctx.textAlign = 'center';
 +  ctx.textBaseline = 'middle';
-+  while (fontMm > minMm) {
-+    ctx.font = `800 ${fontMm}px "Be Vietnam Pro", serif`;
++  while (nameMm > minMm) {
++    ctx.font = `800 ${nameMm}px "Noto Serif", Georgia, serif`;
 +    if (ctx.measureText(displayName).width <= maxTextW) break;
-+    fontMm -= 0.5;
++    nameMm -= 0.4;
 +  }
-+  // Bóng chữ đỏ thẫm nhẹ giúp chữ vàng kim nổi bật, sắc nét trên nền lụa đỏ
++  const titleMm = isA0 ? 6.4 : 9.0;
++  // Dòng 1: THỦY TỔ
++  ctx.font = `700 ${titleMm}px "Noto Serif", Georgia, serif`;
 +  ctx.fillStyle = '#450a0a';
-+  ctx.fillText(displayName, cx + 0.55, cy + 0.55);
++  ctx.fillText('THỦY TỔ', cx + 0.45, cy - box.h * 0.17 + 0.45);
++  ctx.fillStyle = '#fde68a';
++  ctx.fillText('THỦY TỔ', cx, cy - box.h * 0.17);
++  // Dòng 2: CỤ PHẠM VĂN HÙNG — kéo cao thanh thoát 1,32× chuẩn chữ đại tự cuốn thư
++  ctx.save();
++  ctx.translate(cx, cy);
++  ctx.scale(1, 1.32);
++  ctx.font = `800 ${nameMm}px "Noto Serif", Georgia, serif`;
++  ctx.fillStyle = '#450a0a';
++  ctx.fillText(displayName, 0.5, 0.45);
 +  ctx.fillStyle = '#fef08a';
-+  ctx.fillText(displayName, cx, cy);
++  ctx.fillText(displayName, 0, 0);
++  ctx.restore();
 +  ctx.textAlign = 'left';
 +  ctx.textBaseline = 'alphabetic';
 +}
@@ -887,7 +915,7 @@ index c2d5fd5..e54b206 100644
  export function drawPoster(
    ctx: Ctx,
    layout: PosterLayout,
-@@ -62,6 +103,7 @@ export function drawPoster(
+@@ -62,6 +114,7 @@ export function drawPoster(
    frameImg: unknown | null,
    dateStr: string,
    text?: PosterTextSettings,
@@ -895,7 +923,7 @@ index c2d5fd5..e54b206 100644
  ) {
    const fontSpec = POSTER_FONTS[layout.font];
    ctx.fillStyle = '#f7ead0';
-@@ -92,16 +134,28 @@ export function drawPoster(
+@@ -92,16 +145,28 @@ export function drawPoster(
    }
    ctx.setLineDash([]);
  
@@ -928,7 +956,7 @@ index c2d5fd5..e54b206 100644
      if (box.kind === 'block') {
        ctx.strokeStyle = '#d6d3d1';
        ctx.lineWidth = 0.35;
-@@ -120,7 +174,8 @@ export function drawPoster(
+@@ -120,7 +185,8 @@ export function drawPoster(
        cursor += line.gapBeforeMm;
        const person = byId.get(line.memberId);
        const color =
@@ -938,7 +966,7 @@ index c2d5fd5..e54b206 100644
          : line.kind === 'wife' ? '#1c1917'
          : person?.vai_tro === 'con_gai' ? '#0000cc'
          : line.kind === 'life' && person?.vai_tro === 'vo_dau' ? '#1c1917'
-@@ -145,7 +200,7 @@ export function drawPoster(
+@@ -145,7 +211,7 @@ export function drawPoster(
      ctx.fill();
      ctx.fillStyle = '#ffffff';
      mmFont(700, 4.1, 'Be Vietnam Pro');
@@ -947,7 +975,7 @@ index c2d5fd5..e54b206 100644
    }
  
    // Nhãn đời: toạ độ từ posterLayout (đã tránh chồng ô/line, script kiểm
-@@ -153,15 +208,21 @@ export function drawPoster(
+@@ -153,15 +219,21 @@ export function drawPoster(
    ctx.textAlign = 'center';
    for (const label of layout.labels) {
      const { cx, cy } = label;
@@ -972,7 +1000,7 @@ index c2d5fd5..e54b206 100644
    }
    ctx.textAlign = 'left';
  
-@@ -170,7 +231,7 @@ export function drawPoster(
+@@ -170,7 +242,7 @@ export function drawPoster(
    ctx.fillStyle = '#57534e';
    ctx.textAlign = 'center';
    ctx.fillText(
@@ -982,7 +1010,7 @@ index c2d5fd5..e54b206 100644
      POSTER_MM.h - 38, // trên viền hoa văn, dưới vùng cây
    );
 diff --git a/src/utils/posterLayout.ts b/src/utils/posterLayout.ts
-index 1685509..ba25c12 100644
+index 1685509..9a5c9b3 100644
 --- a/src/utils/posterLayout.ts
 +++ b/src/utils/posterLayout.ts
 @@ -10,6 +10,9 @@ import { POSTER_FONTS, type PosterFontKey } from './posterFonts';
@@ -1229,7 +1257,7 @@ index 1685509..ba25c12 100644
 +    return Math.ceil((textWidthMm(m.ho_ten, fm, { ...o, font: 'bevn' }) + 32) * 2) / 2;
 +  }
 +  if (m.doi === 1) {
-+    return o?.paper === 'a0' ? 236 : 320; // Đúng tỉ lệ cuốn thư lưỡng long (1400×592)
++    return o?.paper === 'a0' ? 168 : 232; // Đúng tỉ lệ cuốn thư đỏ có hoa sen trên (1200×848)
 +  }
 +  if (m.doi <= 5) {
 +    const fm = fontMainMm(m.doi, o);
@@ -1248,7 +1276,7 @@ index 1685509..ba25c12 100644
  }
  
  export function boxHeightMm(m: Member, wives: Member[], w: number, o?: PosterLayoutOptions): number {
-+  if (m.doi === 1) return o?.paper === 'a0' ? 100 : 135; // Chiều cao cuốn thư Cụ Tổ
++  if (m.doi === 1) return o?.paper === 'a0' ? 119 : 164; // Chiều cao cuốn thư đỏ Cụ Tổ
 +  if (m.id === GAP_6_14_ID) return o?.paper === 'a0' ? 14 : 18;
    return linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o));
  }
@@ -1995,7 +2023,7 @@ index 23693bb..421fd88 100644
 +  return { canvas, label: 'Khổ A0 ô đứng ngắt tiếng (gộp Đời 6–14)' };
 +}
 diff --git a/src/utils/treeLayout.ts b/src/utils/treeLayout.ts
-index 658b517..ebf8c89 100644
+index 658b517..485a0a9 100644
 --- a/src/utils/treeLayout.ts
 +++ b/src/utils/treeLayout.ts
 @@ -1,5 +1,6 @@
@@ -2027,8 +2055,8 @@ index 658b517..ebf8c89 100644
  
 +export const GAP_CARD_WIDTH = 420;
 +export const GAP_CARD_HEIGHT = 64;
-+export const FOUNDER_SCROLL_WIDTH = 390;
-+export const FOUNDER_SCROLL_HEIGHT = 165;
++export const FOUNDER_SCROLL_WIDTH = 304;
++export const FOUNDER_SCROLL_HEIGHT = 215;
 +export const VERTICAL_CARD_WIDTH = 88;
 +
 +/** Tách tên thành từng tiếng (mỗi tiếng 1 dòng) cho ô đứng trên App từ Đời 6+ (Đời 15–21). */

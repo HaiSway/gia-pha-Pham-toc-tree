@@ -4,11 +4,3 @@ HƯỚNG DẪN CẬP NHẬT GIA PHẢ PHẠM TỘC (KHÔNG CẦN DÒNG LỆNH)
 2. Mở repo GitHub của bạn trên trình duyệt -> bấm **Add file** -> **Upload files**.
 3. Chọn cả 3 mục `index.html`, `public`, `src` kéo thả vào khung tải lên -> bấm **Commit changes**.
 4. Chờ 1–2 phút để Vercel tự động cập nhật lên web.
-
-CÁC CẢI TIẾN TRONG BẢN ĐỒNG BỘ HOÀN CHỈNH NÀY:
-- Đồng bộ cả 4 chế độ (Cây trên App, Xuất bản in 120x240, Phả đồ trực quan 120x240, và Khổ A0):
-  + Cụ Tổ (Đời 1): CHỈ hiển thị tên Cụ cỡ lớn, rõ nét màu vàng kim ngay giữa cuốn thư lưỡng long.
-  + Đời 2–5: Ô nằm ngang chữ to, viền kép đỏ–vàng trang trọng.
-  + Đời 6–14: Gộp thành 1 dải băng "9 ĐỜI THẤT TRUYỀN PHẢ KÝ — ĐANG TIẾP TỤC TRA CỨU".
-  + Từ Đời 6 trở xuống (Đời 15–21): Thống nhất ô đứng ngắt từng tiếng trên cả 3 bản in lẫn cây App.
-- Khắc phục triệt để lỗi "Không vừa khổ" trên chế độ Xuất phả đồ trực quan 120x240.

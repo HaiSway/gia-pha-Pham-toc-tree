@@ -346,7 +346,7 @@ export function boxWidthMm(m: Member, wives: Member[], stdW: number, o?: PosterL
     return Math.ceil((textWidthMm(m.ho_ten, fm, { ...o, font: 'bevn' }) + 32) * 2) / 2;
   }
   if (m.doi === 1) {
-    return o?.paper === 'a0' ? 236 : 320; // Đúng tỉ lệ cuốn thư lưỡng long (1400×592)
+    return o?.paper === 'a0' ? 168 : 232; // Đúng tỉ lệ cuốn thư đỏ có hoa sen trên (1200×848)
   }
   if (m.doi <= 5) {
     const fm = fontMainMm(m.doi, o);
@@ -365,7 +365,7 @@ export function boxWidthMm(m: Member, wives: Member[], stdW: number, o?: PosterL
 }
 
 export function boxHeightMm(m: Member, wives: Member[], w: number, o?: PosterLayoutOptions): number {
-  if (m.doi === 1) return o?.paper === 'a0' ? 100 : 135; // Chiều cao cuốn thư Cụ Tổ
+  if (m.doi === 1) return o?.paper === 'a0' ? 119 : 164; // Chiều cao cuốn thư đỏ Cụ Tổ
   if (m.id === GAP_6_14_ID) return o?.paper === 'a0' ? 14 : 18;
   return linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o));
 }
