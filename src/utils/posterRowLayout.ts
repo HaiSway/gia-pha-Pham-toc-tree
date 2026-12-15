@@ -950,7 +950,13 @@ const FLOOR_MAIN5 = (3.4 / 0.7) * (0.7 / 0.74);
 const FLOOR_SUB5 = (2.8 / 0.7) * (0.7 / 0.74);
 
 /** Bảng bước 5 lệnh 012: thử theo thứ tự, dừng ở dòng VỪA đầu tiên. */
-export function measureRowPoster(members: Member[]): RowMeasure {
+export function measureRowPoster(rawMembers: Member[]): RowMeasure {
+  const collapsed = collapseLostGenerations(rawMembers);
+  const members = collapsed.members;
+  const baseRowOpts: RowLayoutOptions = {
+    verticalFromDoi: 7,
+    labelByDoi: collapsed.labelByDoi,
+  };
   const rows: RowMeasureRow[] = [];
   const toRow = (key: string, label: string, o: RowLayoutOptions, l: RowLayout): RowMeasureRow => ({
     key, label, font: o.font ?? 'bevn', mainFont5: o.mainFont5, subFont5: o.subFont5,
@@ -960,8 +966,8 @@ export function measureRowPoster(members: Member[]): RowMeasure {
     crossings: l.crossings,
   });
   const defs: { key: string; label: string; o: RowLayoutOptions }[] = [
-    { key: 'semi', label: 'Barlow Semi Condensed, chữ cao như 011, mỗi người một ô', o: { font: 'semi' } },
-    { key: 'cond', label: 'Barlow Condensed, chữ cao như 011, mỗi người một ô', o: { font: 'cond' } },
+    { key: 'semi', label: 'Barlow Semi Condensed, chữ cao như 011, mỗi người một ô', o: { ...baseRowOpts, font: 'semi' } },
+    { key: 'cond', label: 'Barlow Condensed, chữ cao như 011, mỗi người một ô', o: { ...baseRowOpts, font: 'cond' } },
   ];
   for (const d of defs) {
     const l = layoutRowPoster(members, d.o);
@@ -971,6 +977,7 @@ export function measureRowPoster(members: Member[]): RowMeasure {
   // Phương án 3: hạ dần chữ đời 5+ tới sàn, lấy cỡ lớn nhất còn vừa.
   let lo = 0, hi = 1, best: { o: RowLayoutOptions; l: RowLayout } | null = null;
   const at = (t: number): RowLayoutOptions => ({
+    ...baseRowOpts,
     font: 'cond',
     mainFont5: 5.6 + (FLOOR_MAIN5 - 5.6) * t,
     subFont5: 4.2 + (FLOOR_SUB5 - 4.2) * t,
@@ -988,7 +995,7 @@ export function measureRowPoster(members: Member[]): RowMeasure {
   }
   rows.push(toRow('cond-ha-chu', 'Barlow Condensed, hạ chữ tới sàn cap tên 3,4 / phụ 2,8mm, mỗi người một ô', at(1), floorLayout));
   // Phương án 4: Condensed chữ cao như 011, gom cột dọc ở hàng không vừa.
-  const o4: RowLayoutOptions = { font: 'cond', groupLeafRows: true };
+  const o4: RowLayoutOptions = { ...baseRowOpts, font: 'cond', groupLeafRows: true };
   const l4 = layoutRowPoster(members, o4);
   rows.push(toRow('cond-gom', 'Barlow Condensed, chữ cao như 011, gom anh em không con thành cột dọc ở hàng không vừa', o4, l4));
   if (l4.fits) return { rows, chosenKey: 'cond-gom', chosen: { ...o4, stretch: true } };
@@ -996,6 +1003,7 @@ export function measureRowPoster(members: Member[]): RowMeasure {
   // Phương án 5 (cây nhiều đời 15–21+ đời): kết hợp gom cột dọc + hạ chữ + nén khe dọc
   // để vừa khổ 120×240 thay vì bị chặn cứng.
   const compactAt = (t: number): RowLayoutOptions => ({
+    ...baseRowOpts,
     font: 'cond',
     groupLeafRows: true,
     mainFont5: 5.6 + (FLOOR_MAIN5 - 5.6) * t,
@@ -1017,6 +1025,7 @@ export function measureRowPoster(members: Member[]): RowMeasure {
   }
   // Phương án 5b (cực sâu >20 đời có nhánh rộng): hạ chữ thêm xuống 2,6/2,2mm + nén khe tối đa.
   const deepAt = (t: number): RowLayoutOptions => ({
+    ...baseRowOpts,
     font: 'cond',
     groupLeafRows: true,
     mainFont5: FLOOR_MAIN5 + (2.6 - FLOOR_MAIN5) * t,
@@ -1051,7 +1060,7 @@ export function measureA0VerticalPoster(rawMembers: Member[]): {
   const makeOpts = (t: number, groupLeafRows = false): RowLayoutOptions => ({
     paper: 'a0',
     font: 'cond',
-    verticalFromDoi: 8,
+    verticalFromDoi: 7,
     labelByDoi,
     padMm: 1.4 + (0.6 - 1.4) * t,
     siblingGapMm: 2.4 + (1.0 - 2.4) * t,

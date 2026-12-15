@@ -188,10 +188,68 @@ index 0c6a301..c0cd4a2 100644
  
  const ChangeRow: React.FC<{
 diff --git a/src/components/OrgChartCanvas.tsx b/src/components/OrgChartCanvas.tsx
-index 21f64de..7928547 100644
+index 21f64de..1af5f8f 100644
 --- a/src/components/OrgChartCanvas.tsx
 +++ b/src/components/OrgChartCanvas.tsx
-@@ -191,11 +191,23 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -24,17 +24,20 @@ import {
+ } from '../utils/genealogyRules';
+ import { SymbolBadges } from './SymbolBadges';
+ import { TreeControlActions, TreeDisplayControls, TreeDisplayMode } from './TreeDisplayControls';
++import { GAP_6_14_ID } from '../utils/posterLayout';
+ import {
+   AVATAR_PRIMARY_PX,
+   AVATAR_WIFE_PX,
+   buildOrgTreeLayout,
+   CARD_WIDTH,
++  collapseLostGenerationsForTree,
+   expandAncestorsOf,
+   fitNameFontSize,
+   getDefaultCollapsedIds,
+   PositionedCard,
+   ROOT_DRAGON_H,
+   ROOT_SCALE,
++  splitVerticalWords,
+   wifeRowHeight,
+ } from '../utils/treeLayout';
+ 
+@@ -100,9 +103,15 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+     [members]
+   );
+ 
++  // Gộp Đời 6–14 thành 1 dải băng trên cây hiển thị chính (giữ nguyên khi Admin sửa cây)
++  const displayMembers = useMemo(
++    () => (editableMode ? members : collapseLostGenerationsForTree(members, focusedRootId)),
++    [members, editableMode, focusedRootId]
++  );
++
+   // Default open Đời 1 -> Đời 4, collapse from Đời 5 downwards
+   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() =>
+-    getDefaultCollapsedIds(members, 1)
++    getDefaultCollapsedIds(displayMembers, 1)
+   );
+   // Thao tác mở/thu vừa bấm (highlight nút) + cờ căn lại khung nhìn sau khi
+   // layout mới tính xong (tránh căn theo layout cũ trong closure).
+@@ -114,7 +123,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+     const baseDoi = focusedRootMember ? focusedRootMember.doi : 1;
+     setDisplayMode('default');
+     pendingCenterRef.current = true;
+-    setCollapsedIds(getDefaultCollapsedIds(members, baseDoi));
++    setCollapsedIds(getDefaultCollapsedIds(displayMembers, baseDoi));
+   }, [focusedRootId]); // intentionally only when focusedRootId changes
+ 
+   const avatarIds = useMemo(
+@@ -123,8 +132,8 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+   );
+ 
+   const layout = useMemo(
+-    () => buildOrgTreeLayout(members, collapsedIds, focusedRootId, editableMode, undefined, avatarIds),
+-    [members, collapsedIds, focusedRootId, editableMode, avatarIds]
++    () => buildOrgTreeLayout(displayMembers, collapsedIds, focusedRootId, editableMode, members, avatarIds),
++    [displayMembers, members, collapsedIds, focusedRootId, editableMode, avatarIds]
+   );
+ 
+   const [transform, setTransform] = useState({ x: 40, y: 30, scale: 1 });
+@@ -191,11 +200,23 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
        const vw = el?.clientWidth || viewportSize.width;
        if (customLayout.cards.length === 0) return;
  
@@ -218,7 +276,7 @@ index 21f64de..7928547 100644
        const nextY = 76; // below the 64px heritage header strip
        setTransform({ x: nextX, y: nextY, scale: targetScale });
      },
-@@ -222,8 +234,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -222,8 +243,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
  
    useEffect(() => {
      if (didInitCenterRef.current) {
@@ -228,7 +286,49 @@ index 21f64de..7928547 100644
      }
    }, [focusedRootId]);
  
-@@ -546,7 +557,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -249,10 +269,10 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+     pendingFocusIdRef.current = targetId;
+ 
+     setCollapsedIds((prev) => {
+-      const expanded = expandAncestorsOf(targetId, members, prev);
++      const expanded = expandAncestorsOf(targetId, displayMembers, prev);
+       return expanded;
+     });
+-  }, [focusRequest, members]);
++  }, [focusRequest, displayMembers]);
+ 
+   useEffect(() => {
+     const targetId = pendingFocusIdRef.current;
+@@ -452,8 +472,8 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+     const baseDoi = focusedRootMember ? focusedRootMember.doi : 1;
+     setDisplayMode('default');
+     pendingCenterRef.current = true;
+-    setCollapsedIds(getDefaultCollapsedIds(members, baseDoi));
+-  }, [focusedRootMember, members]);
++    setCollapsedIds(getDefaultCollapsedIds(displayMembers, baseDoi));
++  }, [focusedRootMember, displayMembers]);
+ 
+   const expandAllGenerations = useCallback(() => {
+     setDisplayMode('all');
+@@ -464,7 +484,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+   const collapseToTop = useCallback(() => {
+     const baseDoi = focusedRootMember ? focusedRootMember.doi : 1;
+     const next = new Set<string>();
+-    for (const m of members) {
++    for (const m of displayMembers) {
+       if (m.vai_tro === 'xuat_dinh' && m.doi >= baseDoi + 1) {
+         next.add(m.id);
+       }
+@@ -472,7 +492,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+     setDisplayMode('collapsed');
+     pendingCenterRef.current = true;
+     setCollapsedIds(next);
+-  }, [focusedRootMember, members]);
++  }, [focusedRootMember, displayMembers]);
+ 
+   // App (header màn rộng / nút xổ xuống điện thoại) gọi 3 thao tác này;
+   // trạng thái thu/mở cây vẫn một nguồn duy nhất ở đây.
+@@ -546,7 +566,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
        <div className="absolute top-0 left-0 right-0 z-[5] flex sm:hidden justify-center pointer-events-none px-1">
          <img
            src="/images/ui-title-banner.png"
@@ -237,7 +337,205 @@ index 21f64de..7928547 100644
            className="w-full sm:w-auto sm:h-16 h-auto object-contain"
            draggable={false}
          />
-@@ -1055,7 +1066,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+@@ -933,6 +953,197 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+   }) => {
+     const { member } = card;
+ 
++    if (member.id === GAP_6_14_ID) {
++      return (
++        <div
++          style={{
++            left: card.x,
++            top: card.y,
++            width: card.width,
++            height: card.height,
++          }}
++          onClick={(e) => onToggleCollapse(member.id, e)}
++          className={`org-card absolute rounded-xl border-2 border-amber-400 bg-gradient-to-r from-red-950 via-red-800 to-red-950 text-amber-100 shadow-md flex flex-col items-center justify-center px-4 text-center cursor-pointer transition hover:brightness-110 ${
++            isDimmed ? 'opacity-25' : 'opacity-100'
++          }`}
++          title="9 đời thất truyền phả ký — bấm để thu gọn hoặc mở nhánh Đời 15 trở xuống"
++        >
++          <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-amber-300 mb-0.5">
++            ĐỜI 6 – ĐỜI 14
++          </span>
++          <span className="text-[12px] sm:text-[13px] font-extrabold tracking-wide text-amber-50 leading-snug">
++            {member.ho_ten}
++          </span>
++          {card.childrenCount > 0 && (
++            <button
++              type="button"
++              data-no-pan="true"
++              onClick={(e) => onToggleCollapse(member.id, e)}
++              className={`absolute left-1/2 -translate-x-1/2 -bottom-3.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold shadow border transition cursor-pointer whitespace-nowrap ${
++                card.isCollapsed
++                  ? 'bg-red-700 hover:bg-red-800 text-white border-amber-200'
++                  : 'bg-white hover:bg-stone-100 text-red-900 border-red-300'
++              }`}
++              title={
++                card.isCollapsed
++                  ? `Mở nhánh Đời 15+ (${card.descendantCount} con cháu)`
++                  : 'Thu gọn nhánh Đời 15+'
++              }
++            >
++              {card.isCollapsed ? `+${card.descendantCount}` : `−${card.childrenCount}`}
++            </button>
++          )}
++        </div>
++      );
++    }
++
++    // Đời 1 (Thủy Tổ) ở chế độ xem chính: CHỈ hiện tên Cụ cỡ lớn trang trọng giữa cuốn thư lưỡng long
++    if (card.isFounder && !editableMode) {
++      const rawName = (member.ho_ten || '').trim().toUpperCase();
++      const displayName = rawName.startsWith('CỤ ') ? rawName : `CỤ ${rawName}`;
++      return (
++        <div
++          style={{
++            left: card.x,
++            top: card.y,
++            width: card.width,
++            height: card.height,
++          }}
++          tabIndex={0}
++          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClickCard(member); } }}
++          onClick={() => onClickCard(member)}
++          className={`org-card group absolute rounded-xl cursor-pointer transition hover:brightness-105 ${
++            isDimmed ? 'opacity-25' : 'opacity-100'
++          } ${isSelected ? 'ring-4 ring-amber-400 shadow-xl z-10' : isHighlighted ? 'ring-4 ring-amber-500 animate-pulse shadow-xl z-10' : ''}`}
++          title={`${displayName} — bấm để xem chi tiết`}
++        >
++          <img
++            src="/images/a0-root-scroll.png"
++            alt="Cuốn thư Thủy Tổ"
++            className="w-full h-full object-fill rounded-xl select-none pointer-events-none drop-shadow-md"
++            draggable={false}
++          />
++          <div className="absolute inset-0 flex items-center justify-center px-[27%] text-center pointer-events-none">
++            <span
++              className="font-extrabold tracking-wide text-amber-200 leading-tight drop-shadow-[0_2px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
++              style={{ fontSize: displayName.length > 18 ? 14 : displayName.length > 14 ? 16 : 18 }}
++            >
++              {displayName}
++            </span>
++          </div>
++          {card.childrenCount > 0 && (
++            <button
++              type="button"
++              data-no-pan="true"
++              onClick={(e) => onToggleCollapse(member.id, e)}
++              className={`absolute left-1/2 -translate-x-1/2 -bottom-3.5 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow border transition cursor-pointer whitespace-nowrap ${
++                card.isCollapsed
++                  ? 'bg-red-700 hover:bg-red-800 text-white border-amber-200'
++                  : 'bg-white hover:bg-stone-100 text-red-900 border-red-300'
++              }`}
++              title={card.isCollapsed ? `Mở nhánh (${card.descendantCount} con cháu)` : 'Thu gọn nhánh này'}
++            >
++              {card.isCollapsed ? `+${card.descendantCount}` : `−${card.childrenCount}`}
++            </button>
++          )}
++        </div>
++      );
++    }
++
++    // Từ Đời 6+ (Đời 15–21) ở chế độ xem chính: ô đứng ngắt từng tiếng đồng bộ với bản in
++    if (card.isVertical && !editableMode) {
++      const vTheme =
++        member.vai_tro === 'xuat_dinh'
++          ? { border: 'border-red-700', bg: 'bg-[#fffdf5]', bar: 'bg-red-800 text-amber-50', name: 'text-red-900' }
++          : member.vai_tro === 'vo_dau'
++            ? { border: 'border-stone-700', bg: 'bg-stone-50', bar: 'bg-stone-800 text-stone-50', name: 'text-stone-900' }
++            : { border: 'border-sky-700', bg: 'bg-sky-50/70', bar: 'bg-sky-700 text-sky-50', name: 'text-sky-900' };
++      const words = splitVerticalWords(member.ho_ten.toUpperCase());
++      const vLife = lifeTextYearsOnly(member, true);
++      const vSyms = getPersonSymbols(member, eldestSonIds, directGrandsonIds);
++      return (
++        <div
++          style={{
++            left: card.x,
++            top: card.y,
++            width: card.width,
++            height: card.height,
++          }}
++          tabIndex={0}
++          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClickCard(member); } }}
++          onClick={() => onClickCard(member)}
++          className={`org-card org-card-zoom group absolute rounded-lg border-[1.5px] shadow-sm flex flex-col cursor-pointer ${vTheme.border} ${vTheme.bg} ${
++            isDimmed ? 'opacity-25' : 'opacity-100'
++          } ${
++            isSelected
++              ? 'ring-4 ring-amber-400 shadow-lg z-10'
++              : isHighlighted
++                ? 'ring-4 ring-amber-500 animate-pulse shadow-xl z-10'
++                : 'hover:shadow-md'
++          }`}
++          title={`${member.ho_ten} (Đời ${member.doi})${vLife ? ` • ${vLife}` : ''}`}
++        >
++          <div className={`px-1 py-0.5 rounded-t-[6px] text-[9px] font-bold text-center tracking-wide shrink-0 ${vTheme.bar}`}>
++            Đời {member.doi}
++          </div>
++          <div className="flex-1 flex flex-col items-center justify-center px-1 py-1 text-center">
++            {words.map((w, idx) => (
++              <div key={idx} className={`text-[11px] font-extrabold leading-[1.3] ${vTheme.name}`}>
++                {w}
++              </div>
++            ))}
++            {vLife && (
++              <div className="text-[9px] font-semibold text-stone-600 mt-0.5 leading-tight">{vLife}</div>
++            )}
++            {(vSyms.isDeceased || vSyms.flower || vSyms.isEldestSon || vSyms.needsVerification || member.xac_nhan === 'da_xac_nhan') && (
++              <div className="flex items-center justify-center gap-0.5 mt-0.5">
++                <SymbolBadges symbols={vSyms} />
++                <XacNhanBadge member={member} />
++              </div>
++            )}
++            {card.wives.length > 0 && (
++              <div className="w-full mt-1 pt-1 border-t border-stone-300/80 space-y-1">
++                {card.wives.map((wife) => {
++                  const wWords = splitVerticalWords(wife.ho_ten.toUpperCase());
++                  const wLife = lifeTextYearsOnly(wife, true);
++                  return (
++                    <div
++                      key={wife.id}
++                      onClick={(e) => { e.stopPropagation(); onClickCard(wife); }}
++                      className="rounded hover:bg-stone-200/60 px-0.5 py-0.5 transition"
++                      title={`Vợ: ${wife.ho_ten}`}
++                    >
++                      {wWords.map((ww, wi) => (
++                        <div key={wi} className="text-[10px] font-bold text-stone-800 leading-[1.25]">
++                          {ww}
++                        </div>
++                      ))}
++                      {wLife && <div className="text-[8.5px] text-stone-500 leading-tight">{wLife}</div>}
++                    </div>
++                  );
++                })}
++              </div>
++            )}
++          </div>
++          {card.childrenCount > 0 && (
++            <button
++              type="button"
++              data-no-pan="true"
++              onClick={(e) => onToggleCollapse(member.id, e)}
++              className={`absolute left-1/2 -translate-x-1/2 -bottom-3 z-10 px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow border transition cursor-pointer whitespace-nowrap ${
++                card.isCollapsed
++                  ? 'bg-red-700 hover:bg-red-800 text-white border-amber-200'
++                  : 'bg-white hover:bg-stone-100 text-red-900 border-red-300'
++              }`}
++              title={card.isCollapsed ? `Mở nhánh (${card.descendantCount} con cháu)` : 'Thu gọn nhánh này'}
++            >
++              {card.isCollapsed ? `+${card.descendantCount}` : `−${card.childrenCount}`}
++            </button>
++          )}
++        </div>
++      );
++    }
++
+     // Strict Role Color Scheme per ANTIGRAVITY_SPEC.md:
+     // - Đỏ (xuat_dinh): Đàn ông suất đinh trong họ
+     // - Đen (vo_dau): Vợ / Con dâu
+@@ -1055,7 +1266,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
            >
              <img
                src="/images/ui-title-banner.png"
@@ -246,7 +544,7 @@ index 21f64de..7928547 100644
                className="w-full h-full object-contain bg-[#f7ead0]"
                draggable={false}
              />
-@@ -1128,13 +1139,34 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+@@ -1128,13 +1339,34 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                  <div className="flex-1 min-w-0">
                    {/* Tên chồng. Không còn chip "Đã mất" — người đã mất có huy
                        hiệu M (anh dặn 11/12 13:45). */}
@@ -289,7 +587,7 @@ index 21f64de..7928547 100644
                        thì huy hiệu M bên phải đã nói trạng thái rồi. */}
                    {!(editableMode && card.wives.length >= 3) &&
 diff --git a/src/components/PrintModal.tsx b/src/components/PrintModal.tsx
-index 23e328f..685a549 100644
+index 23e328f..c97abc2 100644
 --- a/src/components/PrintModal.tsx
 +++ b/src/components/PrintModal.tsx
 @@ -10,8 +10,10 @@ import {
@@ -319,7 +617,7 @@ index 23e328f..685a549 100644
 +  {
 +    id: 'a0-vertical',
 +    title: 'Khổ A0 ô đứng ngắt tiếng',
-+    desc: 'Khổ A0 (118,9×84,1 cm), mỗi tiếng 1 dòng từ đời 5, gộp Đời 6–14 thành 1 băng ngang',
++    desc: 'Khổ A0 (118,9×84,1 cm) – Cụ Tổ trong cuốn thư, 5 đời trên ngang, gộp Đời 6–14, ô đứng từ Đời 6+',
 +    fileName: 'pha-do-a0-o-dung.png',
 +  },
  ];
@@ -528,8 +826,163 @@ index d06e03e..18895c0 100644
          )}`,
          'BEGIN:VALARM',
          'ACTION:DISPLAY',
+diff --git a/src/utils/posterDraw.ts b/src/utils/posterDraw.ts
+index c2d5fd5..e54b206 100644
+--- a/src/utils/posterDraw.ts
++++ b/src/utils/posterDraw.ts
+@@ -2,7 +2,7 @@
+ // duyệt (printExport.renderPosterCanvas) và script xuất PNG bằng Node
+ // (@napi-rs/canvas) để hai đường vẽ giống hệt nhau. Lệnh CL 011 lần 3.
+ import type { Member } from '../types/genealogy';
+-import { POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, type PosterLayout } from './posterLayout';
++import { GAP_6_14_ID, POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, type PosterBox, type PosterLayout } from './posterLayout';
+ import { POSTER_FONTS } from './posterFonts';
+ 
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+@@ -55,6 +55,47 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
+   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+ }
+ 
++
++/** Vẽ ô Cụ Tổ (Đời 1) trong cuốn thư lưỡng long đỏ: CHỈ viết tên Cụ cỡ lớn, rõ nét màu vàng kim. */
++export function drawRootScrollBox(
++  ctx: Ctx,
++  box: PosterBox,
++  rootScrollImg: unknown | null,
++  isA0: boolean,
++) {
++  if (rootScrollImg) {
++    ctx.drawImage(rootScrollImg, box.x, box.y, box.w, box.h);
++  } else {
++    ctx.fillStyle = '#991b1b';
++    ctx.fillRect(box.x, box.y, box.w, box.h);
++    ctx.strokeStyle = '#f59e0b';
++    ctx.lineWidth = 1.4;
++    ctx.strokeRect(box.x + 1.5, box.y + 1.5, box.w - 3, box.h - 3);
++  }
++  const rawName = (box.member.ho_ten || '').trim().toUpperCase();
++  const displayName = rawName.startsWith('CỤ ') ? rawName : `CỤ ${rawName}`;
++  const cx = box.x + box.w / 2;
++  const cy = box.y + box.h * 0.50;
++  // Bề rộng vùng lụa đỏ giữa hai trục cuộn thư (~46% tổng chiều rộng ảnh cuốn thư)
++  const maxTextW = box.w * 0.46;
++  let fontMm = isA0 ? 13.5 : 18.0;
++  const minMm = isA0 ? 8.5 : 11.0;
++  ctx.textAlign = 'center';
++  ctx.textBaseline = 'middle';
++  while (fontMm > minMm) {
++    ctx.font = `800 ${fontMm}px "Be Vietnam Pro", serif`;
++    if (ctx.measureText(displayName).width <= maxTextW) break;
++    fontMm -= 0.5;
++  }
++  // Bóng chữ đỏ thẫm nhẹ giúp chữ vàng kim nổi bật, sắc nét trên nền lụa đỏ
++  ctx.fillStyle = '#450a0a';
++  ctx.fillText(displayName, cx + 0.55, cy + 0.55);
++  ctx.fillStyle = '#fef08a';
++  ctx.fillText(displayName, cx, cy);
++  ctx.textAlign = 'left';
++  ctx.textBaseline = 'alphabetic';
++}
++
+ export function drawPoster(
+   ctx: Ctx,
+   layout: PosterLayout,
+@@ -62,6 +103,7 @@ export function drawPoster(
+   frameImg: unknown | null,
+   dateStr: string,
+   text?: PosterTextSettings,
++  rootScrollImg?: unknown | null,
+ ) {
+   const fontSpec = POSTER_FONTS[layout.font];
+   ctx.fillStyle = '#f7ead0';
+@@ -92,16 +134,28 @@ export function drawPoster(
+   }
+   ctx.setLineDash([]);
+ 
+-  // Ô/khối: nền trắng ngà đặc, viền đỏ; chồng đỏ, vợ đen, con gái xanh dương.
++  // Ô/khối: Đời 1 cuốn thư lưỡng long, Đời 2–5 nằm ngang trang trọng viền kép đỏ–vàng, Đời 6–14 băng đỏ.
+   const byId = new Map(members.map((m) => [m.id, m]));
+   for (const box of layout.boxes) {
+-    ctx.fillStyle = '#fffdf5';
+-    ctx.strokeStyle = '#b91c1c';
+-    ctx.lineWidth = box.doi <= 4 ? 0.7 : 0.5;
++    const isGapBanner = box.id === GAP_6_14_ID;
++    const isRootScroll = box.doi === 1;
++    const isEarly = box.doi >= 2 && box.doi <= 5;
++    if (isRootScroll) {
++      drawRootScrollBox(ctx, box, rootScrollImg ?? null, false);
++      continue;
++    }
++    ctx.fillStyle = isGapBanner ? '#991b1b' : isEarly ? '#fffbeb' : '#fffdf5';
++    ctx.strokeStyle = isGapBanner ? '#f59e0b' : isEarly ? '#991b1b' : '#b91c1c';
++    ctx.lineWidth = isGapBanner ? 1.4 : isEarly ? 1.2 : 0.5;
+     ctx.beginPath();
+     ctx.rect(box.x, box.y, box.w, box.h);
+     ctx.fill();
+     ctx.stroke();
++    if (isEarly) {
++      ctx.strokeStyle = '#d97706';
++      ctx.lineWidth = 0.55;
++      ctx.strokeRect(box.x + 1.8, box.y + 1.8, box.w - 3.6, box.h - 3.6);
++    }
+     if (box.kind === 'block') {
+       ctx.strokeStyle = '#d6d3d1';
+       ctx.lineWidth = 0.35;
+@@ -120,7 +174,8 @@ export function drawPoster(
+       cursor += line.gapBeforeMm;
+       const person = byId.get(line.memberId);
+       const color =
+-        line.kind === 'placeholder' ? '#e60000'
++        line.memberId === GAP_6_14_ID ? '#fef3c7'
++        : line.kind === 'placeholder' ? '#e60000'
+         : line.kind === 'wife' ? '#1c1917'
+         : person?.vai_tro === 'con_gai' ? '#0000cc'
+         : line.kind === 'life' && person?.vai_tro === 'vo_dau' ? '#1c1917'
+@@ -145,7 +200,7 @@ export function drawPoster(
+     ctx.fill();
+     ctx.fillStyle = '#ffffff';
+     mmFont(700, 4.1, 'Be Vietnam Pro');
+-    ctx.fillText(String(badge.doi), badge.cx, badge.cy + 1.52);
++    ctx.fillText(badge.text ?? String(badge.doi), badge.cx, badge.cy + 1.52);
+   }
+ 
+   // Nhãn đời: toạ độ từ posterLayout (đã tránh chồng ô/line, script kiểm
+@@ -153,15 +208,21 @@ export function drawPoster(
+   ctx.textAlign = 'center';
+   for (const label of layout.labels) {
+     const { cx, cy } = label;
++    const labelStr = label.text ?? String(label.doi);
++    const isRange = labelStr.includes('–');
+     ctx.fillStyle = '#b91c1c';
+     ctx.beginPath();
+-    ctx.arc(cx, cy, label.r, 0, Math.PI * 2);
++    if (isRange) {
++      ctx.roundRect(cx - label.r * 1.35, cy - label.r, label.r * 2.7, label.r * 2, label.r);
++    } else {
++      ctx.arc(cx, cy, label.r, 0, Math.PI * 2);
++    }
+     ctx.fill();
+     ctx.fillStyle = '#ffffff';
+     mmFont(700, 4.2, 'Be Vietnam Pro');
+     ctx.fillText('ĐỜI', cx, cy - 0.5);
+-    mmFont(800, 7, 'Be Vietnam Pro');
+-    ctx.fillText(String(label.doi), cx, cy + 6.5);
++    mmFont(800, isRange ? 5.2 : 7, 'Be Vietnam Pro');
++    ctx.fillText(labelStr, cx, cy + 6.5);
+   }
+   ctx.textAlign = 'left';
+ 
+@@ -170,7 +231,7 @@ export function drawPoster(
+   ctx.fillStyle = '#57534e';
+   ctx.textAlign = 'center';
+   ctx.fillText(
+-    `Khổ 120×240 cm • ${members.length} người • In ngày ${dateStr}`,
++    `Khổ 120×240 cm • ${layout.originalCount ?? members.length} người • In ngày ${dateStr}`,
+     POSTER_MM.w / 2,
+     POSTER_MM.h - 38, // trên viền hoa văn, dưới vùng cây
+   );
 diff --git a/src/utils/posterLayout.ts b/src/utils/posterLayout.ts
-index 1685509..1db8502 100644
+index 1685509..ba25c12 100644
 --- a/src/utils/posterLayout.ts
 +++ b/src/utils/posterLayout.ts
 @@ -10,6 +10,9 @@ import { POSTER_FONTS, type PosterFontKey } from './posterFonts';
@@ -555,7 +1008,7 @@ index 1685509..1db8502 100644
  
  export interface PosterLayoutOptions {
    /** Font chữ trong ô. Mặc định 'bevn'. 'semi'/'cond' = Barlow hẹp (font hẹp, giấy phép OFL). */
-@@ -63,16 +72,43 @@ export interface PosterLayoutOptions {
+@@ -63,16 +72,52 @@ export interface PosterLayoutOptions {
    earlyNameLines?: number;
    /** Khối dọc cao hơn mức này (mm) thì chia 2 cột (bước 3.4). */
    blockSplitHeightMm?: number;
@@ -578,32 +1031,41 @@ index 1685509..1db8502 100644
 +export const fontMainMm = (doi: number, o?: PosterLayoutOptions) => {
 +  if (o?.paper === 'a0') {
 +    const base =
-+      doi === 1 ? 9.5
-+      : doi === 2 ? 8.2
-+      : doi === 3 ? 7.0
-+      : doi === 4 ? 6.2
-+      : doi === 5 ? 5.6
-+      : doi === 7 ? 5.0
++      doi === 1 ? 12.5
++      : doi === 2 ? 8.4
++      : doi === 3 ? 7.2
++      : doi === 4 ? 6.4
++      : doi === 5 ? 5.8
 +      : (o.mainFont5 ?? 3.6);
 +    return base * fontScale(o);
 +  }
-+  return (doi <= 2 ? 15 : doi <= 4 ? 10 : (o?.mainFont5 ?? 5.6)) * fontScale(o);
++  const base =
++    doi === 1 ? 16
++    : doi === 2 ? 12.5
++    : doi === 3 ? 10.5
++    : doi === 4 ? 9.5
++    : doi === 5 ? 8.5
++    : (o?.mainFont5 ?? 5.6);
++  return base * fontScale(o);
 +};
 +export const fontSubMm = (doi: number, o?: PosterLayoutOptions) => {
 +  if (o?.paper === 'a0') {
 +    const base =
 +      doi <= 2 ? 4.8
 +      : doi <= 5 ? 4.2
-+      : doi === 7 ? 3.8
 +      : (o.subFont5 ?? 2.8);
 +    return base * fontScale(o);
 +  }
-+  return (doi <= 2 ? 9 : doi <= 4 ? 6 : (o?.subFont5 ?? 4.2)) * fontScale(o);
++  const base =
++    doi <= 2 ? 7.5
++    : doi <= 5 ? 6.0
++    : (o?.subFont5 ?? 4.2);
++  return base * fontScale(o);
 +};
  // Cỡ chữ tối thiểu (mm chiều cao em) theo lệnh 011 bước 4. Không vẽ nhỏ hơn
  // (trừ phương án D truyền qua PosterLayoutOptions).
  export const FONT_MM = {
-@@ -105,6 +141,85 @@ export function wrapWords(text: string, fontMm: number, innerW: number, o?: Post
+@@ -105,6 +150,85 @@ export function wrapWords(text: string, fontMm: number, innerW: number, o?: Post
    return lines.length ? lines : [''];
  }
  
@@ -689,7 +1151,7 @@ index 1685509..1db8502 100644
  export const isStandaloneDau = (m: Member) =>
    m.vai_tro === 'vo_dau' && !String(m.id_chong || '').trim() && Boolean(String(m.id_bo || '').trim());
  const isMain = (m: Member) => m.vai_tro !== 'vo_dau' || isStandaloneDau(m);
-@@ -130,22 +245,30 @@ export interface PosterTextLine {
+@@ -130,22 +254,30 @@ export interface PosterTextLine {
  
  /** Các dòng chữ trong ô một người chính (+ vợ), tên xuống dòng theo từ. */
  export function personTextLines(m: Member, wives: Member[], innerW: number, o?: PosterLayoutOptions): PosterTextLine[] {
@@ -699,10 +1161,10 @@ index 1685509..1db8502 100644
 +  }
    const fm = fontMainMm(m.doi, o);
    const fs = fontSubMm(m.doi, o);
-+  const isA0Horizontal = o?.paper === 'a0' && (m.doi <= 5 || m.doi === 7);
++  const isEarlyHorizontal = m.doi <= 5;
 +  const useVertical = Boolean(o?.verticalFromDoi && m.doi >= o.verticalFromDoi);
 +  const splitName = (txt: string, f: number) =>
-+    isA0Horizontal ? [txt.trim()] : useVertical ? splitOneWordPerLine(txt, f, innerW, o) : wrapWords(txt, f, innerW, o);
++    isEarlyHorizontal ? [txt.trim()] : useVertical ? splitOneWordPerLine(txt, f, innerW, o) : wrapWords(txt, f, innerW, o);
    const lines: PosterTextLine[] = [];
    if (isStandaloneDau(m)) {
      for (const t of wrapWords('- CHƯA RÕ CHỒNG', fm, innerW, o))
@@ -723,11 +1185,11 @@ index 1685509..1db8502 100644
        lines.push({ text: t, fontMm: fs, kind: 'wife', memberId: wife.id, gapBeforeMm: i === 0 ? 1.5 : 0 }));
      const wl = posterLifeText(wife);
      if (wl) lines.push({ text: wl, fontMm: fs, kind: 'life', memberId: wife.id, gapBeforeMm: 0.5 });
-@@ -189,14 +312,15 @@ export function longestStdWord(members: Member[], o?: PosterLayoutOptions) {
+@@ -189,14 +321,15 @@ export function longestStdWord(members: Member[], o?: PosterLayoutOptions) {
      const w = textWidthMm(t, f, o);
      if (w > mm) { mm = w; word = t; }
    };
-+  const stdMinDoi = o?.paper === 'a0' ? (o.verticalFromDoi ?? 8) : 5;
++  const stdMinDoi = o?.verticalFromDoi ?? 5;
    for (const m of members) {
 -    if (m.doi < 5) continue;
 +    if (m.doi < stdMinDoi || m.id === GAP_6_14_ID) continue;
@@ -743,43 +1205,55 @@ index 1685509..1db8502 100644
    }
    return { word, mm };
  }
-@@ -208,6 +332,26 @@ export function stdBoxWidth5(members: Member[], o?: PosterLayoutOptions): number
+@@ -208,24 +341,32 @@ export function stdBoxWidth5(members: Member[], o?: PosterLayoutOptions): number
  
  /** Bề rộng ô một người: đời 5+ dùng ô chuẩn; đời 1–4 rộng theo nội dung. */
  export function boxWidthMm(m: Member, wives: Member[], stdW: number, o?: PosterLayoutOptions): number {
+-  if (m.doi >= 5) return stdW;
+-  const fm = fontMainMm(m.doi, o);
+-  const fs = fontSubMm(m.doi, o);
+-  const longestWord = (text: string, f: number) =>
+-    Math.max(0, ...text.split(/\s+/).map((w) => textWidthMm(w, f, o)));
+-  // Tên chính tối đa 3 dòng (đời 1–2 tối đa 2 dòng cho cân đối), tên vợ tối đa 2 dòng.
+-  let inner = Math.max(
+-    longestWord(m.ho_ten, fm),
+-    textWidthMm(m.ho_ten.toUpperCase(), fm, o) / (m.doi <= 2 ? 2 : (o?.earlyNameLines ?? 3)),
+-    textWidthMm(posterLifeText(m), fs, o),
+-  );
+-  if (isStandaloneDau(m)) inner = Math.max(inner, longestWord('- CHƯA RÕ CHỒNG', fm));
+-  for (const wife of wives)
+-    inner = Math.max(inner, longestWord(wife.ho_ten, fs), textWidthMm(wife.ho_ten.toUpperCase(), fs, o) / 2, textWidthMm(posterLifeText(wife), fs, o));
+-  return Math.ceil((inner + 2 * (o?.padMm ?? PAD_MM)) * 2) / 2;
 +  if (m.id === GAP_6_14_ID) {
-+    const fm = o?.paper === 'a0' ? 4.6 : Math.max(fontMainMm(5, o) * 1.15, 4.2);
-+    return Math.ceil((textWidthMm(m.ho_ten, fm, { ...o, font: 'bevn' }) + 28) * 2) / 2;
++    const fm = o?.paper === 'a0' ? 4.6 : 6.4;
++    return Math.ceil((textWidthMm(m.ho_ten, fm, { ...o, font: 'bevn' }) + 32) * 2) / 2;
 +  }
-+  if (o?.paper === 'a0') {
-+    if (m.doi === 1) return 236; // Đúng tỉ lệ cuốn thư lưỡng long (1400×592)
-+    if (m.doi <= 5 || m.doi === 7) {
-+      const fm = fontMainMm(m.doi, o);
-+      const fs = fontSubMm(m.doi, o);
-+      let inner = Math.max(
-+        textWidthMm(m.ho_ten.toUpperCase(), fm, { ...o, font: 'bevn' }),
-+        textWidthMm(posterLifeText(m), fs, o),
-+      );
-+      for (const wife of wives) {
-+        inner = Math.max(inner, textWidthMm(wife.ho_ten.toUpperCase(), fs, { ...o, font: 'bevn' }));
-+      }
-+      return Math.ceil((inner + 14) * 2) / 2;
++  if (m.doi === 1) {
++    return o?.paper === 'a0' ? 236 : 320; // Đúng tỉ lệ cuốn thư lưỡng long (1400×592)
++  }
++  if (m.doi <= 5) {
++    const fm = fontMainMm(m.doi, o);
++    const fs = fontSubMm(m.doi, o);
++    let inner = Math.max(
++      textWidthMm(m.ho_ten.toUpperCase(), fm, { ...o, font: 'bevn' }),
++      textWidthMm(posterLifeText(m), fs, o),
++    );
++    if (isStandaloneDau(m)) inner = Math.max(inner, textWidthMm('- CHƯA RÕ CHỒNG', fm, { ...o, font: 'bevn' }));
++    for (const wife of wives) {
++      inner = Math.max(inner, textWidthMm(wife.ho_ten.toUpperCase(), fs, { ...o, font: 'bevn' }));
 +    }
-+    return stdW;
++    return Math.ceil((inner + (o?.paper === 'a0' ? 14 : 20)) * 2) / 2;
 +  }
-   if (m.doi >= 5) return stdW;
-   const fm = fontMainMm(m.doi, o);
-   const fs = fontSubMm(m.doi, o);
-@@ -226,6 +370,8 @@ export function boxWidthMm(m: Member, wives: Member[], stdW: number, o?: PosterL
++  return stdW;
  }
  
  export function boxHeightMm(m: Member, wives: Member[], w: number, o?: PosterLayoutOptions): number {
-+  if (o?.paper === 'a0' && m.doi === 1) return 100; // Chiều cao cuốn thư Cụ Tổ (224×95mm)
-+  if (o?.paper === 'a0' && m.id === GAP_6_14_ID) return 14;
++  if (m.doi === 1) return o?.paper === 'a0' ? 100 : 135; // Chiều cao cuốn thư Cụ Tổ
++  if (m.id === GAP_6_14_ID) return o?.paper === 'a0' ? 14 : 18;
    return linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o));
  }
  
-@@ -285,7 +431,7 @@ export interface PosterLine {
+@@ -285,7 +426,7 @@ export interface PosterLine {
  }
  export interface PosterBand { doi: number; foldRow: number; y: number; h: number }
  /** Vòng nhãn "Đời N" (bán kính 9mm) — toạ độ dùng chung vẽ + script kiểm. */
@@ -788,11 +1262,106 @@ index 1685509..1db8502 100644
  /**
   * Huy hiệu số đời trên đầu mỗi khung phả đồ trực quan (bổ sung 012):
   * tròn đỏ đường kính 5mm, chỉ ghi số đời; tâm cách mép trái khung 2,5mm,
+@@ -293,8 +434,9 @@ export interface PosterLabel { doi: number; cx: number; cy: number; r: number }
+  * Toạ độ suy từ khung, không đổi bố cục/line/khổ/cỡ chữ.
+  */
+ export const POSTER_BADGE = { r: 2.5, cxFromLeftMm: 2.5, bottomGapMm: 0.5 } as const;
+-export interface PosterBadge { boxId: string; doi: number; cx: number; cy: number; r: number }
++export interface PosterBadge { boxId: string; doi: number; text?: string; cx: number; cy: number; r: number }
+ export interface PosterLayout {
++  originalCount?: number;
+   boxes: PosterBox[];
+   lines: PosterLine[];
+   bands: PosterBand[];
+@@ -723,20 +865,23 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
+           if (labelFree(cx, y)) { cy = y; break; }
+         }
+       }
+-      return { doi: s.doi, cx, cy, r: LABEL_R };
++      return { doi: s.doi, text: o.labelByDoi?.[s.doi], cx, cy, r: LABEL_R };
+     });
+ 
+   const decidingDoi = Object.entries(occupiedByDoi)
+     .sort((a, b) => b[1] - a[1] || (spanByDoi[Number(b[0])] ?? 0) - (spanByDoi[Number(a[0])] ?? 0))[0]?.[0];
+ 
+-  // Huy hiệu số đời: đúng một cái cho mỗi ô/khối (bổ sung 012).
+-  const badges: PosterBadge[] = boxes.map((b) => ({
+-    boxId: b.id,
+-    doi: b.doi,
+-    cx: b.x + POSTER_BADGE.cxFromLeftMm,
+-    cy: b.y - POSTER_BADGE.bottomGapMm - POSTER_BADGE.r,
+-    r: POSTER_BADGE.r,
+-  }));
++  // Huy hiệu số đời: đúng một cái cho mỗi ô/khối (bỏ qua cuốn thư Cụ Tổ và dải băng gộp 6–14).
++  const badges: PosterBadge[] = boxes
++    .filter((b) => b.doi !== 1 && b.id !== GAP_6_14_ID)
++    .map((b) => ({
++      boxId: b.id,
++      doi: b.doi,
++      text: o.labelByDoi?.[b.doi],
++      cx: b.x + POSTER_BADGE.cxFromLeftMm,
++      cy: b.y - POSTER_BADGE.bottomGapMm - POSTER_BADGE.r,
++      r: POSTER_BADGE.r,
++    }));
+ 
+   return {
+     boxes, lines, labels, badges,
+@@ -856,34 +1001,41 @@ export interface PosterMeasure {
+   chosenKey: string | null;
+ }
+ 
+-export function measurePoster(members: Member[], o: PosterLayoutOptions = {}): PosterMeasure {
++export function measurePoster(rawMembers: Member[], o: PosterLayoutOptions = {}): PosterMeasure {
++  const collapsed = collapseLostGenerations(rawMembers);
++  const members = collapsed.members;
++  const baseOpts: PosterLayoutOptions = {
++    ...o,
++    verticalFromDoi: o.verticalFromDoi ?? 7,
++    labelByDoi: o.labelByDoi ?? collapsed.labelByDoi,
++  };
+   const { main } = buildPosterTree(members);
+   const mainByDoi: Record<number, number> = {}, wivesByDoi: Record<number, number> = {};
+   for (const m of main) mainByDoi[m.doi] = (mainByDoi[m.doi] ?? 0) + 1;
+   for (const m of members)
+     if (m.vai_tro === 'vo_dau' && m.id_chong) wivesByDoi[m.doi] = (wivesByDoi[m.doi] ?? 0) + 1;
+-  const layout = layoutPoster(members, o);
+-  // Bảng 5 phương án (lần 3 mục 5.3): nới mục 4 đã là mặc định (khe 4mm,
+-  // đệm 1,5mm, làn nhãn 20mm); B gấp đời chặn nhiều nhất + khe line 20mm.
++  const layout = layoutPoster(members, baseOpts);
+   const alternatives: PosterMeasure['alternatives'] = [];
+-  const rowDefs: { key: string; label: string; font: PosterFontKey; fold: boolean }[] = [
++  const rowDefs: { key: string; label: string; font: PosterFontKey; fold: boolean; extra?: PosterLayoutOptions }[] = [
+     { key: 'bevn', label: 'Be Vietnam Pro + nới mục 4', font: 'bevn', fold: false },
+     { key: 'semi', label: 'Barlow Semi Condensed + nới mục 4', font: 'semi', fold: false },
+     { key: 'semi+B', label: 'Barlow Semi Condensed + nới mục 4 + B (gấp đời chặn nhất)', font: 'semi', fold: true },
+     { key: 'cond', label: 'Barlow Condensed + nới mục 4', font: 'cond', fold: false },
+     { key: 'cond+B', label: 'Barlow Condensed + nới mục 4 + B (gấp đời chặn nhất)', font: 'cond', fold: true },
++    { key: 'cond-compact', label: 'Barlow Condensed nén gọn cho cây nhiều đời', font: 'cond', fold: false, extra: { mainFont5: 4.5, subFont5: 3.5, lineGapMm: 14, padMm: 1.1 } },
++    { key: 'cond-deep', label: 'Barlow Condensed nén sâu (20+ đời)', font: 'cond', fold: false, extra: { mainFont5: 3.6, subFont5: 2.8, lineGapMm: 10, padMm: 0.9, gapMm: 2.5 } },
+   ];
+   const baseByFont = new Map<PosterFontKey, PosterLayout>();
+   for (const d of rowDefs) {
+     let l: PosterLayout;
+     let foldDoi: number | null = null;
+     if (!d.fold) {
+-      l = layoutPoster(members, { ...o, font: d.font, foldDoi: null });
+-      baseByFont.set(d.font, l);
++      l = layoutPoster(members, { ...baseOpts, font: d.font, foldDoi: null, ...d.extra });
++      if (!d.extra) baseByFont.set(d.font, l);
+     } else {
+-      const base = baseByFont.get(d.font) ?? layoutPoster(members, { ...o, font: d.font, foldDoi: null });
++      const base = baseByFont.get(d.font) ?? layoutPoster(members, { ...baseOpts, font: d.font, foldDoi: null });
+       foldDoi = base.blocking[0]?.doi ?? null;
+-      l = layoutPoster(members, { ...o, font: d.font, foldDoi, lineGapMm: 20 });
++      l = layoutPoster(members, { ...baseOpts, font: d.font, foldDoi, lineGapMm: 18, ...d.extra });
+     }
+     alternatives.push({
+       key: d.key, label: d.label, font: d.font, foldDoi,
 diff --git a/src/utils/posterRowDraw.ts b/src/utils/posterRowDraw.ts
-index 79c8b8f..58c2b7f 100644
+index 79c8b8f..efb8122 100644
 --- a/src/utils/posterRowDraw.ts
 +++ b/src/utils/posterRowDraw.ts
-@@ -3,7 +3,7 @@
+@@ -3,10 +3,10 @@
  // Cách vẽ ô/nhãn/chân trang như bản theo cành 011 (posterDraw), chỉ khác
  // line: nét 0,9mm, đỏ/xanh xen kẽ theo nhà, nối theo mẹ đứt nét cam.
  import type { Member } from '../types/genealogy';
@@ -800,10 +1369,16 @@ index 79c8b8f..58c2b7f 100644
 +import { A0_MM, GAP_6_14_ID, POSTER_MM } from './posterLayout';
  import { ROW_GAPS, type RowLayout } from './posterRowLayout';
  import { POSTER_FONTS } from './posterFonts';
- import { drawPosterTitle, type PosterTextSettings } from './posterDraw';
-@@ -19,14 +19,44 @@ export function drawRowPoster(
+-import { drawPosterTitle, type PosterTextSettings } from './posterDraw';
++import { drawPosterTitle, drawRootScrollBox, type PosterTextSettings } from './posterDraw';
+ 
+ // eslint-disable-next-line @typescript-eslint/no-explicit-any
+ type Ctx = any;
+@@ -18,15 +18,46 @@ export function drawRowPoster(
+   frameImg: unknown | null,
    dateStr: string,
    text?: PosterTextSettings,
++  rootScrollImg?: unknown | null,
  ) {
 +  const isA0 = layout.paper === 'a0';
 +  const pageW = isA0 ? A0_MM.w : POSTER_MM.w;
@@ -849,7 +1424,7 @@ index 79c8b8f..58c2b7f 100644
  
    // Line gấp khúc vuông góc, vẽ trước ô.
    ctx.lineCap = 'square';
-@@ -47,13 +77,49 @@ export function drawRowPoster(
+@@ -47,13 +78,26 @@ export function drawRowPoster(
    // Ô cùng hàng cao bằng nhau (layout đã cho h = chiều cao hàng).
    const byId = new Map(members.map((m) => [m.id, m]));
    for (const box of layout.boxes) {
@@ -857,52 +1432,29 @@ index 79c8b8f..58c2b7f 100644
 -    ctx.strokeStyle = '#b91c1c';
 -    ctx.lineWidth = box.doi <= 4 ? 0.7 : 0.5;
 +    const isGapBanner = box.id === GAP_6_14_ID;
-+    const isA0RootScroll = isA0 && box.doi === 1;
-+    const isA0Early = isA0 && box.doi >= 2 && box.doi <= 5;
-+    if (isA0RootScroll) {
-+      if (frameImg) {
-+        ctx.drawImage(frameImg, box.x, box.y, box.w, box.h);
-+      } else {
-+        ctx.fillStyle = '#991b1b';
-+        ctx.fillRect(box.x, box.y, box.w, box.h);
-+      }
-+      // Viết tên Cụ Tổ màu vàng kim trang trọng ngay giữa cuốn thư đỏ
-+      const cx = box.x + box.w / 2;
-+      const cy = box.y + box.h * 0.50;
-+      ctx.textAlign = 'center';
-+      ctx.textBaseline = 'middle';
-+      ctx.fillStyle = '#fde68a';
-+      mmFont(700, 5.0, 'Be Vietnam Pro');
-+      ctx.fillText('THỦY TỔ', cx, cy - 12);
-+      ctx.fillStyle = '#fef08a';
-+      mmFont(800, 8.0, 'Be Vietnam Pro');
-+      ctx.fillText(`CỤ ${box.member.ho_ten.toUpperCase()}`, cx, cy + 1.5);
-+      const rootLife = box.textLines.find((l) => l.kind === 'life')?.text;
-+      if (rootLife) {
-+        ctx.fillStyle = '#fde68a';
-+        mmFont(600, 4.6, 'Be Vietnam Pro');
-+        ctx.fillText(rootLife, cx, cy + 13.5);
-+      }
-+      ctx.textAlign = 'left';
-+      ctx.textBaseline = 'alphabetic';
++    const isRootScroll = box.doi === 1;
++    const isEarly = box.doi >= 2 && box.doi <= 5;
++    if (isRootScroll) {
++      drawRootScrollBox(ctx, box, rootScrollImg ?? (isA0 ? frameImg : null), isA0);
 +      continue;
 +    }
-+    ctx.fillStyle = isGapBanner ? '#991b1b' : isA0Early ? '#fffbeb' : '#fffdf5';
-+    ctx.strokeStyle = isGapBanner ? '#f59e0b' : isA0Early ? '#991b1b' : '#b91c1c';
-+    ctx.lineWidth = isGapBanner ? 1.1 : isA0Early ? 1.0 : (box.doi <= 4 ? 0.7 : 0.5);
++    ctx.fillStyle = isGapBanner ? '#991b1b' : isEarly ? '#fffbeb' : '#fffdf5';
++    ctx.strokeStyle = isGapBanner ? '#f59e0b' : isEarly ? '#991b1b' : '#b91c1c';
++    ctx.lineWidth = isGapBanner ? (isA0 ? 1.1 : 1.4) : isEarly ? (isA0 ? 1.0 : 1.2) : 0.5;
      ctx.beginPath();
      ctx.rect(box.x, box.y, box.w, box.h);
      ctx.fill();
      ctx.stroke();
-+    if (isA0Early) {
++    if (isEarly) {
++      const inset = isA0 ? 1.4 : 1.8;
 +      ctx.strokeStyle = '#d97706';
-+      ctx.lineWidth = 0.45;
-+      ctx.strokeRect(box.x + 1.4, box.y + 1.4, box.w - 2.8, box.h - 2.8);
++      ctx.lineWidth = isA0 ? 0.45 : 0.55;
++      ctx.strokeRect(box.x + inset, box.y + inset, box.w - inset * 2, box.h - inset * 2);
 +    }
      // Khối cột dọc: chia chiều cao theo nội dung từng người (không chia đều —
      // người có vợ nhiều dòng hơn, chia đều làm chữ tràn đáy ô, vd
      // một ô vợ chồng đời sâu tràn năm 2004 ra ngoài, 14/12).
-@@ -100,7 +166,8 @@ export function drawRowPoster(
+@@ -100,7 +144,8 @@ export function drawRowPoster(
          cursor += line.gapBeforeMm;
          const person = byId.get(line.memberId);
          const color =
@@ -912,7 +1464,7 @@ index 79c8b8f..58c2b7f 100644
            : line.kind === 'wife' ? '#1c1917'
            : person?.vai_tro === 'con_gai' ? '#0000cc'
            : line.kind === 'life' && person?.vai_tro === 'vo_dau' ? '#1c1917'
-@@ -122,26 +189,35 @@ export function drawRowPoster(
+@@ -122,26 +167,35 @@ export function drawRowPoster(
    // Nhãn đời 2 dòng ở làn trái (toạ độ layout đã tránh chồng ô/line).
    ctx.textAlign = 'center';
    for (const label of layout.labels) {
@@ -957,7 +1509,7 @@ index 79c8b8f..58c2b7f 100644
    ctx.textAlign = 'left';
  }
 diff --git a/src/utils/posterRowLayout.ts b/src/utils/posterRowLayout.ts
-index 5a308bb..98a5cf5 100644
+index 5a308bb..d94e405 100644
 --- a/src/utils/posterRowLayout.ts
 +++ b/src/utils/posterRowLayout.ts
 @@ -5,7 +5,8 @@
@@ -1141,8 +1693,46 @@ index 5a308bb..98a5cf5 100644
      boxes, lines, bands, labels, zone, stdBoxW5: stdW,
      needW, haveW: zone.w, needH, haveH: zone.h,
      fits: needW <= zone.w + 0.01 && needH <= zone.h + 0.01,
-@@ -974,5 +991,105 @@ export function measureRowPoster(members: Member[]): RowMeasure {
-   const o4: RowLayoutOptions = { font: 'cond', groupLeafRows: true };
+@@ -933,7 +950,13 @@ const FLOOR_MAIN5 = (3.4 / 0.7) * (0.7 / 0.74);
+ const FLOOR_SUB5 = (2.8 / 0.7) * (0.7 / 0.74);
+ 
+ /** Bảng bước 5 lệnh 012: thử theo thứ tự, dừng ở dòng VỪA đầu tiên. */
+-export function measureRowPoster(members: Member[]): RowMeasure {
++export function measureRowPoster(rawMembers: Member[]): RowMeasure {
++  const collapsed = collapseLostGenerations(rawMembers);
++  const members = collapsed.members;
++  const baseRowOpts: RowLayoutOptions = {
++    verticalFromDoi: 7,
++    labelByDoi: collapsed.labelByDoi,
++  };
+   const rows: RowMeasureRow[] = [];
+   const toRow = (key: string, label: string, o: RowLayoutOptions, l: RowLayout): RowMeasureRow => ({
+     key, label, font: o.font ?? 'bevn', mainFont5: o.mainFont5, subFont5: o.subFont5,
+@@ -943,8 +966,8 @@ export function measureRowPoster(members: Member[]): RowMeasure {
+     crossings: l.crossings,
+   });
+   const defs: { key: string; label: string; o: RowLayoutOptions }[] = [
+-    { key: 'semi', label: 'Barlow Semi Condensed, chữ cao như 011, mỗi người một ô', o: { font: 'semi' } },
+-    { key: 'cond', label: 'Barlow Condensed, chữ cao như 011, mỗi người một ô', o: { font: 'cond' } },
++    { key: 'semi', label: 'Barlow Semi Condensed, chữ cao như 011, mỗi người một ô', o: { ...baseRowOpts, font: 'semi' } },
++    { key: 'cond', label: 'Barlow Condensed, chữ cao như 011, mỗi người một ô', o: { ...baseRowOpts, font: 'cond' } },
+   ];
+   for (const d of defs) {
+     const l = layoutRowPoster(members, d.o);
+@@ -954,6 +977,7 @@ export function measureRowPoster(members: Member[]): RowMeasure {
+   // Phương án 3: hạ dần chữ đời 5+ tới sàn, lấy cỡ lớn nhất còn vừa.
+   let lo = 0, hi = 1, best: { o: RowLayoutOptions; l: RowLayout } | null = null;
+   const at = (t: number): RowLayoutOptions => ({
++    ...baseRowOpts,
+     font: 'cond',
+     mainFont5: 5.6 + (FLOOR_MAIN5 - 5.6) * t,
+     subFont5: 4.2 + (FLOOR_SUB5 - 4.2) * t,
+@@ -971,8 +995,110 @@ export function measureRowPoster(members: Member[]): RowMeasure {
+   }
+   rows.push(toRow('cond-ha-chu', 'Barlow Condensed, hạ chữ tới sàn cap tên 3,4 / phụ 2,8mm, mỗi người một ô', at(1), floorLayout));
+   // Phương án 4: Condensed chữ cao như 011, gom cột dọc ở hàng không vừa.
+-  const o4: RowLayoutOptions = { font: 'cond', groupLeafRows: true };
++  const o4: RowLayoutOptions = { ...baseRowOpts, font: 'cond', groupLeafRows: true };
    const l4 = layoutRowPoster(members, o4);
    rows.push(toRow('cond-gom', 'Barlow Condensed, chữ cao như 011, gom anh em không con thành cột dọc ở hàng không vừa', o4, l4));
 -  return { rows, chosenKey: l4.fits ? 'cond-gom' : null, chosen: l4.fits ? { ...o4, stretch: true } : null };
@@ -1151,6 +1741,7 @@ index 5a308bb..98a5cf5 100644
 +  // Phương án 5 (cây nhiều đời 15–21+ đời): kết hợp gom cột dọc + hạ chữ + nén khe dọc
 +  // để vừa khổ 120×240 thay vì bị chặn cứng.
 +  const compactAt = (t: number): RowLayoutOptions => ({
++    ...baseRowOpts,
 +    font: 'cond',
 +    groupLeafRows: true,
 +    mainFont5: 5.6 + (FLOOR_MAIN5 - 5.6) * t,
@@ -1172,6 +1763,7 @@ index 5a308bb..98a5cf5 100644
 +  }
 +  // Phương án 5b (cực sâu >20 đời có nhánh rộng): hạ chữ thêm xuống 2,6/2,2mm + nén khe tối đa.
 +  const deepAt = (t: number): RowLayoutOptions => ({
++    ...baseRowOpts,
 +    font: 'cond',
 +    groupLeafRows: true,
 +    mainFont5: FLOOR_MAIN5 + (2.6 - FLOOR_MAIN5) * t,
@@ -1206,7 +1798,7 @@ index 5a308bb..98a5cf5 100644
 +  const makeOpts = (t: number, groupLeafRows = false): RowLayoutOptions => ({
 +    paper: 'a0',
 +    font: 'cond',
-+    verticalFromDoi: 8,
++    verticalFromDoi: 7,
 +    labelByDoi,
 +    padMm: 1.4 + (0.6 - 1.4) * t,
 +    siblingGapMm: 2.4 + (1.0 - 2.4) * t,
@@ -1249,13 +1841,13 @@ index 5a308bb..98a5cf5 100644
 +  return { collapsed, chosen: null, layout: floorGrouped };
  }
 diff --git a/src/utils/printExport.ts b/src/utils/printExport.ts
-index 23693bb..b6d5c3b 100644
+index 23693bb..421fd88 100644
 --- a/src/utils/printExport.ts
 +++ b/src/utils/printExport.ts
 @@ -1,8 +1,8 @@
  import { Member } from '../types/genealogy';
 -import { layoutPoster, measurePoster, POSTER_MM, type PosterLayoutOptions } from './posterLayout';
-+import { A0_MM, layoutPoster, measurePoster, POSTER_MM, type PosterLayoutOptions } from './posterLayout';
++import { collapseLostGenerations,  A0_MM, layoutPoster, measurePoster, POSTER_MM, type PosterLayoutOptions } from './posterLayout';
  import { POSTER_FONTS } from './posterFonts';
  import { drawPoster } from './posterDraw';
 -import { layoutRowPoster, measureRowPoster, type RowLayoutOptions } from './posterRowLayout';
@@ -1282,8 +1874,76 @@ index 23693bb..b6d5c3b 100644
      totalW / 2,
      cy + margin + treeH + 38,
    );
-@@ -1169,3 +1170,51 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
-   drawRowPoster(ctx, layout, members, frameImg, new Date().toLocaleDateString('vi-VN'), opts);
+@@ -1040,10 +1041,17 @@ export function choosePosterOptions(members: Member[]): PosterLayoutOptions {
+       .join('; ');
+     throw new Error(`Phả đồ không vừa khổ 120×240 ở cỡ chữ tối thiểu (${detail}).`);
+   }
++  const extra: PosterLayoutOptions =
++    row.key === 'cond-compact'
++      ? { mainFont5: 4.5, subFont5: 3.5, lineGapMm: 14, padMm: 1.1 }
++      : row.key === 'cond-deep'
++        ? { mainFont5: 3.6, subFont5: 2.8, lineGapMm: 10, padMm: 0.9, gapMm: 2.5 }
++        : { lineGapMm: row.foldDoi ? 18 : undefined };
+   return {
+     font: row.font,
+     foldDoi: row.foldDoi,
+-    lineGapMm: row.foldDoi ? 20 : undefined,
++    verticalFromDoi: 7,
++    ...extra,
+     stretch: true,
+   };
+ }
+@@ -1063,8 +1071,10 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
+   const W = POSTER_MM.w * PX; // 9600
+   const H = POSTER_MM.h * PX; // 4800
+   const scale = opts?.targetWidth ? opts.targetWidth / W : 1;
+-  const layoutOpts = choosePosterOptions(members);
+-  const layout = layoutPoster(members, layoutOpts);
++  const collapsed = collapseLostGenerations(members);
++  const layoutOpts = { ...choosePosterOptions(members), labelByDoi: collapsed.labelByDoi };
++  const layout = layoutPoster(collapsed.members, layoutOpts);
++  layout.originalCount = collapsed.originalCount;
+   const fontSpec = POSTER_FONTS[layout.font];
+   // Nạp đúng font sẽ vẽ trước khi vẽ (đo chữ đã dùng bảng advance của font này).
+   // Font không nạp được thì DỪNG, không vẽ font dự phòng rộng hơn làm tràn
+@@ -1100,7 +1110,13 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
+   });
+   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
+ 
+-  drawPoster(ctx, layout, members, frameImg, new Date().toLocaleDateString('vi-VN'), opts);
++  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
++    const img = new Image();
++    img.onload = () => resolve(img);
++    img.onerror = () => resolve(null);
++    img.src = '/images/a0-root-scroll.png';
++  });
++  drawPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
+   return { canvas, label: 'Khổ lớn 120×240 (xếp theo cành, lệnh 011)' };
+ }
+ 
+@@ -1134,7 +1150,9 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
+   const W = POSTER_MM.w * PX; // 9600
+   const H = POSTER_MM.h * PX; // 4800
+   const scale = opts?.targetWidth ? opts.targetWidth / W : 1;
+-  const layout = layoutRowPoster(members, chooseRowOptions(members));
++  const collapsed = collapseLostGenerations(members);
++  const layout = layoutRowPoster(collapsed.members, chooseRowOptions(members));
++  layout.originalCount = collapsed.originalCount;
+   const fontSpec = POSTER_FONTS[layout.font];
+   // Font chưa tải được thì báo lỗi, không vẽ font dự phòng (lệnh 012 bước 6).
+   try {
+@@ -1166,6 +1184,60 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
+     img.src = '/images/print-frame.webp';
+   });
+   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
+-  drawRowPoster(ctx, layout, members, frameImg, new Date().toLocaleDateString('vi-VN'), opts);
++  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
++    const img = new Image();
++    img.onload = () => resolve(img);
++    img.onerror = () => resolve(null);
++    img.src = '/images/a0-root-scroll.png';
++  });
++  drawRowPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
    return { canvas, label: 'Xuất bản in gia phả (hàng ngang, khổ 120×240)' };
  }
 +
@@ -1293,7 +1953,7 @@ index 23693bb..b6d5c3b 100644
 +  if (!m.chosen || !m.layout) {
 +    return 'Khổ A0 ô đứng • chưa vừa khổ A0 (118,9×84,1 cm)';
 +  }
-+  return `Khổ A0 (118,9×84,1 cm) • Đời 1–5 nằm ngang trang trọng (Cụ Tổ trong cuốn thư), ô đứng từ Đời 16, gộp Đời 6–14 • Cây ${cm(m.layout.needW / 10)}×${cm(m.layout.needH / 10)} cm`;
++  return `Khổ A0 (118,9×84,1 cm) • Đời 1–5 nằm ngang trang trọng (Cụ Tổ trong cuốn thư), ô đứng ngắt tiếng từ Đời 6+, gộp Đời 6–14 • Cây ${cm(m.layout.needW / 10)}×${cm(m.layout.needH / 10)} cm`;
 +}
 +
 +export async function renderA0VerticalCanvas(members: Member[], opts?: PosterOptions) {
@@ -1331,6 +1991,198 @@ index 23693bb..b6d5c3b 100644
 +    img.onerror = () => resolve(null);
 +    img.src = '/images/a0-root-scroll.png';
 +  });
-+  drawRowPoster(ctx, layout, measured.collapsed.members, rootScrollImg, new Date().toLocaleDateString('vi-VN'), opts);
++  drawRowPoster(ctx, layout, measured.collapsed.members, null, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
 +  return { canvas, label: 'Khổ A0 ô đứng ngắt tiếng (gộp Đời 6–14)' };
 +}
+diff --git a/src/utils/treeLayout.ts b/src/utils/treeLayout.ts
+index 658b517..ebf8c89 100644
+--- a/src/utils/treeLayout.ts
++++ b/src/utils/treeLayout.ts
+@@ -1,5 +1,6 @@
+ import { Member } from '../types/genealogy';
+ import { computeEldestSonIds, getPersonSymbols } from './genealogyRules';
++import { GAP_6_14_ID, GAP_6_14_TEXT } from './posterLayout';
+ 
+ export const CARD_WIDTH = 204;
+ // Family card height is computed per card (see familyCardHeight): the header bar,
+@@ -113,6 +114,7 @@ export interface PositionedCard {
+   isCollapsed: boolean;
+   hasMismatchWithParent: boolean;
+   isFounder: boolean; // true for the Đời 1 founder card (2x size + dragon strip)
++  isVertical?: boolean; // true cho ô đứng ngắt từng tiếng từ Đời 6+ (Đời 15–21)
+ }
+ 
+ export interface OrthogonalConnector {
+@@ -150,6 +152,7 @@ interface InternalTreeNode {
+   cardHeight: number; // familyCardHeight(primary, wives.length, editableMode) — visual height (2x + dragon strip for the founder)
+   cardWidth: number; // visual width (CARD_WIDTH, or 2x for the founder)
+   isFounder: boolean; // true for the Đời 1 founder card
++  isVertical: boolean;
+   // Relative X of primary card CENTER (`cx`) within this subtree
+   relCx: number;
+   depth: number; // 0-indexed level from root
+@@ -158,6 +161,81 @@ interface InternalTreeNode {
+   rightContour: number[];
+ }
+ 
++export const GAP_CARD_WIDTH = 420;
++export const GAP_CARD_HEIGHT = 64;
++export const FOUNDER_SCROLL_WIDTH = 390;
++export const FOUNDER_SCROLL_HEIGHT = 165;
++export const VERTICAL_CARD_WIDTH = 88;
++
++/** Tách tên thành từng tiếng (mỗi tiếng 1 dòng) cho ô đứng trên App từ Đời 6+ (Đời 15–21). */
++export function splitVerticalWords(name: string): string[] {
++  const parts = (name || '').trim().split(/\s+/).filter(Boolean);
++  return parts.length > 0 ? parts : [''];
++}
++
++/** Chiều cao ô đứng ngắt từng tiếng trên App (khớp chính xác số tiếng + năm + vợ). */
++export function verticalCardHeight(primary: Member, wives: Member[]): number {
++  const nameLines = splitVerticalWords(primary.ho_ten).length;
++  const hasLife = Boolean(primary.nam_sinh || primary.ngay_mat);
++  const hasMeta = primary.trang_thai === 'da_mat' || primary.chua_xac_minh || primary.xac_nhan === 'da_xac_nhan';
++  let h = 20 + 6 + nameLines * 15 + (hasLife ? 14 : 0) + (hasMeta ? 15 : 0) + 6;
++  for (const w of wives) {
++    const wLines = splitVerticalWords(w.ho_ten).length;
++    const wLife = Boolean(w.nam_sinh || w.ngay_mat);
++    h += 6 + wLines * 13 + (wLife ? 12 : 0) + 4;
++  }
++  return Math.max(88, h);
++}
++
++/**
++ * Gộp các thành viên từ Đời 6 đến Đời 14 thành một nút dải băng duy nhất trên cây App
++ * khi có dữ liệu Đời 15+ trở xuống, giữ nguyên số Đời thật (15–21) cho các đời sau.
++ */
++export function collapseLostGenerationsForTree(
++  members: Member[],
++  focusedRootId: string | null = null,
++): Member[] {
++  const lost = members.filter((m) => m.doi >= 6 && m.doi <= 14);
++  const after = members.filter((m) => m.doi >= 15);
++  if (lost.length === 0 || after.length === 0) return members;
++  if (focusedRootId && lost.some((m) => m.id === focusedRootId)) return members;
++
++  const lostIds = new Set(lost.map((m) => m.id));
++  const firstLost = [...lost].sort((a, b) => a.doi - b.doi || a.thu_tu - b.thu_tu)[0];
++  const parentDoi5Id = firstLost?.id_bo && !lostIds.has(firstLost.id_bo) ? firstLost.id_bo : '';
++
++  const gapMember: Member = {
++    ...firstLost,
++    id: GAP_6_14_ID,
++    ho_ten: GAP_6_14_TEXT,
++    vai_tro: 'xuat_dinh',
++    gioi_tinh: 'Nam',
++    doi: 6,
++    id_bo: parentDoi5Id,
++    id_chong: '',
++    id_me: '',
++    thu_tu: 1,
++    trang_thai: 'da_mat',
++    nam_sinh: '',
++    ngay_mat: '',
++    ngay_gio_am: '',
++    ghi_chu: '',
++    chua_xac_minh: false,
++  };
++
++  const result: Member[] = [];
++  for (const m of members) {
++    if (m.doi >= 6 && m.doi <= 14) continue;
++    if (m.doi >= 15 && lostIds.has(m.id_bo)) {
++      result.push({ ...m, id_bo: GAP_6_14_ID });
++    } else {
++      result.push(m);
++    }
++  }
++  result.push(gapMember);
++  return result;
++}
++
+ export function buildOrgTreeLayout(
+   members: Member[],
+   collapsedIds: Set<string>,
+@@ -294,7 +372,17 @@ export function buildOrgTreeLayout(
+     // Family card: wives render INSIDE the husband's card (stacked below),
+     // so the family unit is just one card wide.
+     const isFounder = primary.doi === 1;
+-    const cardWidth = isFounder ? CARD_WIDTH * ROOT_SCALE : CARD_WIDTH;
++    const isGap = primary.id === GAP_6_14_ID;
++    const isVertical = !editableMode && !isFounder && !isGap && primary.doi >= 6;
++    const cardWidth = isGap
++      ? GAP_CARD_WIDTH
++      : isFounder && !editableMode
++        ? FOUNDER_SCROLL_WIDTH
++        : isFounder
++          ? CARD_WIDTH * ROOT_SCALE
++          : isVertical
++            ? VERTICAL_CARD_WIDTH
++            : CARD_WIDTH;
+     // Huy hiệu ký hiệu trên dòng tên chồng chiếm chỗ (~3 ký tự/huy hiệu, đã tính
+     // dư để tên không bị cắt "...") nên trừ vào chiều rộng tên khi tính chiều
+     // cao ô, tránh tên tràn khung.
+@@ -310,9 +398,15 @@ export function buildOrgTreeLayout(
+       iconChars,
+       primary.trang_thai === 'da_mat' && primary.ngay_gio_am ? 9 : 0,
+     );
+-    const cardHeight = isFounder
+-      ? (familyCardHeight(primary, wives, editableMode, badgeChars, avatarIds) + ROOT_DRAGON_H) * ROOT_SCALE
+-      : familyCardHeight(primary, wives, editableMode, badgeChars, avatarIds);
++    const cardHeight = isGap
++      ? GAP_CARD_HEIGHT
++      : isFounder && !editableMode
++        ? FOUNDER_SCROLL_HEIGHT
++        : isFounder
++          ? (familyCardHeight(primary, wives, editableMode, badgeChars, avatarIds) + ROOT_DRAGON_H) * ROOT_SCALE
++          : isVertical
++            ? verticalCardHeight(primary, wives)
++            : familyCardHeight(primary, wives, editableMode, badgeChars, avatarIds);
+     const selfLeft = -cardWidth / 2;
+     const selfRight = cardWidth / 2;
+ 
+@@ -327,6 +421,7 @@ export function buildOrgTreeLayout(
+         cardHeight,
+         cardWidth,
+         isFounder,
++        isVertical,
+         relCx: 0,
+         depth,
+         leftContour: [selfLeft],
+@@ -388,6 +483,7 @@ export function buildOrgTreeLayout(
+       cardHeight,
+       cardWidth,
+       isFounder,
++      isVertical,
+       relCx: 0,
+       depth,
+       leftContour,
+@@ -460,7 +556,10 @@ export function buildOrgTreeLayout(
+     const primaryX = absCx - node.cardWidth / 2;
+ 
+     const hasMismatchWithParent = Boolean(
+-      parentMember && node.primary.doi !== parentMember.doi + 1
++      parentMember &&
++      node.primary.id !== GAP_6_14_ID &&
++      parentMember.id !== GAP_6_14_ID &&
++      node.primary.doi !== parentMember.doi + 1
+     );
+ 
+     const primaryCard: PositionedCard = {
+@@ -476,6 +575,7 @@ export function buildOrgTreeLayout(
+       isCollapsed: node.isCollapsed,
+       hasMismatchWithParent,
+       isFounder: node.isFounder,
++      isVertical: node.isVertical,
+     };
+     cards.push(primaryCard);
+     cardById.set(node.primary.id, primaryCard);
+@@ -522,7 +622,7 @@ export function buildOrgTreeLayout(
+       // 3. Vertical drops into each child card (orange dashed if generation mismatch!)
+       node.children.forEach((child, idx) => {
+         const childCx = childAbsCenters[idx];
+-        const childMismatch = child.primary.doi !== node.primary.doi + 1;
++        const childMismatch = child.primary.id !== GAP_6_14_ID && node.primary.id !== GAP_6_14_ID && child.primary.doi !== node.primary.doi + 1;
+         connectors.push({
+           id: `cdrop-${node.primary.id}-${child.primary.id}`,
+           kind: 'child-drop',

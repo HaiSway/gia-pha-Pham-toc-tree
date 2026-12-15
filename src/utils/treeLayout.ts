@@ -1,5 +1,6 @@
 import { Member } from '../types/genealogy';
 import { computeEldestSonIds, getPersonSymbols } from './genealogyRules';
+import { GAP_6_14_ID, GAP_6_14_TEXT } from './posterLayout';
 
 export const CARD_WIDTH = 204;
 // Family card height is computed per card (see familyCardHeight): the header bar,
@@ -113,6 +114,7 @@ export interface PositionedCard {
   isCollapsed: boolean;
   hasMismatchWithParent: boolean;
   isFounder: boolean; // true for the Đời 1 founder card (2x size + dragon strip)
+  isVertical?: boolean; // true cho ô đứng ngắt từng tiếng từ Đời 6+ (Đời 15–21)
 }
 
 export interface OrthogonalConnector {
@@ -150,12 +152,88 @@ interface InternalTreeNode {
   cardHeight: number; // familyCardHeight(primary, wives.length, editableMode) — visual height (2x + dragon strip for the founder)
   cardWidth: number; // visual width (CARD_WIDTH, or 2x for the founder)
   isFounder: boolean; // true for the Đời 1 founder card
+  isVertical: boolean;
   // Relative X of primary card CENTER (`cx`) within this subtree
   relCx: number;
   depth: number; // 0-indexed level from root
   // Contours per relative depth `d` (0 = this node's level, 1 = children's level, ...)
   leftContour: number[];
   rightContour: number[];
+}
+
+export const GAP_CARD_WIDTH = 420;
+export const GAP_CARD_HEIGHT = 64;
+export const FOUNDER_SCROLL_WIDTH = 390;
+export const FOUNDER_SCROLL_HEIGHT = 165;
+export const VERTICAL_CARD_WIDTH = 88;
+
+/** Tách tên thành từng tiếng (mỗi tiếng 1 dòng) cho ô đứng trên App từ Đời 6+ (Đời 15–21). */
+export function splitVerticalWords(name: string): string[] {
+  const parts = (name || '').trim().split(/\s+/).filter(Boolean);
+  return parts.length > 0 ? parts : [''];
+}
+
+/** Chiều cao ô đứng ngắt từng tiếng trên App (khớp chính xác số tiếng + năm + vợ). */
+export function verticalCardHeight(primary: Member, wives: Member[]): number {
+  const nameLines = splitVerticalWords(primary.ho_ten).length;
+  const hasLife = Boolean(primary.nam_sinh || primary.ngay_mat);
+  const hasMeta = primary.trang_thai === 'da_mat' || primary.chua_xac_minh || primary.xac_nhan === 'da_xac_nhan';
+  let h = 20 + 6 + nameLines * 15 + (hasLife ? 14 : 0) + (hasMeta ? 15 : 0) + 6;
+  for (const w of wives) {
+    const wLines = splitVerticalWords(w.ho_ten).length;
+    const wLife = Boolean(w.nam_sinh || w.ngay_mat);
+    h += 6 + wLines * 13 + (wLife ? 12 : 0) + 4;
+  }
+  return Math.max(88, h);
+}
+
+/**
+ * Gộp các thành viên từ Đời 6 đến Đời 14 thành một nút dải băng duy nhất trên cây App
+ * khi có dữ liệu Đời 15+ trở xuống, giữ nguyên số Đời thật (15–21) cho các đời sau.
+ */
+export function collapseLostGenerationsForTree(
+  members: Member[],
+  focusedRootId: string | null = null,
+): Member[] {
+  const lost = members.filter((m) => m.doi >= 6 && m.doi <= 14);
+  const after = members.filter((m) => m.doi >= 15);
+  if (lost.length === 0 || after.length === 0) return members;
+  if (focusedRootId && lost.some((m) => m.id === focusedRootId)) return members;
+
+  const lostIds = new Set(lost.map((m) => m.id));
+  const firstLost = [...lost].sort((a, b) => a.doi - b.doi || a.thu_tu - b.thu_tu)[0];
+  const parentDoi5Id = firstLost?.id_bo && !lostIds.has(firstLost.id_bo) ? firstLost.id_bo : '';
+
+  const gapMember: Member = {
+    ...firstLost,
+    id: GAP_6_14_ID,
+    ho_ten: GAP_6_14_TEXT,
+    vai_tro: 'xuat_dinh',
+    gioi_tinh: 'Nam',
+    doi: 6,
+    id_bo: parentDoi5Id,
+    id_chong: '',
+    id_me: '',
+    thu_tu: 1,
+    trang_thai: 'da_mat',
+    nam_sinh: '',
+    ngay_mat: '',
+    ngay_gio_am: '',
+    ghi_chu: '',
+    chua_xac_minh: false,
+  };
+
+  const result: Member[] = [];
+  for (const m of members) {
+    if (m.doi >= 6 && m.doi <= 14) continue;
+    if (m.doi >= 15 && lostIds.has(m.id_bo)) {
+      result.push({ ...m, id_bo: GAP_6_14_ID });
+    } else {
+      result.push(m);
+    }
+  }
+  result.push(gapMember);
+  return result;
 }
 
 export function buildOrgTreeLayout(
@@ -294,7 +372,17 @@ export function buildOrgTreeLayout(
     // Family card: wives render INSIDE the husband's card (stacked below),
     // so the family unit is just one card wide.
     const isFounder = primary.doi === 1;
-    const cardWidth = isFounder ? CARD_WIDTH * ROOT_SCALE : CARD_WIDTH;
+    const isGap = primary.id === GAP_6_14_ID;
+    const isVertical = !editableMode && !isFounder && !isGap && primary.doi >= 6;
+    const cardWidth = isGap
+      ? GAP_CARD_WIDTH
+      : isFounder && !editableMode
+        ? FOUNDER_SCROLL_WIDTH
+        : isFounder
+          ? CARD_WIDTH * ROOT_SCALE
+          : isVertical
+            ? VERTICAL_CARD_WIDTH
+            : CARD_WIDTH;
     // Huy hiệu ký hiệu trên dòng tên chồng chiếm chỗ (~3 ký tự/huy hiệu, đã tính
     // dư để tên không bị cắt "...") nên trừ vào chiều rộng tên khi tính chiều
     // cao ô, tránh tên tràn khung.
@@ -310,9 +398,15 @@ export function buildOrgTreeLayout(
       iconChars,
       primary.trang_thai === 'da_mat' && primary.ngay_gio_am ? 9 : 0,
     );
-    const cardHeight = isFounder
-      ? (familyCardHeight(primary, wives, editableMode, badgeChars, avatarIds) + ROOT_DRAGON_H) * ROOT_SCALE
-      : familyCardHeight(primary, wives, editableMode, badgeChars, avatarIds);
+    const cardHeight = isGap
+      ? GAP_CARD_HEIGHT
+      : isFounder && !editableMode
+        ? FOUNDER_SCROLL_HEIGHT
+        : isFounder
+          ? (familyCardHeight(primary, wives, editableMode, badgeChars, avatarIds) + ROOT_DRAGON_H) * ROOT_SCALE
+          : isVertical
+            ? verticalCardHeight(primary, wives)
+            : familyCardHeight(primary, wives, editableMode, badgeChars, avatarIds);
     const selfLeft = -cardWidth / 2;
     const selfRight = cardWidth / 2;
 
@@ -327,6 +421,7 @@ export function buildOrgTreeLayout(
         cardHeight,
         cardWidth,
         isFounder,
+        isVertical,
         relCx: 0,
         depth,
         leftContour: [selfLeft],
@@ -388,6 +483,7 @@ export function buildOrgTreeLayout(
       cardHeight,
       cardWidth,
       isFounder,
+      isVertical,
       relCx: 0,
       depth,
       leftContour,
@@ -460,7 +556,10 @@ export function buildOrgTreeLayout(
     const primaryX = absCx - node.cardWidth / 2;
 
     const hasMismatchWithParent = Boolean(
-      parentMember && node.primary.doi !== parentMember.doi + 1
+      parentMember &&
+      node.primary.id !== GAP_6_14_ID &&
+      parentMember.id !== GAP_6_14_ID &&
+      node.primary.doi !== parentMember.doi + 1
     );
 
     const primaryCard: PositionedCard = {
@@ -476,6 +575,7 @@ export function buildOrgTreeLayout(
       isCollapsed: node.isCollapsed,
       hasMismatchWithParent,
       isFounder: node.isFounder,
+      isVertical: node.isVertical,
     };
     cards.push(primaryCard);
     cardById.set(node.primary.id, primaryCard);
@@ -522,7 +622,7 @@ export function buildOrgTreeLayout(
       // 3. Vertical drops into each child card (orange dashed if generation mismatch!)
       node.children.forEach((child, idx) => {
         const childCx = childAbsCenters[idx];
-        const childMismatch = child.primary.doi !== node.primary.doi + 1;
+        const childMismatch = child.primary.id !== GAP_6_14_ID && node.primary.id !== GAP_6_14_ID && child.primary.doi !== node.primary.doi + 1;
         connectors.push({
           id: `cdrop-${node.primary.id}-${child.primary.id}`,
           kind: 'child-drop',

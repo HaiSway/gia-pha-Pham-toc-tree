@@ -1,5 +1,5 @@
 import { Member } from '../types/genealogy';
-import { A0_MM, layoutPoster, measurePoster, POSTER_MM, type PosterLayoutOptions } from './posterLayout';
+import { collapseLostGenerations,  A0_MM, layoutPoster, measurePoster, POSTER_MM, type PosterLayoutOptions } from './posterLayout';
 import { POSTER_FONTS } from './posterFonts';
 import { drawPoster } from './posterDraw';
 import { layoutRowPoster, measureA0VerticalPoster, measureRowPoster, type RowLayoutOptions } from './posterRowLayout';
@@ -1041,10 +1041,17 @@ export function choosePosterOptions(members: Member[]): PosterLayoutOptions {
       .join('; ');
     throw new Error(`Phả đồ không vừa khổ 120×240 ở cỡ chữ tối thiểu (${detail}).`);
   }
+  const extra: PosterLayoutOptions =
+    row.key === 'cond-compact'
+      ? { mainFont5: 4.5, subFont5: 3.5, lineGapMm: 14, padMm: 1.1 }
+      : row.key === 'cond-deep'
+        ? { mainFont5: 3.6, subFont5: 2.8, lineGapMm: 10, padMm: 0.9, gapMm: 2.5 }
+        : { lineGapMm: row.foldDoi ? 18 : undefined };
   return {
     font: row.font,
     foldDoi: row.foldDoi,
-    lineGapMm: row.foldDoi ? 20 : undefined,
+    verticalFromDoi: 7,
+    ...extra,
     stretch: true,
   };
 }
@@ -1064,8 +1071,10 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
   const W = POSTER_MM.w * PX; // 9600
   const H = POSTER_MM.h * PX; // 4800
   const scale = opts?.targetWidth ? opts.targetWidth / W : 1;
-  const layoutOpts = choosePosterOptions(members);
-  const layout = layoutPoster(members, layoutOpts);
+  const collapsed = collapseLostGenerations(members);
+  const layoutOpts = { ...choosePosterOptions(members), labelByDoi: collapsed.labelByDoi };
+  const layout = layoutPoster(collapsed.members, layoutOpts);
+  layout.originalCount = collapsed.originalCount;
   const fontSpec = POSTER_FONTS[layout.font];
   // Nạp đúng font sẽ vẽ trước khi vẽ (đo chữ đã dùng bảng advance của font này).
   // Font không nạp được thì DỪNG, không vẽ font dự phòng rộng hơn làm tràn
@@ -1101,7 +1110,13 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
   });
   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
 
-  drawPoster(ctx, layout, members, frameImg, new Date().toLocaleDateString('vi-VN'), opts);
+  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = '/images/a0-root-scroll.png';
+  });
+  drawPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
   return { canvas, label: 'Khổ lớn 120×240 (xếp theo cành, lệnh 011)' };
 }
 
@@ -1135,7 +1150,9 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
   const W = POSTER_MM.w * PX; // 9600
   const H = POSTER_MM.h * PX; // 4800
   const scale = opts?.targetWidth ? opts.targetWidth / W : 1;
-  const layout = layoutRowPoster(members, chooseRowOptions(members));
+  const collapsed = collapseLostGenerations(members);
+  const layout = layoutRowPoster(collapsed.members, chooseRowOptions(members));
+  layout.originalCount = collapsed.originalCount;
   const fontSpec = POSTER_FONTS[layout.font];
   // Font chưa tải được thì báo lỗi, không vẽ font dự phòng (lệnh 012 bước 6).
   try {
@@ -1167,7 +1184,13 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
     img.src = '/images/print-frame.webp';
   });
   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
-  drawRowPoster(ctx, layout, members, frameImg, new Date().toLocaleDateString('vi-VN'), opts);
+  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = '/images/a0-root-scroll.png';
+  });
+  drawRowPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
   return { canvas, label: 'Xuất bản in gia phả (hàng ngang, khổ 120×240)' };
 }
 
@@ -1177,7 +1200,7 @@ export function a0VerticalPlanInfo(members: Member[]): string {
   if (!m.chosen || !m.layout) {
     return 'Khổ A0 ô đứng • chưa vừa khổ A0 (118,9×84,1 cm)';
   }
-  return `Khổ A0 (118,9×84,1 cm) • Đời 1–5 nằm ngang trang trọng (Cụ Tổ trong cuốn thư), ô đứng từ Đời 16, gộp Đời 6–14 • Cây ${cm(m.layout.needW / 10)}×${cm(m.layout.needH / 10)} cm`;
+  return `Khổ A0 (118,9×84,1 cm) • Đời 1–5 nằm ngang trang trọng (Cụ Tổ trong cuốn thư), ô đứng ngắt tiếng từ Đời 6+, gộp Đời 6–14 • Cây ${cm(m.layout.needW / 10)}×${cm(m.layout.needH / 10)} cm`;
 }
 
 export async function renderA0VerticalCanvas(members: Member[], opts?: PosterOptions) {
@@ -1215,6 +1238,6 @@ export async function renderA0VerticalCanvas(members: Member[], opts?: PosterOpt
     img.onerror = () => resolve(null);
     img.src = '/images/a0-root-scroll.png';
   });
-  drawRowPoster(ctx, layout, measured.collapsed.members, rootScrollImg, new Date().toLocaleDateString('vi-VN'), opts);
+  drawRowPoster(ctx, layout, measured.collapsed.members, null, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
   return { canvas, label: 'Khổ A0 ô đứng ngắt tiếng (gộp Đời 6–14)' };
 }

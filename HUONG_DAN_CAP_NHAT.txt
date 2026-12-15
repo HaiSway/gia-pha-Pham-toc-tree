@@ -1,18 +1,14 @@
-HƯỚNG DẪN CẬP NHẬT GIA PHẢ PHẠM TỘC
-====================================
-1. Giải nén file zip này và chép đè toàn bộ thư mục `index.html`, `public/`, `src/` vào thư mục mã nguồn repo `gia-pha-Pham-toc-tree` của bạn.
-   (Lưu ý: nhớ giữ cả 2 file mới `public/images/a0-root-scroll.png` và `public/images/a0-root-scroll.webp` để hiển thị cuốn thư Cụ Tổ trên bản in A0.)
-2. Chạy kiểm tra:
-   npm run validate
-   npx tsc -b
-   npm run build
-3. Commit và push lên GitHub để Vercel tự động triển khai bản mới.
+HƯỚNG DẪN CẬP NHẬT GIA PHẢ PHẠM TỘC (KHÔNG CẦN DÒNG LỆNH)
+===========================================================
+1. Giải nén file `gia-pha-pham-toc-hoan-thien.zip`.
+2. Mở repo GitHub của bạn trên trình duyệt -> bấm **Add file** -> **Upload files**.
+3. Chọn cả 3 mục `index.html`, `public`, `src` kéo thả vào khung tải lên -> bấm **Commit changes**.
+4. Chờ 1–2 phút để Vercel tự động cập nhật lên web.
 
-CÁC CẢI TIẾN CHÍNH TRONG GÓI NÀY:
-- Bản in khổ A0 ngang (118,9 x 84,1 cm):
-  + Cụ Tổ (Đời 1) hiển thị chữ vàng kim trang trọng ngay giữa cuốn thư lưỡng long chầu nguyệt.
-  + Đời 2–5 hiển thị ô nằm ngang chữ to, viền kép đỏ-vàng trang nghiêm.
-  + Gộp Đời 6–14 thành 1 dải băng: "9 ĐỜI THẤT TRUYỀN PHẢ KÝ — ĐANG TIẾP TỤC TRA CỨU".
-  + Đời 16–21 hiển thị ô đứng ngắt từng tiếng, tự động cân chỉnh vừa khít khổ A0 và dãn đều chiều cao tờ giấy.
-- Đổi tên ứng dụng thành "Gia Phả Phạm Tộc", thay logo huy hiệu & cuốn thư tiêu đề mới.
-- Sửa 7 lỗi cốt lõi đã kiểm chứng (nhận diện Liệt sĩ/Liệt sỹ, bộ lọc đời động, lịch sử chỉnh sửa tiếng Việt, căn giữa cây, nhận diện thiết bị, tương thích 21 đời cho khổ 120x240).
+CÁC CẢI TIẾN TRONG BẢN ĐỒNG BỘ HOÀN CHỈNH NÀY:
+- Đồng bộ cả 4 chế độ (Cây trên App, Xuất bản in 120x240, Phả đồ trực quan 120x240, và Khổ A0):
+  + Cụ Tổ (Đời 1): CHỈ hiển thị tên Cụ cỡ lớn, rõ nét màu vàng kim ngay giữa cuốn thư lưỡng long.
+  + Đời 2–5: Ô nằm ngang chữ to, viền kép đỏ–vàng trang trọng.
+  + Đời 6–14: Gộp thành 1 dải băng "9 ĐỜI THẤT TRUYỀN PHẢ KÝ — ĐANG TIẾP TỤC TRA CỨU".
+  + Từ Đời 6 trở xuống (Đời 15–21): Thống nhất ô đứng ngắt từng tiếng trên cả 3 bản in lẫn cây App.
+- Khắc phục triệt để lỗi "Không vừa khổ" trên chế độ Xuất phả đồ trực quan 120x240.

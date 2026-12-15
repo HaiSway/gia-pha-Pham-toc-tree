@@ -24,17 +24,20 @@ import {
 } from '../utils/genealogyRules';
 import { SymbolBadges } from './SymbolBadges';
 import { TreeControlActions, TreeDisplayControls, TreeDisplayMode } from './TreeDisplayControls';
+import { GAP_6_14_ID } from '../utils/posterLayout';
 import {
   AVATAR_PRIMARY_PX,
   AVATAR_WIFE_PX,
   buildOrgTreeLayout,
   CARD_WIDTH,
+  collapseLostGenerationsForTree,
   expandAncestorsOf,
   fitNameFontSize,
   getDefaultCollapsedIds,
   PositionedCard,
   ROOT_DRAGON_H,
   ROOT_SCALE,
+  splitVerticalWords,
   wifeRowHeight,
 } from '../utils/treeLayout';
 
@@ -100,9 +103,15 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
     [members]
   );
 
+  // Gộp Đời 6–14 thành 1 dải băng trên cây hiển thị chính (giữ nguyên khi Admin sửa cây)
+  const displayMembers = useMemo(
+    () => (editableMode ? members : collapseLostGenerationsForTree(members, focusedRootId)),
+    [members, editableMode, focusedRootId]
+  );
+
   // Default open Đời 1 -> Đời 4, collapse from Đời 5 downwards
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() =>
-    getDefaultCollapsedIds(members, 1)
+    getDefaultCollapsedIds(displayMembers, 1)
   );
   // Thao tác mở/thu vừa bấm (highlight nút) + cờ căn lại khung nhìn sau khi
   // layout mới tính xong (tránh căn theo layout cũ trong closure).
@@ -114,7 +123,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
     const baseDoi = focusedRootMember ? focusedRootMember.doi : 1;
     setDisplayMode('default');
     pendingCenterRef.current = true;
-    setCollapsedIds(getDefaultCollapsedIds(members, baseDoi));
+    setCollapsedIds(getDefaultCollapsedIds(displayMembers, baseDoi));
   }, [focusedRootId]); // intentionally only when focusedRootId changes
 
   const avatarIds = useMemo(
@@ -123,8 +132,8 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
   );
 
   const layout = useMemo(
-    () => buildOrgTreeLayout(members, collapsedIds, focusedRootId, editableMode, undefined, avatarIds),
-    [members, collapsedIds, focusedRootId, editableMode, avatarIds]
+    () => buildOrgTreeLayout(displayMembers, collapsedIds, focusedRootId, editableMode, members, avatarIds),
+    [displayMembers, members, collapsedIds, focusedRootId, editableMode, avatarIds]
   );
 
   const [transform, setTransform] = useState({ x: 40, y: 30, scale: 1 });
@@ -260,10 +269,10 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
     pendingFocusIdRef.current = targetId;
 
     setCollapsedIds((prev) => {
-      const expanded = expandAncestorsOf(targetId, members, prev);
+      const expanded = expandAncestorsOf(targetId, displayMembers, prev);
       return expanded;
     });
-  }, [focusRequest, members]);
+  }, [focusRequest, displayMembers]);
 
   useEffect(() => {
     const targetId = pendingFocusIdRef.current;
@@ -463,8 +472,8 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
     const baseDoi = focusedRootMember ? focusedRootMember.doi : 1;
     setDisplayMode('default');
     pendingCenterRef.current = true;
-    setCollapsedIds(getDefaultCollapsedIds(members, baseDoi));
-  }, [focusedRootMember, members]);
+    setCollapsedIds(getDefaultCollapsedIds(displayMembers, baseDoi));
+  }, [focusedRootMember, displayMembers]);
 
   const expandAllGenerations = useCallback(() => {
     setDisplayMode('all');
@@ -475,7 +484,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
   const collapseToTop = useCallback(() => {
     const baseDoi = focusedRootMember ? focusedRootMember.doi : 1;
     const next = new Set<string>();
-    for (const m of members) {
+    for (const m of displayMembers) {
       if (m.vai_tro === 'xuat_dinh' && m.doi >= baseDoi + 1) {
         next.add(m.id);
       }
@@ -483,7 +492,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
     setDisplayMode('collapsed');
     pendingCenterRef.current = true;
     setCollapsedIds(next);
-  }, [focusedRootMember, members]);
+  }, [focusedRootMember, displayMembers]);
 
   // App (header màn rộng / nút xổ xuống điện thoại) gọi 3 thao tác này;
   // trạng thái thu/mở cây vẫn một nguồn duy nhất ở đây.
@@ -943,6 +952,197 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
     onQuickFixDoi,
   }) => {
     const { member } = card;
+
+    if (member.id === GAP_6_14_ID) {
+      return (
+        <div
+          style={{
+            left: card.x,
+            top: card.y,
+            width: card.width,
+            height: card.height,
+          }}
+          onClick={(e) => onToggleCollapse(member.id, e)}
+          className={`org-card absolute rounded-xl border-2 border-amber-400 bg-gradient-to-r from-red-950 via-red-800 to-red-950 text-amber-100 shadow-md flex flex-col items-center justify-center px-4 text-center cursor-pointer transition hover:brightness-110 ${
+            isDimmed ? 'opacity-25' : 'opacity-100'
+          }`}
+          title="9 đời thất truyền phả ký — bấm để thu gọn hoặc mở nhánh Đời 15 trở xuống"
+        >
+          <span className="text-[10px] font-bold tracking-[0.2em] uppercase text-amber-300 mb-0.5">
+            ĐỜI 6 – ĐỜI 14
+          </span>
+          <span className="text-[12px] sm:text-[13px] font-extrabold tracking-wide text-amber-50 leading-snug">
+            {member.ho_ten}
+          </span>
+          {card.childrenCount > 0 && (
+            <button
+              type="button"
+              data-no-pan="true"
+              onClick={(e) => onToggleCollapse(member.id, e)}
+              className={`absolute left-1/2 -translate-x-1/2 -bottom-3.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold shadow border transition cursor-pointer whitespace-nowrap ${
+                card.isCollapsed
+                  ? 'bg-red-700 hover:bg-red-800 text-white border-amber-200'
+                  : 'bg-white hover:bg-stone-100 text-red-900 border-red-300'
+              }`}
+              title={
+                card.isCollapsed
+                  ? `Mở nhánh Đời 15+ (${card.descendantCount} con cháu)`
+                  : 'Thu gọn nhánh Đời 15+'
+              }
+            >
+              {card.isCollapsed ? `+${card.descendantCount}` : `−${card.childrenCount}`}
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    // Đời 1 (Thủy Tổ) ở chế độ xem chính: CHỈ hiện tên Cụ cỡ lớn trang trọng giữa cuốn thư lưỡng long
+    if (card.isFounder && !editableMode) {
+      const rawName = (member.ho_ten || '').trim().toUpperCase();
+      const displayName = rawName.startsWith('CỤ ') ? rawName : `CỤ ${rawName}`;
+      return (
+        <div
+          style={{
+            left: card.x,
+            top: card.y,
+            width: card.width,
+            height: card.height,
+          }}
+          tabIndex={0}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClickCard(member); } }}
+          onClick={() => onClickCard(member)}
+          className={`org-card group absolute rounded-xl cursor-pointer transition hover:brightness-105 ${
+            isDimmed ? 'opacity-25' : 'opacity-100'
+          } ${isSelected ? 'ring-4 ring-amber-400 shadow-xl z-10' : isHighlighted ? 'ring-4 ring-amber-500 animate-pulse shadow-xl z-10' : ''}`}
+          title={`${displayName} — bấm để xem chi tiết`}
+        >
+          <img
+            src="/images/a0-root-scroll.png"
+            alt="Cuốn thư Thủy Tổ"
+            className="w-full h-full object-fill rounded-xl select-none pointer-events-none drop-shadow-md"
+            draggable={false}
+          />
+          <div className="absolute inset-0 flex items-center justify-center px-[27%] text-center pointer-events-none">
+            <span
+              className="font-extrabold tracking-wide text-amber-200 leading-tight drop-shadow-[0_2px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
+              style={{ fontSize: displayName.length > 18 ? 14 : displayName.length > 14 ? 16 : 18 }}
+            >
+              {displayName}
+            </span>
+          </div>
+          {card.childrenCount > 0 && (
+            <button
+              type="button"
+              data-no-pan="true"
+              onClick={(e) => onToggleCollapse(member.id, e)}
+              className={`absolute left-1/2 -translate-x-1/2 -bottom-3.5 z-10 px-2.5 py-0.5 rounded-full text-[10px] font-bold shadow border transition cursor-pointer whitespace-nowrap ${
+                card.isCollapsed
+                  ? 'bg-red-700 hover:bg-red-800 text-white border-amber-200'
+                  : 'bg-white hover:bg-stone-100 text-red-900 border-red-300'
+              }`}
+              title={card.isCollapsed ? `Mở nhánh (${card.descendantCount} con cháu)` : 'Thu gọn nhánh này'}
+            >
+              {card.isCollapsed ? `+${card.descendantCount}` : `−${card.childrenCount}`}
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    // Từ Đời 6+ (Đời 15–21) ở chế độ xem chính: ô đứng ngắt từng tiếng đồng bộ với bản in
+    if (card.isVertical && !editableMode) {
+      const vTheme =
+        member.vai_tro === 'xuat_dinh'
+          ? { border: 'border-red-700', bg: 'bg-[#fffdf5]', bar: 'bg-red-800 text-amber-50', name: 'text-red-900' }
+          : member.vai_tro === 'vo_dau'
+            ? { border: 'border-stone-700', bg: 'bg-stone-50', bar: 'bg-stone-800 text-stone-50', name: 'text-stone-900' }
+            : { border: 'border-sky-700', bg: 'bg-sky-50/70', bar: 'bg-sky-700 text-sky-50', name: 'text-sky-900' };
+      const words = splitVerticalWords(member.ho_ten.toUpperCase());
+      const vLife = lifeTextYearsOnly(member, true);
+      const vSyms = getPersonSymbols(member, eldestSonIds, directGrandsonIds);
+      return (
+        <div
+          style={{
+            left: card.x,
+            top: card.y,
+            width: card.width,
+            height: card.height,
+          }}
+          tabIndex={0}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClickCard(member); } }}
+          onClick={() => onClickCard(member)}
+          className={`org-card org-card-zoom group absolute rounded-lg border-[1.5px] shadow-sm flex flex-col cursor-pointer ${vTheme.border} ${vTheme.bg} ${
+            isDimmed ? 'opacity-25' : 'opacity-100'
+          } ${
+            isSelected
+              ? 'ring-4 ring-amber-400 shadow-lg z-10'
+              : isHighlighted
+                ? 'ring-4 ring-amber-500 animate-pulse shadow-xl z-10'
+                : 'hover:shadow-md'
+          }`}
+          title={`${member.ho_ten} (Đời ${member.doi})${vLife ? ` • ${vLife}` : ''}`}
+        >
+          <div className={`px-1 py-0.5 rounded-t-[6px] text-[9px] font-bold text-center tracking-wide shrink-0 ${vTheme.bar}`}>
+            Đời {member.doi}
+          </div>
+          <div className="flex-1 flex flex-col items-center justify-center px-1 py-1 text-center">
+            {words.map((w, idx) => (
+              <div key={idx} className={`text-[11px] font-extrabold leading-[1.3] ${vTheme.name}`}>
+                {w}
+              </div>
+            ))}
+            {vLife && (
+              <div className="text-[9px] font-semibold text-stone-600 mt-0.5 leading-tight">{vLife}</div>
+            )}
+            {(vSyms.isDeceased || vSyms.flower || vSyms.isEldestSon || vSyms.needsVerification || member.xac_nhan === 'da_xac_nhan') && (
+              <div className="flex items-center justify-center gap-0.5 mt-0.5">
+                <SymbolBadges symbols={vSyms} />
+                <XacNhanBadge member={member} />
+              </div>
+            )}
+            {card.wives.length > 0 && (
+              <div className="w-full mt-1 pt-1 border-t border-stone-300/80 space-y-1">
+                {card.wives.map((wife) => {
+                  const wWords = splitVerticalWords(wife.ho_ten.toUpperCase());
+                  const wLife = lifeTextYearsOnly(wife, true);
+                  return (
+                    <div
+                      key={wife.id}
+                      onClick={(e) => { e.stopPropagation(); onClickCard(wife); }}
+                      className="rounded hover:bg-stone-200/60 px-0.5 py-0.5 transition"
+                      title={`Vợ: ${wife.ho_ten}`}
+                    >
+                      {wWords.map((ww, wi) => (
+                        <div key={wi} className="text-[10px] font-bold text-stone-800 leading-[1.25]">
+                          {ww}
+                        </div>
+                      ))}
+                      {wLife && <div className="text-[8.5px] text-stone-500 leading-tight">{wLife}</div>}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          {card.childrenCount > 0 && (
+            <button
+              type="button"
+              data-no-pan="true"
+              onClick={(e) => onToggleCollapse(member.id, e)}
+              className={`absolute left-1/2 -translate-x-1/2 -bottom-3 z-10 px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow border transition cursor-pointer whitespace-nowrap ${
+                card.isCollapsed
+                  ? 'bg-red-700 hover:bg-red-800 text-white border-amber-200'
+                  : 'bg-white hover:bg-stone-100 text-red-900 border-red-300'
+              }`}
+              title={card.isCollapsed ? `Mở nhánh (${card.descendantCount} con cháu)` : 'Thu gọn nhánh này'}
+            >
+              {card.isCollapsed ? `+${card.descendantCount}` : `−${card.childrenCount}`}
+            </button>
+          )}
+        </div>
+      );
+    }
 
     // Strict Role Color Scheme per ANTIGRAVITY_SPEC.md:
     // - Đỏ (xuat_dinh): Đàn ông suất đinh trong họ

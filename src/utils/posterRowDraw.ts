@@ -6,7 +6,7 @@ import type { Member } from '../types/genealogy';
 import { A0_MM, GAP_6_14_ID, POSTER_MM } from './posterLayout';
 import { ROW_GAPS, type RowLayout } from './posterRowLayout';
 import { POSTER_FONTS } from './posterFonts';
-import { drawPosterTitle, type PosterTextSettings } from './posterDraw';
+import { drawPosterTitle, drawRootScrollBox, type PosterTextSettings } from './posterDraw';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Ctx = any;
@@ -18,6 +18,7 @@ export function drawRowPoster(
   frameImg: unknown | null,
   dateStr: string,
   text?: PosterTextSettings,
+  rootScrollImg?: unknown | null,
 ) {
   const isA0 = layout.paper === 'a0';
   const pageW = isA0 ? A0_MM.w : POSTER_MM.w;
@@ -78,47 +79,24 @@ export function drawRowPoster(
   const byId = new Map(members.map((m) => [m.id, m]));
   for (const box of layout.boxes) {
     const isGapBanner = box.id === GAP_6_14_ID;
-    const isA0RootScroll = isA0 && box.doi === 1;
-    const isA0Early = isA0 && box.doi >= 2 && box.doi <= 5;
-    if (isA0RootScroll) {
-      if (frameImg) {
-        ctx.drawImage(frameImg, box.x, box.y, box.w, box.h);
-      } else {
-        ctx.fillStyle = '#991b1b';
-        ctx.fillRect(box.x, box.y, box.w, box.h);
-      }
-      // Viết tên Cụ Tổ màu vàng kim trang trọng ngay giữa cuốn thư đỏ
-      const cx = box.x + box.w / 2;
-      const cy = box.y + box.h * 0.50;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#fde68a';
-      mmFont(700, 5.0, 'Be Vietnam Pro');
-      ctx.fillText('THỦY TỔ', cx, cy - 12);
-      ctx.fillStyle = '#fef08a';
-      mmFont(800, 8.0, 'Be Vietnam Pro');
-      ctx.fillText(`CỤ ${box.member.ho_ten.toUpperCase()}`, cx, cy + 1.5);
-      const rootLife = box.textLines.find((l) => l.kind === 'life')?.text;
-      if (rootLife) {
-        ctx.fillStyle = '#fde68a';
-        mmFont(600, 4.6, 'Be Vietnam Pro');
-        ctx.fillText(rootLife, cx, cy + 13.5);
-      }
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
+    const isRootScroll = box.doi === 1;
+    const isEarly = box.doi >= 2 && box.doi <= 5;
+    if (isRootScroll) {
+      drawRootScrollBox(ctx, box, rootScrollImg ?? (isA0 ? frameImg : null), isA0);
       continue;
     }
-    ctx.fillStyle = isGapBanner ? '#991b1b' : isA0Early ? '#fffbeb' : '#fffdf5';
-    ctx.strokeStyle = isGapBanner ? '#f59e0b' : isA0Early ? '#991b1b' : '#b91c1c';
-    ctx.lineWidth = isGapBanner ? 1.1 : isA0Early ? 1.0 : (box.doi <= 4 ? 0.7 : 0.5);
+    ctx.fillStyle = isGapBanner ? '#991b1b' : isEarly ? '#fffbeb' : '#fffdf5';
+    ctx.strokeStyle = isGapBanner ? '#f59e0b' : isEarly ? '#991b1b' : '#b91c1c';
+    ctx.lineWidth = isGapBanner ? (isA0 ? 1.1 : 1.4) : isEarly ? (isA0 ? 1.0 : 1.2) : 0.5;
     ctx.beginPath();
     ctx.rect(box.x, box.y, box.w, box.h);
     ctx.fill();
     ctx.stroke();
-    if (isA0Early) {
+    if (isEarly) {
+      const inset = isA0 ? 1.4 : 1.8;
       ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = 0.45;
-      ctx.strokeRect(box.x + 1.4, box.y + 1.4, box.w - 2.8, box.h - 2.8);
+      ctx.lineWidth = isA0 ? 0.45 : 0.55;
+      ctx.strokeRect(box.x + inset, box.y + inset, box.w - inset * 2, box.h - inset * 2);
     }
     // Khối cột dọc: chia chiều cao theo nội dung từng người (không chia đều —
     // người có vợ nhiều dòng hơn, chia đều làm chữ tràn đáy ô, vd
