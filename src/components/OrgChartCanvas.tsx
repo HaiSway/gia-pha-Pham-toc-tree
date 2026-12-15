@@ -191,11 +191,23 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
       const vw = el?.clientWidth || viewportSize.width;
       if (customLayout.cards.length === 0) return;
 
-      // Center horizontally on the root card (first card) at comfortable top offset
+      // Center horizontally: fit full bounds when the visible tree fits in viewport
+      // so left/right branches (e.g. Đời 4) are never clipped; otherwise center on root.
       const rootCard = customLayout.cards[0];
-      const targetScale = savedScale(vw) ?? (vw < 640 ? 0.9 : 1.0);
+      const baseScale = savedScale(vw) ?? (vw < 640 ? 0.9 : 1.0);
+      const boundsW = Math.max(customLayout.bounds.width, rootCard.width);
+      const margin = 24;
+      const fitScale = boundsW > 0 ? Math.min(baseScale, (vw - margin * 2) / boundsW) : baseScale;
+      const targetScale = boundsW * baseScale <= vw - margin * 2
+        ? baseScale
+        : fitScale >= 0.65
+          ? fitScale
+          : baseScale;
       const rootCenterX = rootCard.x + rootCard.width / 2;
-      const nextX = vw / 2 - rootCenterX * targetScale;
+      const boundsCenterX = customLayout.bounds.width / 2;
+      const nextX = boundsW * targetScale <= vw - margin * 2
+        ? vw / 2 - boundsCenterX * targetScale
+        : vw / 2 - rootCenterX * targetScale;
       const nextY = 76; // below the 64px heritage header strip
       setTransform({ x: nextX, y: nextY, scale: targetScale });
     },
@@ -222,8 +234,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
 
   useEffect(() => {
     if (didInitCenterRef.current) {
-      const timer = setTimeout(() => centerOnRoot(), 40);
-      return () => clearTimeout(timer);
+      pendingCenterRef.current = true;
     }
   }, [focusedRootId]);
 
@@ -546,7 +557,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
       <div className="absolute top-0 left-0 right-0 z-[5] flex sm:hidden justify-center pointer-events-none px-1">
         <img
           src="/images/ui-title-banner.png"
-          alt="Gia phả dòng tộc"
+          alt="Gia Phả Phạm Tộc"
           className="w-full sm:w-auto sm:h-16 h-auto object-contain"
           draggable={false}
         />
@@ -1055,7 +1066,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
           >
             <img
               src="/images/ui-title-banner.png"
-              alt="Gia phả dòng tộc"
+              alt="Gia Phả Phạm Tộc"
               className="w-full h-full object-contain bg-[#f7ead0]"
               draggable={false}
             />
@@ -1128,13 +1139,34 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                 <div className="flex-1 min-w-0">
                   {/* Tên chồng. Không còn chip "Đã mất" — người đã mất có huy
                       hiệu M (anh dặn 11/12 13:45). */}
-                  <div
-                    className={`font-display font-bold leading-[1.45] whitespace-nowrap pt-px ${roleTheme.nameText}`}
-                    style={{ fontSize: nameFontSize }}
-                    title={member.ho_ten}
-                  >
-                    {member.ho_ten} <XacNhanBadge member={member} />
-                  </div>
+                  {(() => {
+                    const aliasMatch =
+                      nameFontSize < 11.5 ? member.ho_ten.match(/^(.+?)\s*(\([^)]+\))$/) : null;
+                    if (aliasMatch) {
+                      return (
+                        <div title={member.ho_ten}>
+                          <div
+                            className={`font-display font-bold leading-[1.3] whitespace-nowrap pt-px ${roleTheme.nameText}`}
+                            style={{ fontSize: Math.max(nameFontSize, 12) }}
+                          >
+                            {aliasMatch[1]} <XacNhanBadge member={member} />
+                          </div>
+                          <div className="text-[10px] leading-[1.2] text-stone-600 italic truncate">
+                            {aliasMatch[2]}
+                          </div>
+                        </div>
+                      );
+                    }
+                    return (
+                      <div
+                        className={`font-display font-bold leading-[1.45] whitespace-nowrap pt-px ${roleTheme.nameText}`}
+                        style={{ fontSize: nameFontSize }}
+                        title={member.ho_ten}
+                      >
+                        {member.ho_ten} <XacNhanBadge member={member} />
+                      </div>
+                    );
+                  })()}
                   {/* Dòng năm sinh/mất chỉ hiện khi có năm để hiện — người không có năm nào
                       thì huy hiệu M bên phải đã nói trạng thái rồi. */}
                   {!(editableMode && card.wives.length >= 3) &&

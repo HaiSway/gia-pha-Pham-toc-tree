@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { X, BarChart3 } from 'lucide-react';
 import type { Member } from '../types/genealogy';
+import { isMartyrMember } from '../utils/genealogyRules';
 
 interface Props {
   open: boolean;
@@ -8,9 +9,7 @@ interface Props {
   members: Member[];
 }
 
-function isMartyr(m: Member): boolean {
-  return (m.ghi_chu || '').includes('LIỆT SỸ');
-}
+const isMartyr = isMartyrMember;
 
 function martyrYears(m: Member): string {
   const birth = m.nam_sinh || '—';

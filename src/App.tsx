@@ -45,7 +45,7 @@ import { SymbolLegend } from './components/SymbolBadges';
 import { TreeControlActions, TreeDisplayControls } from './components/TreeDisplayControls';
 import { useGenealogyStore } from './hooks/useGenealogyStore';
 import { CsvColumnKey, Member, MemberChange } from './types/genealogy';
-import { detectDataWarnings, hasOcrWarningText } from './utils/genealogyRules';
+import { detectDataWarnings, hasOcrWarningText, isMartyrMember } from './utils/genealogyRules';
 import { motherConfirmNote } from './utils/motherProposal';
 import { daysLeftLabel, upcomingAnniversaries } from './utils/lunar';
 
@@ -213,10 +213,7 @@ export function App() {
       if (filterDoi !== 'all' && m.doi !== filterDoi) return false;
       if (filterStatus !== 'all' && m.trang_thai !== filterStatus) return false;
       if (filterAcademic === 'hoc_vi' && !m.hoc_vi.trim() && !m.hoc_ham.trim()) return false;
-      if (filterAcademic === 'liet_sy') {
-        const txt = `${m.giai_thuong} ${m.ghi_chu}`.toLocaleUpperCase('vi-VN');
-        if (!txt.includes('LIỆT SỸ') && !txt.includes('LIỆT SĨ')) return false;
-      }
+      if (filterAcademic === 'liet_sy' && !isMartyrMember(m)) return false;
       if (filterNeedsCheck && !warningMemberIds.has(m.id) && !hasOcrWarningText(m.ghi_chu)) {
         return false;
       }
@@ -404,7 +401,7 @@ export function App() {
     for (const m of store.members) {
       if (m.trang_thai === 'da_mat') deceased += 1;
       else alive += 1;
-      if ((m.ghi_chu || '').includes('LIỆT SỸ')) martyrs += 1;
+      if (isMartyrMember(m)) martyrs += 1;
     }
     return { alive, deceased, martyrs };
   }, [store.members]);
@@ -435,13 +432,13 @@ export function App() {
         <div className="relative w-full max-w-xl">
           <img
             src="/images/ui-title-banner.png"
-            alt="Gia phả dòng tộc"
+            alt="Gia Phả Phạm Tộc"
             className="w-full h-auto rounded-xl shadow-lg border-2 border-amber-700/40"
           />
         </div>
         <div className="mt-6 max-w-md w-full bg-white/85 backdrop-blur border border-amber-900/25 rounded-2xl shadow-xl p-6 text-center">
           <h1 className="font-display font-bold text-xl text-red-900">
-            Gia phả dòng tộc
+            Gia Phả Phạm Tộc
           </h1>
           <p className="mt-2 text-sm text-stone-600 leading-relaxed">
             Phả đồ chỉ dành cho người trong họ. Vui lòng nhập mật khẩu Thành viên

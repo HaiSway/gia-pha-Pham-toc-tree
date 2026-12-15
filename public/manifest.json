@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Gia Phả Dòng Tộc",
-  "short_name": "Gia Phả Dòng Tộc",
-  "description": "Ứng dụng quản lý và tra cứu gia phả dòng tộc Dòng Tộc dạng Org Chart real-time",
+  "name": "Gia Phả Phạm Tộc",
+  "short_name": "Gia Phả Phạm Tộc",
+  "description": "Ứng dụng quản lý và tra cứu Gia Phả Phạm Tộc dạng Org Chart real-time",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

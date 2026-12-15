@@ -135,6 +135,37 @@ export function formatChangeValue(field: string, value: string | null | undefine
     };
     return labels[(value ?? '').trim()] ?? (value ?? '(trống)');
   }
+  if (field === 'xac_nhan_luc') {
+    const raw = (value ?? '').trim();
+    if (!raw) return '(trống)';
+    const d = new Date(raw);
+    if (!Number.isNaN(d.getTime())) {
+      return d.toLocaleString('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+    return raw;
+  }
+  if (field === 'vai_tro') {
+    const labels: Record<string, string> = {
+      xuat_dinh: 'Suất đinh',
+      vo_dau: 'Vợ / Con dâu',
+      con_gai: 'Con gái',
+    };
+    return labels[(value ?? '').trim()] ?? ((value ?? '').trim() || '(trống)');
+  }
+  if (field === 'gioi_tinh') {
+    const g = (value ?? '').trim();
+    return g === 'Nu' ? 'Nữ' : g || '(trống)';
+  }
+  if (field === 'trang_thai') {
+    const t = (value ?? '').trim();
+    return t === 'da_mat' ? 'Đã mất' : t === 'con_song' ? 'Còn sống' : t || '(trống)';
+  }
   const v = (value ?? '').trim();
   if (['id', 'id_bo', 'id_chong', 'id_me'].includes(field)) return v === '' ? '(chưa nối)' : '(đã nối người thân)';
   return v === '' ? '(trống)' : v;

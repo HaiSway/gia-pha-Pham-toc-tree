@@ -1,8 +1,8 @@
 import { Member } from '../types/genealogy';
-import { layoutPoster, measurePoster, POSTER_MM, type PosterLayoutOptions } from './posterLayout';
+import { A0_MM, layoutPoster, measurePoster, POSTER_MM, type PosterLayoutOptions } from './posterLayout';
 import { POSTER_FONTS } from './posterFonts';
 import { drawPoster } from './posterDraw';
-import { layoutRowPoster, measureRowPoster, type RowLayoutOptions } from './posterRowLayout';
+import { layoutRowPoster, measureA0VerticalPoster, measureRowPoster, type RowLayoutOptions } from './posterRowLayout';
 import { drawRowPoster } from './posterRowDraw';
 import {
   AVATAR_PRIMARY_PX,
@@ -154,7 +154,8 @@ export function countScopeMembers(members: Member[], scope: PrintScope): number 
 }
 
 export function isMartyr(m: Member): boolean {
-  return (m.ghi_chu || '').includes('LIỆT SỸ');
+  const txt = `${m.giai_thuong ?? ''} ${m.ghi_chu ?? ''}`.toLocaleUpperCase('vi-VN');
+  return txt.includes('LIỆT SỸ') || txt.includes('LIỆT SĨ');
 }
 
 // --- Tra cứu phạm húy (B3) ---------------------------------------------------
@@ -985,7 +986,7 @@ export async function renderPrintCanvas(
     cy + margin + treeH + 16,
   );
   ctx.fillText(
-    'Gia phả dòng tộc',
+    'Gia Phả Phạm Tộc',
     totalW / 2,
     cy + margin + treeH + 38,
   );
@@ -1168,4 +1169,52 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
   drawRowPoster(ctx, layout, members, frameImg, new Date().toLocaleDateString('vi-VN'), opts);
   return { canvas, label: 'Xuất bản in gia phả (hàng ngang, khổ 120×240)' };
+}
+
+export function a0VerticalPlanInfo(members: Member[]): string {
+  const m = measureA0VerticalPoster(members);
+  const cm = (v: number) => v.toFixed(1).replace('.', ',');
+  if (!m.chosen || !m.layout) {
+    return 'Khổ A0 ô đứng • chưa vừa khổ A0 (118,9×84,1 cm)';
+  }
+  return `Khổ A0 (118,9×84,1 cm) • Đời 1–5 nằm ngang trang trọng (Cụ Tổ trong cuốn thư), ô đứng từ Đời 16, gộp Đời 6–14 • Cây ${cm(m.layout.needW / 10)}×${cm(m.layout.needH / 10)} cm`;
+}
+
+export async function renderA0VerticalCanvas(members: Member[], opts?: PosterOptions) {
+  const PX = A0_MM.pxPerMm; // 6px/mm -> 7134×5046px
+  const W = A0_MM.w * PX;
+  const H = A0_MM.h * PX;
+  const scale = opts?.targetWidth ? opts.targetWidth / W : 1;
+  const measured = measureA0VerticalPoster(members);
+  if (!measured.chosen || !measured.layout) {
+    throw new Error('Phả đồ chưa vừa khổ A0 (118,9×84,1 cm) ở cỡ chữ tối thiểu.');
+  }
+  const layout = measured.layout;
+  const fontSpec = POSTER_FONTS[layout.font];
+  try {
+    const loaded = await document.fonts.load(`${fontSpec.weight} 40px "${fontSpec.family}"`);
+    const loadedBe = await document.fonts.load(`700 40px "Be Vietnam Pro"`);
+    if (
+      loaded.length === 0 || loadedBe.length === 0 ||
+      !document.fonts.check(`${fontSpec.weight} 40px "${fontSpec.family}"`) ||
+      !document.fonts.check(`700 40px "Be Vietnam Pro"`)
+    ) {
+      throw new Error('Chưa tải được font in, thử lại');
+    }
+  } catch {
+    throw new Error('Chưa tải được font in, thử lại');
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(W * scale);
+  canvas.height = Math.ceil(H * scale);
+  const ctx = canvas.getContext('2d')!;
+  ctx.scale(scale * PX, scale * PX);
+  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = '/images/a0-root-scroll.png';
+  });
+  drawRowPoster(ctx, layout, measured.collapsed.members, rootScrollImg, new Date().toLocaleDateString('vi-VN'), opts);
+  return { canvas, label: 'Khổ A0 ô đứng ngắt tiếng (gộp Đời 6–14)' };
 }

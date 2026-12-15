@@ -88,6 +88,12 @@ export function computeEldestSonIds(members: Member[]): {
   return { eldestSonIds, directGrandsonIds };
 }
 
+/** Nhận diện Liệt sỹ/Liệt sĩ không phân biệt hoa/thường, kiểm tra cả giai_thuong và ghi_chu. */
+export function isMartyrMember(m: Pick<Member, 'giai_thuong' | 'ghi_chu'>): boolean {
+  const txt = `${m.giai_thuong ?? ''} ${m.ghi_chu ?? ''}`.toLocaleUpperCase('vi-VN');
+  return txt.includes('LIỆT SỸ') || txt.includes('LIỆT SĨ');
+}
+
 export function getPersonSymbols(
   member: Member,
   eldestSonIds: Set<string>,

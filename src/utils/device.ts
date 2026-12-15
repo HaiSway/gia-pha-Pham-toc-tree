@@ -15,7 +15,11 @@ export function isMobileOrIOS(
 ): boolean {
   if (isIOSDevice(nav)) return true;
   if (/Android|Mobile|Tablet|Silk|Kindle|Opera Mini|IEMobile/i.test(nav.userAgent || '')) return true;
-  return viewportWidth < 768;
+  const coarsePointer =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches;
+  return viewportWidth < 768 && coarsePointer;
 }
 
 export const MOBILE_EXPORT_WARNING =

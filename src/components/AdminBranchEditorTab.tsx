@@ -1003,12 +1003,20 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
                 }
                 className="px-2.5 py-1.5 border border-stone-300 rounded-lg bg-white font-semibold"
               >
-                <option value="all">Tất cả 9 Đời</option>
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
-                  <option key={d} value={d}>
-                    Đời {d}
-                  </option>
-                ))}
+                {(() => {
+                  const maxDoi = Math.max(9, ...members.map((m) => m.doi || 1));
+                  const genList = Array.from({ length: maxDoi }, (_, i) => i + 1);
+                  return (
+                    <>
+                      <option value="all">Tất cả {maxDoi} Đời</option>
+                      {genList.map((d) => (
+                        <option key={d} value={d}>
+                          Đời {d}
+                        </option>
+                      ))}
+                    </>
+                  );
+                })()}
               </select>
 
               <select
@@ -1112,9 +1120,9 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
                                 onChange={(e) => updateExcelCell(row.id, col, e.target.value)}
                                 className="w-32 px-1.5 py-1 rounded bg-transparent focus:bg-white focus:outline-none focus:ring-1 focus:ring-red-700 font-semibold"
                               >
-                                <option value="xuat_dinh">xuat_dinh (Đỏ)</option>
-                                <option value="vo_dau">vo_dau (Đen)</option>
-                                <option value="con_gai">con_gai (Xanh)</option>
+                                <option value="xuat_dinh">Suất đinh (Đỏ)</option>
+                                <option value="vo_dau">Vợ / Dâu (Đen)</option>
+                                <option value="con_gai">Con gái (Xanh)</option>
                               </select>
                             </td>
                           );
@@ -1128,7 +1136,7 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
                                 className="w-20 px-1.5 py-1 rounded bg-transparent focus:bg-white focus:outline-none focus:ring-1 focus:ring-red-700"
                               >
                                 <option value="Nam">Nam</option>
-                                <option value="Nu">Nu</option>
+                                <option value="Nu">Nữ</option>
                               </select>
                             </td>
                           );
@@ -1141,8 +1149,8 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
                                 onChange={(e) => updateExcelCell(row.id, col, e.target.value)}
                                 className="w-28 px-1.5 py-1 rounded bg-transparent focus:bg-white focus:outline-none focus:ring-1 focus:ring-red-700"
                               >
-                                <option value="con_song">con_song</option>
-                                <option value="da_mat">da_mat</option>
+                                <option value="con_song">Còn sống</option>
+                                <option value="da_mat">Đã mất</option>
                               </select>
                             </td>
                           );

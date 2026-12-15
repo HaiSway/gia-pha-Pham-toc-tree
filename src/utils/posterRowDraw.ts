@@ -3,7 +3,7 @@
 // Cách vẽ ô/nhãn/chân trang như bản theo cành 011 (posterDraw), chỉ khác
 // line: nét 0,9mm, đỏ/xanh xen kẽ theo nhà, nối theo mẹ đứt nét cam.
 import type { Member } from '../types/genealogy';
-import { POSTER_MM } from './posterLayout';
+import { A0_MM, GAP_6_14_ID, POSTER_MM } from './posterLayout';
 import { ROW_GAPS, type RowLayout } from './posterRowLayout';
 import { POSTER_FONTS } from './posterFonts';
 import { drawPosterTitle, type PosterTextSettings } from './posterDraw';
@@ -19,14 +19,44 @@ export function drawRowPoster(
   dateStr: string,
   text?: PosterTextSettings,
 ) {
+  const isA0 = layout.paper === 'a0';
+  const pageW = isA0 ? A0_MM.w : POSTER_MM.w;
+  const pageH = isA0 ? A0_MM.h : POSTER_MM.h;
   const fontSpec = POSTER_FONTS[layout.font];
   ctx.fillStyle = '#f7ead0';
-  ctx.fillRect(0, 0, POSTER_MM.w, POSTER_MM.h);
-  if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
-  drawPosterTitle(ctx, members, text);
+  ctx.fillRect(0, 0, pageW, pageH);
   const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
     ctx.font = `${weight} ${mm}px "${family}", "Be Vietnam Pro", sans-serif`;
   };
+  if (isA0) {
+    // Khung kép cổ điển trang trọng cho khổ A0 ngang
+    ctx.strokeStyle = '#991b1b';
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(5, 5, pageW - 10, pageH - 10);
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 0.8;
+    ctx.strokeRect(8.5, 8.5, pageW - 17, pageH - 17);
+    const root = [...members].sort((a, b) => a.doi - b.doi)[0];
+    const surname = (text?.ten_ho?.trim() || (root?.ho_ten ?? '').trim().split(/\s+/)[0] || '').toUpperCase();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const titleStr = surname ? `PHẢ ĐỒ ${surname} TỘC` : 'PHẢ ĐỒ DÒNG TỘC';
+    ctx.fillStyle = '#991b1b';
+    mmFont(800, 18, 'Be Vietnam Pro');
+    ctx.fillText(titleStr, pageW / 2, 26);
+    // Đường kẻ chỉ vàng trang nghiêm dưới tiêu đề
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(pageW / 2 - 140, 40);
+    ctx.lineTo(pageW / 2 + 140, 40);
+    ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  } else {
+    if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
+    drawPosterTitle(ctx, members, text);
+  }
 
   // Line gấp khúc vuông góc, vẽ trước ô.
   ctx.lineCap = 'square';
@@ -47,13 +77,49 @@ export function drawRowPoster(
   // Ô cùng hàng cao bằng nhau (layout đã cho h = chiều cao hàng).
   const byId = new Map(members.map((m) => [m.id, m]));
   for (const box of layout.boxes) {
-    ctx.fillStyle = '#fffdf5';
-    ctx.strokeStyle = '#b91c1c';
-    ctx.lineWidth = box.doi <= 4 ? 0.7 : 0.5;
+    const isGapBanner = box.id === GAP_6_14_ID;
+    const isA0RootScroll = isA0 && box.doi === 1;
+    const isA0Early = isA0 && box.doi >= 2 && box.doi <= 5;
+    if (isA0RootScroll) {
+      if (frameImg) {
+        ctx.drawImage(frameImg, box.x, box.y, box.w, box.h);
+      } else {
+        ctx.fillStyle = '#991b1b';
+        ctx.fillRect(box.x, box.y, box.w, box.h);
+      }
+      // Viết tên Cụ Tổ màu vàng kim trang trọng ngay giữa cuốn thư đỏ
+      const cx = box.x + box.w / 2;
+      const cy = box.y + box.h * 0.50;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fde68a';
+      mmFont(700, 5.0, 'Be Vietnam Pro');
+      ctx.fillText('THỦY TỔ', cx, cy - 12);
+      ctx.fillStyle = '#fef08a';
+      mmFont(800, 8.0, 'Be Vietnam Pro');
+      ctx.fillText(`CỤ ${box.member.ho_ten.toUpperCase()}`, cx, cy + 1.5);
+      const rootLife = box.textLines.find((l) => l.kind === 'life')?.text;
+      if (rootLife) {
+        ctx.fillStyle = '#fde68a';
+        mmFont(600, 4.6, 'Be Vietnam Pro');
+        ctx.fillText(rootLife, cx, cy + 13.5);
+      }
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      continue;
+    }
+    ctx.fillStyle = isGapBanner ? '#991b1b' : isA0Early ? '#fffbeb' : '#fffdf5';
+    ctx.strokeStyle = isGapBanner ? '#f59e0b' : isA0Early ? '#991b1b' : '#b91c1c';
+    ctx.lineWidth = isGapBanner ? 1.1 : isA0Early ? 1.0 : (box.doi <= 4 ? 0.7 : 0.5);
     ctx.beginPath();
     ctx.rect(box.x, box.y, box.w, box.h);
     ctx.fill();
     ctx.stroke();
+    if (isA0Early) {
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 0.45;
+      ctx.strokeRect(box.x + 1.4, box.y + 1.4, box.w - 2.8, box.h - 2.8);
+    }
     // Khối cột dọc: chia chiều cao theo nội dung từng người (không chia đều —
     // người có vợ nhiều dòng hơn, chia đều làm chữ tràn đáy ô, vd
     // một ô vợ chồng đời sâu tràn năm 2004 ra ngoài, 14/12).
@@ -100,7 +166,8 @@ export function drawRowPoster(
         cursor += line.gapBeforeMm;
         const person = byId.get(line.memberId);
         const color =
-          line.kind === 'placeholder' ? '#e60000'
+          line.memberId === GAP_6_14_ID ? '#fef3c7'
+          : line.kind === 'placeholder' ? '#e60000'
           : line.kind === 'wife' ? '#1c1917'
           : person?.vai_tro === 'con_gai' ? '#0000cc'
           : line.kind === 'life' && person?.vai_tro === 'vo_dau' ? '#1c1917'
@@ -122,26 +189,35 @@ export function drawRowPoster(
   // Nhãn đời 2 dòng ở làn trái (toạ độ layout đã tránh chồng ô/line).
   ctx.textAlign = 'center';
   for (const label of layout.labels) {
+    const labelStr = label.text ?? String(label.doi);
+    const isRange = labelStr.includes('–');
     ctx.fillStyle = '#b91c1c';
     ctx.beginPath();
-    ctx.arc(label.cx, label.cy, label.r, 0, Math.PI * 2);
+    if (isRange) {
+      ctx.roundRect(label.cx - label.r * 1.35, label.cy - label.r, label.r * 2.7, label.r * 2, label.r);
+    } else {
+      ctx.arc(label.cx, label.cy, label.r, 0, Math.PI * 2);
+    }
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    mmFont(700, 4.2, 'Be Vietnam Pro');
+    mmFont(700, isA0 ? 3.2 : 4.2, 'Be Vietnam Pro');
     ctx.fillText('ĐỜI', label.cx, label.cy - 0.5);
-    mmFont(800, 7, 'Be Vietnam Pro');
-    ctx.fillText(String(label.doi), label.cx, label.cy + 6.5);
+    mmFont(800, isRange ? (isA0 ? 4.4 : 5.2) : (isA0 ? 5.2 : 7), 'Be Vietnam Pro');
+    ctx.fillText(labelStr, label.cx, label.cy + (isA0 ? 4.8 : 6.5));
   }
   ctx.textAlign = 'left';
 
   // Chân trang trong khung, phía trên viền hoa văn.
-  mmFont(600, 5.5, 'Be Vietnam Pro');
+  const totalDisplay = layout.originalCount ?? members.length;
+  mmFont(600, isA0 ? 4.5 : 5.5, 'Be Vietnam Pro');
   ctx.fillStyle = '#57534e';
   ctx.textAlign = 'center';
   ctx.fillText(
-    `Khổ 120×240 cm • ${members.length} người • In ngày ${dateStr}`,
-    POSTER_MM.w / 2,
-    POSTER_MM.h - 38,
+    isA0
+      ? `Khổ A0 (118,9×84,1 cm) • ${totalDisplay} người • Đỏ: Suất đinh • Xanh: Con gái • Đen: Vợ/Dâu • In ngày ${dateStr}`
+      : `Khổ 120×240 cm • ${totalDisplay} người • In ngày ${dateStr}`,
+    pageW / 2,
+    isA0 ? pageH - 13 : POSTER_MM.h - 38,
   );
   ctx.textAlign = 'left';
 }

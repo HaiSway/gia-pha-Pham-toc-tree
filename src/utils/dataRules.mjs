@@ -42,9 +42,10 @@ export function computeDataStats(members) {
   const total = members.length;
   const alive = members.filter((m) => m.trang_thai === 'con_song').length;
   const dead = members.filter((m) => m.trang_thai === 'da_mat').length;
-  const martyrs = members.filter((m) =>
-    String(m.ghi_chu ?? '').toUpperCase().includes('LIỆT SỸ'),
-  ).length;
+  const martyrs = members.filter((m) => {
+    const txt = `${m.giai_thuong ?? ''} ${m.ghi_chu ?? ''}`.toLocaleUpperCase('vi-VN');
+    return txt.includes('LIỆT SỸ') || txt.includes('LIỆT SĨ');
+  }).length;
   const generations = total ? Math.max(...members.map((m) => num(m.doi) || 0)) : 0;
   return { total, alive, dead, martyrs, generations };
 }

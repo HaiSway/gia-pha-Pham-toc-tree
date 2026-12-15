@@ -28,9 +28,15 @@ export function formatChangeTime(iso: string): string {
   });
 }
 
+const EXTRA_FIELD_LABELS: Record<string, string> = {
+  xac_nhan: 'Trạng thái xác nhận',
+  xac_nhan_boi: 'Người xác nhận',
+  xac_nhan_luc: 'Thời gian xác nhận',
+};
+
 function fieldLabel(field: string): string {
   if (field === '*') return 'Thêm / xóa người';
-  return FIELD_LABELS[field as CsvColumnKey] ?? field;
+  return FIELD_LABELS[field as CsvColumnKey] ?? EXTRA_FIELD_LABELS[field] ?? field;
 }
 
 const ChangeRow: React.FC<{

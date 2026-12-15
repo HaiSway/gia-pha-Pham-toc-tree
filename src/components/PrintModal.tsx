@@ -10,8 +10,10 @@ import {
   downloadCanvasPng,
   filterMembersForScope,
   findNameMatches,
+  a0VerticalPlanInfo,
   hardPrintPlanInfo,
   posterPlanInfo,
+  renderA0VerticalCanvas,
   renderHardPrintCanvas,
   renderPosterCanvas,
   renderPrintCanvas,
@@ -44,7 +46,7 @@ interface PrintEdition {
 
 // Phần in đúng 2 lựa chọn (lệnh CL 012 + bổ sung):
 // khổ 120×240 đủ đời. Lựa chọn 1 (hàng ngang) được chọn sẵn khi mở hộp in.
-type PrintChoice = 'hard' | 'poster';
+type PrintChoice = 'hard' | 'poster' | 'a0-vertical';
 const PRINT_CHOICES: { id: PrintChoice; title: string; desc: string; fileName: string }[] = [
   {
     id: 'hard',
@@ -57,6 +59,12 @@ const PRINT_CHOICES: { id: PrintChoice; title: string; desc: string; fileName: s
     title: 'Xuất phả đồ trực quan',
     desc: 'Xếp theo cành, cha nằm giữa trên các con — xem trực quan, khổ 120×240',
     fileName: 'pha-do-truc-quan-120x240.png',
+  },
+  {
+    id: 'a0-vertical',
+    title: 'Khổ A0 ô đứng ngắt tiếng',
+    desc: 'Khổ A0 (118,9×84,1 cm), mỗi tiếng 1 dòng từ đời 5, gộp Đời 6–14 thành 1 băng ngang',
+    fileName: 'pha-do-a0-o-dung.png',
   },
 ];
 
@@ -123,7 +131,14 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
     [open, members, scope],
   );
   const planInfo = useMemo(
-    () => (open ? (printChoice === 'hard' ? hardPrintPlanInfo(members) : posterPlanInfo(members)) : ''),
+    () =>
+      open
+        ? printChoice === 'hard'
+          ? hardPrintPlanInfo(members)
+          : printChoice === 'a0-vertical'
+            ? a0VerticalPlanInfo(members)
+            : posterPlanInfo(members)
+        : '',
     [open, printChoice, members],
   );
   const choiceInfo = PRINT_CHOICES.find((c) => c.id === printChoice)!;
@@ -157,7 +172,13 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
     const token = ++renderToken.current;
     setPreviewState({ kind: 'loading' });
     let cancelled = false;
-    (printChoice === 'hard' ? renderHardPrintCanvas : renderPosterCanvas)(
+    const renderer =
+      printChoice === 'hard'
+        ? renderHardPrintCanvas
+        : printChoice === 'a0-vertical'
+          ? renderA0VerticalCanvas
+          : renderPosterCanvas;
+    renderer(
       filterMembersForScope(members, scope),
       { targetWidth: 1200, calligraphyLeft, calligraphyRight , ten_ho: settings?.ten_ho, cau_doi_trai: settings?.cau_doi_trai, cau_doi_phai: settings?.cau_doi_phai },
     ).then((r) => ({
@@ -216,7 +237,13 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
         );
         return;
       }
-      const res = await (printChoice === 'hard' ? renderHardPrintCanvas : renderPosterCanvas)(
+      const renderer =
+        printChoice === 'hard'
+          ? renderHardPrintCanvas
+          : printChoice === 'a0-vertical'
+            ? renderA0VerticalCanvas
+            : renderPosterCanvas;
+      const res = await renderer(
         scopeMembers,
         { calligraphyLeft, calligraphyRight , ten_ho: settings?.ten_ho, cau_doi_trai: settings?.cau_doi_trai, cau_doi_phai: settings?.cau_doi_phai },
       ).then((r) => ({
@@ -335,7 +362,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
           {/* B1 — Chọn phạm vi + xem trước + tải ảnh */}
           <section>
             <h3 className="font-bold text-stone-800 mb-2 flex items-center gap-2">
-              <ImageIcon className="w-4 h-4 text-red-800" /> 1. Xuất ảnh PNG khổ 120×240
+              <ImageIcon className="w-4 h-4 text-red-800" /> 1. Xuất ảnh PNG in phả đồ (120×240 & A0)
             </h3>
             <p className="text-sm text-stone-600 mb-3">
               Ảnh khổ 120×240 đủ đời, nền rồng + chiếu thư, chồng đỏ, vợ đen,
@@ -349,7 +376,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
                 <b>Lưu ý khi xuất trên điện thoại:</b> {MOBILE_EXPORT_WARNING}
               </div>
             )}
-            <div className="grid grid-cols-2 gap-2 mb-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
               {PRINT_CHOICES.map((opt) => (
                 <button
                   key={opt.id}
