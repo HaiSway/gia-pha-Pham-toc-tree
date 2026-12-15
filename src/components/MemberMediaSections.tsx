@@ -53,9 +53,9 @@ export function MemberMediaSections(props: Props) {
     if (!isAdmin) return null;
     return (
       <div className="rounded-xl border border-dashed border-amber-400 bg-amber-50 p-3 text-xs text-amber-900">
-        Bản Nâng cấp (ảnh đại diện, kho ảnh, ký ức &amp; lời kể, nhắc giỗ) chưa kích hoạt trên
-        Supabase. Admin chạy file <span className="font-mono">supabase/migration-2026-12-11-nang-cap.sql</span>{' '}
-        trong SQL Editor rồi tải lại trang là dùng được.
+        Ảnh đại diện, kho ảnh, ký ức &amp; lời kể chưa bật trên Supabase. Admin chạy lại file{' '}
+        <span className="font-mono">supabase/schema.sql</span> trong SQL Editor rồi tải lại trang là
+        dùng được.
       </div>
     );
   }

@@ -4,6 +4,7 @@ import type { AppSettings, Member } from '../types/genealogy';
 import { checkStatsConsistency, computeDataStats } from '../utils/dataRules.mjs';
 import { supabase } from '../lib/supabase';
 import { FinalExportSection, type FinalExportReason } from './FinalExportSection';
+import { isMobileOrIOS, MOBILE_EXPORT_WARNING } from '../utils/device';
 import {
   countScopeMembers,
   downloadCanvasPng,
@@ -84,6 +85,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
     { kind: 'idle' } | { kind: 'loading' } | { kind: 'ready'; width: number; height: number; people: number } | { kind: 'error'; message: string }
   >({ kind: 'idle' });
   const [downloading, setDownloading] = useState(false);
+  const onMobile = useMemo(() => isMobileOrIOS(), []);
   const [downloadMsg, setDownloadMsg] = useState('');
   const [editions, setEditions] = useState<PrintEdition[]>([]);
   const [editionsNote, setEditionsNote] = useState('');
@@ -193,6 +195,10 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
       setDownloadMsg(`${choiceInfo.title}: Hãy xuất bản in trên máy tính (ảnh khổ lớn 9600×4800px). Điện thoại chỉ xem trước được.`);
       return;
     }
+    // Lệnh 021: máy tính bảng / iOS màn rộng vẫn cho tải nhưng phải xác nhận đã đọc cảnh báo.
+    if (onMobile && !window.confirm(`${MOBILE_EXPORT_WARNING}\n\nVẫn tải ảnh trên thiết bị này?`)) {
+      return;
+    }
     setDownloading(true);
     setDownloadMsg('');
     try {
@@ -251,6 +257,9 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
   // Mục 4: xuất bản cuối = PNG đủ đời qua cổng xác nhận (lý do từng
   // người chưa xác nhận ghi vào nhật ký + exports trước khi tải ảnh).
   const handleFinalExport = async (reasons: FinalExportReason[]) => {
+    if (onMobile && !window.confirm(`${MOBILE_EXPORT_WARNING}\n\nVẫn xuất bản cuối trên thiết bị này?`)) {
+      throw new Error('Đã dừng xuất: hãy mở app trên máy tính để xuất bản cuối.');
+    }
     const finalScope: PrintScope = { kind: 'all' };
     const scopeMembers = filterMembersForScope(members, finalScope);
     const scopeStats = computeDataStats(scopeMembers);
@@ -332,6 +341,14 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
               Ảnh khổ 120×240 đủ đời, nền rồng + chiếu thư, chồng đỏ, vợ đen,
               con gái xanh. Chọn một trong hai bản dưới đây để mang ra tiệm in khổ lớn.
             </p>
+            {onMobile && (
+              <div
+                role="alert"
+                className="mb-3 rounded-xl border-2 border-amber-500 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+              >
+                <b>Lưu ý khi xuất trên điện thoại:</b> {MOBILE_EXPORT_WARNING}
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-2 mb-3">
               {PRINT_CHOICES.map((opt) => (
                 <button

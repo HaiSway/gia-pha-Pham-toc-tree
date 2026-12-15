@@ -12,6 +12,8 @@
 --   member_confirmations (lượt xác nhận cả họ, app chỉ thêm + đọc)
 --     + 3 cột xac_nhan trên members + RPC confirm_member (lệnh 016:
 --     Thành viên/Admin bấm "Xác nhận" tích xanh ngay, xem cuối file)
+--   + RPC set_child_mother (lệnh 021 lần 3: Thành viên gán mẹ cho con,
+--     chỉ đổi id_me, ghi tên người xác nhận, xem cuối file)
 --   + bucket Storage riêng tư gia-pha-media
 
 -- 1. Bảng members
@@ -1572,3 +1574,141 @@ end;
 $$;
 revoke execute on function public.confirm_member(text, text, text, integer, text, text) from anon, public;
 grant execute on function public.confirm_member(text, text, text, integer, text, text) to authenticated;
+
+-- =====================================================================
+-- Lệnh 021 lần 3 (15/12/2026): Thành viên gán mẹ cho con.
+-- Hồ sơ một người vợ có danh sách con của chồng; Thành viên tích chọn con
+-- của mẹ này, gõ họ tên rồi bấm "Xác nhận thông tin gán con — áp dụng
+-- ngay". RLS chỉ cho Admin ghi bảng members và save_members chỉ nhận
+-- Admin, nên Thành viên ghi qua RPC set_child_mother dưới đây (security
+-- definer). Hàm chỉ đổi cột id_me (+ version, updated_at, 5 cột ngữ cảnh
+-- nhật ký last_*, và bỏ tích xanh nếu người con đang "đã xác nhận", giống
+-- luật "sửa sau xác nhận" của app), và chỉ khi:
+--   * người gọi là member/admin (app_metadata.role), có gõ họ tên;
+--   * p_mother_id là vợ (vai_tro 'vo_dau') có chồng;
+--   * mỗi người con có id_bo đúng là chồng của mẹ này;
+--   * gỡ mẹ chỉ khi người con đang được gán đúng mẹ này;
+--   * version từng người khớp bản app đã đọc (lệch thì không ghi gì).
+-- Tất cả trong một giao dịch: một dòng sai thì không dòng nào được ghi.
+-- Trigger log_member_change ghi nhật ký id_me kèm tên người xác nhận.
+-- =====================================================================
+create or replace function public.set_child_mother(
+  p_mother_id text,
+  p_changes jsonb,
+  p_ten text,
+  p_note text,
+  p_batch_id text
+)
+returns table (id text, version integer, id_me text, xac_nhan text,
+               xac_nhan_boi text, xac_nhan_luc timestamptz)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_role text := public.current_role_name();
+  v_ten text := regexp_replace(trim(coalesce(p_ten, '')), '\s+', ' ', 'g');
+  v_note text := left(trim(coalesce(p_note, '')), 1000);
+  v_source text;
+  v_mother public.members%rowtype;
+  v_child public.members%rowtype;
+  v_item jsonb;
+  v_child_id text;
+  v_assign boolean;
+  v_version integer;
+  v_new_me text;
+  v_untick boolean;
+  v_now timestamptz := now();
+begin
+  if v_role not in ('admin', 'member') then
+    raise exception 'Chua dang nhap';
+  end if;
+  if v_ten = '' then
+    raise exception 'Thieu ten nguoi xac nhan';
+  end if;
+  if length(v_ten) > 120 then
+    raise exception 'Ten nguoi xac nhan qua dai';
+  end if;
+  if jsonb_typeof(p_changes) <> 'array' or jsonb_array_length(p_changes) = 0 then
+    raise exception 'Khong co thay doi gan con';
+  end if;
+  if jsonb_array_length(p_changes) > 60 then
+    raise exception 'Qua nhieu thay doi trong mot lan';
+  end if;
+  if (select count(distinct e ->> 'id') from jsonb_array_elements(p_changes) e)
+     <> jsonb_array_length(p_changes) then
+    raise exception 'Mot nguoi con bi lap lai';
+  end if;
+
+  select * into v_mother from public.members m where m.id = p_mother_id;
+  if not found then
+    raise exception 'Khong co nguoi me nay';
+  end if;
+  if v_mother.vai_tro <> 'vo_dau' or coalesce(v_mother.id_chong, '') = '' then
+    raise exception 'Nguoi nay khong phai vo co chong trong gia pha';
+  end if;
+
+  v_source := case when v_role = 'admin' then 'admin_direct' else 'member_confirm' end;
+  if v_note = '' then
+    v_note := 'Gán mẹ ' || v_mother.ho_ten || ' — người xác nhận: ' || v_ten;
+  end if;
+
+  for v_item in select value from jsonb_array_elements(p_changes) loop
+    v_child_id := v_item ->> 'id';
+    if jsonb_typeof(v_item -> 'assign') <> 'boolean' then
+      raise exception 'Thieu lua chon gan/go cho %', coalesce(v_child_id, '?');
+    end if;
+    v_assign := (v_item ->> 'assign')::boolean;
+    v_version := coalesce((v_item ->> 'version')::integer, 1);
+
+    select * into v_child from public.members m where m.id = v_child_id for update;
+    if not found then
+      raise exception 'Khong co nguoi con %', coalesce(v_child_id, '?');
+    end if;
+    if coalesce(v_child.id_bo, '') <> v_mother.id_chong then
+      raise exception '% khong phai con cua chong nguoi me nay', v_child.ho_ten;
+    end if;
+    if coalesce(v_child.version, 1) <> v_version then
+      raise exception 'Du lieu vua doi tren may khac (%)', v_child.ho_ten;
+    end if;
+    if v_assign then
+      v_new_me := v_mother.id;
+    else
+      if v_child.id_me <> v_mother.id then
+        raise exception '% khong dang gan me nay nen khong go duoc', v_child.ho_ten;
+      end if;
+      v_new_me := '';
+    end if;
+    if v_child.id_me = v_new_me then
+      continue;
+    end if;
+    v_untick := v_child.xac_nhan = 'da_xac_nhan';
+
+    update public.members c
+       set id_me = v_new_me,
+           xac_nhan = case when v_untick then 'chua' else c.xac_nhan end,
+           xac_nhan_boi = case when v_untick
+                               then 'Bỏ tích xanh – đã sửa sau xác nhận'
+                               else c.xac_nhan_boi end,
+           xac_nhan_luc = case when v_untick then v_now else c.xac_nhan_luc end,
+           version = coalesce(c.version, 1) + 1,
+           updated_at = v_now,
+           last_changed_by = v_ten,
+           last_change_source = v_source,
+           last_change_note = case when v_untick
+                                   then v_note || ' — Bỏ tích xanh: đã sửa sau xác nhận'
+                                   else v_note end,
+           last_batch_id = left(coalesce(p_batch_id, ''), 80),
+           last_request_id = ''
+     where c.id = v_child.id;
+
+    id := v_child.id;
+    select c.version, c.id_me, c.xac_nhan, c.xac_nhan_boi, c.xac_nhan_luc
+      into version, id_me, xac_nhan, xac_nhan_boi, xac_nhan_luc
+      from public.members c where c.id = v_child.id;
+    return next;
+  end loop;
+end;
+$$;
+revoke execute on function public.set_child_mother(text, jsonb, text, text, text) from anon, public;
+grant execute on function public.set_child_mother(text, jsonb, text, text, text) to authenticated;

@@ -38,7 +38,7 @@ giữa khổ; họ đông người cây sẽ trải rộng hơn):
 
 ### 1. Lấy mã nguồn
 
-Lấy mã nguồn: đăng nhập GitHub, bấm Fork ở góc trên phải để có bản riêng (cần bản này để Vercel tự cập nhật). Không dùng GitHub thì bấm Code > Download ZIP.
+Đăng nhập GitHub, bấm Fork ở góc trên phải để có bản riêng (cần bản này để Vercel tự cập nhật). Không dùng GitHub thì bấm Code > Download ZIP.
 
 ### 2. Tạo project Supabase
 
@@ -56,24 +56,33 @@ Thành viên chỉ đọc + gửi đề xuất; chỉ Admin ghi dữ liệu chí
 
 Trong **Authentication → Sign In / Providers**, tắt "Confirm email" và tắt
 "Allow new users to sign up". Trong **Authentication → Users**, tạo hai
-tài khoản (email chỉ là tên tài khoản ẩn, người dùng không phải gõ):
+tài khoản với email do bạn tự chọn (email chỉ là tên tài khoản ẩn, người
+dùng không phải gõ; có thể là địa chỉ tự đặt, không cần hộp thư thật):
 
-- `admin@gia-pha.local` — Admin
-- `thanhvien@gia-pha.local` — Thành viên dùng chung
+- một email cho tài khoản Admin
+- một email cho tài khoản Thành viên dùng chung
 
-Tự đặt mật khẩu của riêng bạn (tối thiểu 6 ký tự). Bản này không có mật
+Ghi lại hai email này để điền ở bước 5. Hai email sẽ nằm trong mã chạy
+trên trình duyệt (ai mở trang cũng xem được), vì vậy đừng dùng email cá
+nhân nếu không muốn lộ. Tự đặt mật khẩu của riêng bạn (tối thiểu 6 ký tự). Bản này không có mật
 khẩu mặc định ở bất kỳ đâu. Gán vai trò bằng `app_metadata.role`
 (`admin` / `member`) cho từng tài khoản trong Authentication → Users.
 
 ### 5. Điền biến môi trường
 
 Sao chép `.env.example` thành `.env` và điền URL + anon/publishable key
-của project Supabase của bạn (Settings → API Keys):
+của project Supabase của bạn (Settings → API Keys), cùng hai email đã tạo
+ở bước 4:
 
 ```
 VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
+VITE_ADMIN_EMAIL=
+VITE_MEMBER_EMAIL=
 ```
+
+Thiếu `VITE_ADMIN_EMAIL` hoặc `VITE_MEMBER_EMAIL` thì app báo "Chưa cấu
+hình" và không đăng nhập được.
 
 ### 6. Chạy thử và deploy Vercel
 
@@ -83,9 +92,16 @@ npm run dev      # xem thử trên máy
 npm run build    # bản triển khai
 ```
 
-Deploy lên Vercel: import thư mục này thành project mới, đặt hai biến môi
-trường `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY` ở mục Environment
-Variables (Production), rồi Deploy. Nhắc giỗ qua email là tùy chọn: đặt
+Deploy lên Vercel: import thư mục này thành project mới, đặt bốn biến môi
+trường `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_ADMIN_EMAIL`,
+`VITE_MEMBER_EMAIL` ở mục Environment Variables (Production), rồi Deploy.
+
+Supabase gói Free tự tạm dừng project sau khoảng 7 ngày không có truy
+cập. App có sẵn lịch chạy hằng ngày `/api/keep-alive` (khai báo trong
+`vercel.json`) đọc nhẹ database để giữ project hoạt động, không phụ thuộc
+nhắc giỗ hay email. Lịch này dùng các biến Supabase ở trên, không cần cấu
+hình thêm; nếu đặt `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` thì nó
+dùng khóa server. Nhắc giỗ qua email là tùy chọn: đặt
 thêm biến phía server `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
 `RESEND_API_KEY`, `REMINDER_FROM_EMAIL`, `CRON_SECRET` trên Vercel
 (tuyệt đối không tiền tố `VITE_`, không đưa vào code/repo).
@@ -107,6 +123,16 @@ Màn hình đầu chỉ có ô mật khẩu Thành viên và nút đăng nhập 
 Quyền sửa lấy từ vai trò trong phiên đăng nhập. Admin đổi mật khẩu bằng
 nút "Đổi mật khẩu" trong app; quên mật khẩu thì đặt lại trong Supabase
 Dashboard (Authentication → Users).
+
+Tài khoản Thành viên là tài khoản dùng chung cho cả họ, nên app không biết
+chắc ai đang bấm: người có mật khẩu Thành viên có thể gõ tên người khác khi
+xác nhận hay đề xuất sửa. Bù lại, mọi thay đổi đều ghi vào nhật ký (tên đã
+gõ, thời gian, giá trị cũ và mới) và Admin hoàn tác được. Chỉ chia mật khẩu
+Thành viên trong con cháu trong họ, và đổi mật khẩu khi nghi bị lộ.
+
+Xuất ảnh in khổ 120×240 nên làm trên máy tính. Trên điện thoại hoặc máy
+tính bảng (nhất là iPhone/iPad), ảnh khổ lớn có thể ra trắng hoặc thiếu
+nét; app sẽ hiện cảnh báo khi mở mục in trên các thiết bị này.
 
 ## Giấy phép
 

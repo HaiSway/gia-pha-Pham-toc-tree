@@ -98,7 +98,7 @@ export async function uploadMediaFile(
   if (error) {
     throw new Error(
       `Không tải được file lên kho lưu trữ: ${error.message}. ` +
-        'Nếu là lần đầu dùng bản Nâng cấp, Admin cần chạy migration tạo bucket gia-pha-media trước.',
+        'Nếu là lần đầu tải ảnh, Admin cần chạy lại supabase/schema.sql để tạo kho ảnh gia-pha-media.',
     );
   }
   // Bucket riêng tư: lưu đường dẫn file vào DB, hiển thị bằng link ký.

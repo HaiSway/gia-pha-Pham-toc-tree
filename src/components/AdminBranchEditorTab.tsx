@@ -30,7 +30,6 @@ import type { MemberChangesResult } from '../hooks/useGenealogyStore';
 import { VersionConflictError } from '../hooks/useGenealogyStore';
 import { detectDataWarnings } from '../utils/genealogyRules';
 import { OrgChartCanvas } from './OrgChartCanvas';
-import { PasswordInput } from './PasswordInput';
 import { ChangeContextFields } from './ChangeContextFields';
 import { DataHealthPanel } from './DataHealthPanel';
 import { canSaveWithChangeContext, changeContextLockReason } from '../utils/changeLog';
@@ -98,7 +97,6 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
   generateNextMemberId,
   avatarUrls,
 }) => {
-  const [passInput, setPassInput] = useState('');
   const [passErr, setPassErr] = useState('');
 
   const [subMode, setSubMode] = useState<'VISUAL_TREE' | 'EXCEL_TABLE'>('VISUAL_TREE');
@@ -222,11 +220,12 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (!onVerifyPassword(passInput)) {
+            // Lệnh 021: quyền mở tab lấy từ phiên đăng nhập Admin (Supabase
+            // Auth + RLS), không hỏi lại mật khẩu ở đây.
+            if (!onVerifyPassword()) {
               setPassErr('Chưa đăng nhập Admin. Hãy đăng xuất rồi đăng nhập bằng nút Đăng nhập Admin.');
             } else {
               setPassErr('');
-              setPassInput('');
             }
           }}
           className="w-full max-w-md bg-white rounded-2xl shadow-xl border-2 border-red-900/20 p-6 space-y-4"
@@ -246,15 +245,9 @@ export const AdminBranchEditorTab: React.FC<AdminBranchEditorTabProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-stone-700 mb-1">
-              Bấm mở khóa (cần đăng nhập Admin):
-            </label>
-            <PasswordInput
-              value={passInput}
-              onChange={setPassInput}
-              placeholder="Nhập mật khẩu Admin..."
-              autoFocus
-            />
+            <p className="text-sm text-stone-700">
+              Tab này chỉ mở khi đang đăng nhập Admin. Không cần gõ lại mật khẩu.
+            </p>
             {passErr && <p className="text-xs text-red-700 font-semibold mt-1.5">{passErr}</p>}
           </div>
 

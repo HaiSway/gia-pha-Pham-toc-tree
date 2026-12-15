@@ -46,7 +46,7 @@ import { TreeControlActions, TreeDisplayControls } from './components/TreeDispla
 import { useGenealogyStore } from './hooks/useGenealogyStore';
 import { CsvColumnKey, Member, MemberChange } from './types/genealogy';
 import { detectDataWarnings, hasOcrWarningText } from './utils/genealogyRules';
-import { motherConfirmNote, motherConfirmRows } from './utils/motherProposal';
+import { motherConfirmNote } from './utils/motherProposal';
 import { daysLeftLabel, upcomingAnniversaries } from './utils/lunar';
 
 export function App() {
@@ -1203,7 +1203,9 @@ export function App() {
             : undefined
         }
         onConfirmChildMother={async (mother, changes, byName) => {
-          await store.adminUpdateMembers(motherConfirmRows(changes), motherConfirmNote(mother, changes, byName), false, { source: 'member_confirm', changedBy: byName, confirmedBy: motherConfirmNote(mother, changes, byName) });
+          // Lệnh 021 lần 3: Thành viên ghi qua RPC set_child_mother (chỉ đổi
+          // id_me); đường lưu của Admin (save_members) không nhận Thành viên.
+          await store.memberSetChildMother(mother, changes, byName, motherConfirmNote(mother, changes, byName));
         }}
         gioSelected={
           selectedMember ? store.gioSelectedIds.includes(selectedMember.id) : false

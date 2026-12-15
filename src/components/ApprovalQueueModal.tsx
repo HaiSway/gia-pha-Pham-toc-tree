@@ -601,7 +601,7 @@ export const ApprovalQueueModal: React.FC<ApprovalQueueModalProps> = ({
               className="max-w-md mx-auto bg-white rounded-xl border border-stone-200 p-5 space-y-4 text-xs"
             >
               <div className="font-bold text-sm text-red-900 flex items-center gap-2">
-                🔔 Nhắc giỗ qua email (bản Nâng cấp)
+                🔔 Nhắc giỗ qua email
               </div>
               <p className="text-stone-600">
                 Hệ thống tự kiểm tra mỗi ngày và gửi email nhắc trước ngày giỗ (âm lịch).

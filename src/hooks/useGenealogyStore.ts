@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import rawBundledCsv from '../../data/gia-pha-mau.csv?raw';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { loginEmailFor, missingLoginEmailVar } from '../lib/loginAccounts';
 import {
   AppSettings,
   CSV_COLUMNS,
@@ -30,6 +31,7 @@ import {
   changeContextColumns,
 } from '../utils/changeLog';
 import { reassignThuTuByAge, syncSpouseNoteName, canonicalWifeOfNote, canonicalSpouseLabelNote } from '../utils/genealogyRules';
+import { motherConfirmRows } from '../utils/motherProposal';
 import type { SelectedWritePlan } from '../utils/diffCompare';
 import { compressImage, deleteMediaFile, resolveMediaUrls, signedMediaUrl, uploadMediaFile } from '../utils/media';
 import {
@@ -1316,6 +1318,10 @@ export function useGenealogyStore() {
         }
       }
       const updatedMap = new Map(updatedRows.map((m) => [m.id, m]));
+      // Bản trước khi ghi của các hàng sắp đổi: ghi lỗi thì trả màn hình về.
+      const beforeById = new Map(
+        membersRef.current.filter((m) => updatedMap.has(m.id)).map((m) => [m.id, m]),
+      );
       let nextAll: Member[] = [];
 
       setMembers((prev) => {
@@ -1348,6 +1354,17 @@ export function useGenealogyStore() {
           if (err instanceof VersionConflictError) {
             await fetchFreshMembers();
             showToast(err.message, 'error');
+          } else if (!replaceAll) {
+            // Lỗi khác (không có quyền, mất mạng...): bỏ phần cập nhật lạc
+            // quan, đưa các hàng vừa đổi về như trước rồi đọc lại máy chủ.
+            setMembers((prev) =>
+              reassignThuTuByAge(
+                prev
+                  .filter((m) => beforeById.has(m.id) || !updatedMap.has(m.id))
+                  .map((m) => beforeById.get(m.id) ?? m),
+              ),
+            );
+            await fetchFreshMembers().catch(() => undefined);
           }
           throw err;
         }
@@ -1368,11 +1385,19 @@ export function useGenealogyStore() {
     showToast(`Đã nạp thành công ${bundledMembers.length} thành viên lên Supabase!`, 'success');
   }, [buildContext, bundledMembers, showToast, upsertMembersBatch]);
 
-  // Lệnh 004: đăng nhập thật qua Supabase Auth, email ẩn theo vai trò.
+  // Lệnh 004: đăng nhập thật qua Supabase Auth, email ẩn theo vai trò
+  // (lệnh 021: email lấy từ VITE_ADMIN_EMAIL / VITE_MEMBER_EMAIL).
   const loginWithPassword = useCallback(
     async (password: string, asAdmin = false): Promise<UserRole | null> => {
       if (!supabase) return null;
-      const email = asAdmin ? 'admin@gia-pha.local' : 'thanhvien@gia-pha.local';
+      const email = loginEmailFor(asAdmin);
+      if (!email) {
+        showToast(
+          `Chưa cấu hình ${missingLoginEmailVar(asAdmin)} (email tài khoản ${asAdmin ? 'Admin' : 'Thành viên'}) trong biến môi trường. Xem README bước 5.`,
+          'error',
+        );
+        return null;
+      }
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password: password.trim(),
@@ -1444,7 +1469,7 @@ export function useGenealogyStore() {
             throw retry.error;
           }
           showToast(
-            'Đã lưu cài đặt. Riêng email nhắc giỗ cần chạy migration bản Nâng cấp mới đồng bộ được.',
+            'Đã lưu cài đặt. Riêng email nhắc giỗ cần chạy lại supabase/schema.sql mới đồng bộ được.',
             'info',
           );
         }
@@ -1821,6 +1846,85 @@ export function useGenealogyStore() {
       );
     },
     [buildContext, members, pushUndo, showToast, upsertMembersBatch, withSpouseNoteSync]
+  );
+
+  /**
+   * Lệnh 021 lần 3: Thành viên tích chọn con của một người vợ rồi xác nhận
+   * (áp dụng ngay). RLS và save_members chỉ cho Admin ghi members, nên
+   * Thành viên ghi qua RPC set_child_mother (security definer, chỉ đổi
+   * id_me, kiểm con đúng của chồng mẹ này, khóa version, ghi tên người xác
+   * nhận vào nhật ký). Không cập nhật lạc quan: chỉ đổi màn hình theo các
+   * hàng máy chủ trả về, lỗi thì màn hình giữ nguyên như trước khi bấm.
+   */
+  const memberSetChildMother = useCallback(
+    async (
+      mother: Member,
+      changes: { child: Member; motherId: string }[],
+      byName: string,
+      note: string,
+    ) => {
+      const clean = byName.trim().replace(/\s+/g, ' ');
+      if (!clean) throw new Error('Vui lòng gõ họ tên người xác nhận trước khi xác nhận.');
+      if (!changes.length) return;
+      if (!isSupabaseConfigured || !supabase) {
+        // Chế độ chạy thử không có máy chủ: ghi local như Admin.
+        await adminUpdateMembers(motherConfirmRows(changes), note, false, {
+          source: 'member_confirm',
+          changedBy: clean,
+          confirmedBy: note,
+        });
+        return;
+      }
+      const payload = changes.map(({ child, motherId }) => ({
+        id: child.id,
+        assign: motherId === mother.id,
+        version: child.version || 1,
+      }));
+      const { data, error } = await supabase.rpc('set_child_mother', {
+        p_mother_id: mother.id,
+        p_changes: payload,
+        p_ten: clean,
+        p_note: note,
+        p_batch_id: newBatchId(),
+      });
+      if (error) {
+        const msg = error.message ?? '';
+        if (error.code === 'PGRST202' || error.code === '42883' || /set_child_mother/.test(msg)) {
+          throw new Error('Cần chạy lại supabase/schema.sql để bật nút gán con cho Thành viên.');
+        }
+        if (/vua doi/i.test(msg)) {
+          await fetchFreshMembers();
+          throw new Error('Dữ liệu vừa đổi trên máy khác. Đã tải bản mới, hãy xem lại rồi bấm xác nhận lại.');
+        }
+        throw new Error(`Không áp dụng được gán con: ${msg}`);
+      }
+      type Row = {
+        id: string;
+        version: number;
+        id_me: string | null;
+        xac_nhan: XacNhanStatus | null;
+        xac_nhan_boi: string | null;
+        xac_nhan_luc: string | null;
+      };
+      const rows: Row[] = Array.isArray(data) ? (data as Row[]) : data ? [data as Row] : [];
+      const byId = new Map(rows.map((r) => [String(r.id), r]));
+      const apply = (m: Member): Member => {
+        const r = byId.get(m.id);
+        if (!r) return m;
+        return {
+          ...m,
+          id_me: r.id_me ?? '',
+          version: typeof r.version === 'number' ? r.version : (m.version || 1) + 1,
+          xac_nhan: r.xac_nhan ?? m.xac_nhan,
+          xac_nhan_boi: r.xac_nhan_boi ?? m.xac_nhan_boi,
+          xac_nhan_luc: r.xac_nhan_luc ? String(r.xac_nhan_luc) : (m.xac_nhan_luc ?? null),
+        };
+      };
+      membersRef.current = membersRef.current.map(apply);
+      setMembers((prev) => prev.map(apply));
+      showToast(`Đã áp dụng ${rows.length} thay đổi gán con cho ${mother.ho_ten} — ${clean}.`, 'success');
+    },
+    [adminUpdateMembers, fetchFreshMembers, showToast],
   );
 
   // Admin: Delete a member (optional safeguard with Undo)
@@ -2227,7 +2331,7 @@ export function useGenealogyStore() {
       throw new Error('Chưa nối Supabase nên tính năng ảnh/ký ức chưa dùng được.');
     }
     if (!mediaAvailable) {
-      throw new Error('Chưa kích hoạt bản Nâng cấp trên Supabase (cần chạy migration tạo bảng member_media + bucket gia-pha-media).');
+      throw new Error('Chưa bật ảnh và ghi âm trên Supabase: Admin chạy lại supabase/schema.sql (tạo bảng member_media và kho ảnh gia-pha-media).');
     }
     return supabase;
   }, [mediaAvailable]);
@@ -2374,7 +2478,7 @@ export function useGenealogyStore() {
         throw new Error('Chưa nối Supabase nên tính năng ký ức & lời kể chưa dùng được.');
       }
       if (!storiesAvailable) {
-        throw new Error('Chưa kích hoạt bản Nâng cấp trên Supabase (cần chạy migration tạo bảng member_stories).');
+        throw new Error('Chưa bật ký ức và lời kể trên Supabase: Admin chạy lại supabase/schema.sql (tạo bảng member_stories).');
       }
       const sb = supabase;
       const existing = params.id ? stories.find((s) => s.id === params.id) : undefined;
@@ -2475,6 +2579,7 @@ export function useGenealogyStore() {
     adminApproveConfirmation,
     confirmMember,
     adminRevokeConfirmation,
+    memberSetChildMother,
     reevaluateConfirmation,
     logFinalExportReasons,
     gioSelectedIds,
