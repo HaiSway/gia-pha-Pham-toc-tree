@@ -1,6 +1,5 @@
 import { Member } from '../types/genealogy';
-import { computeEldestSonIds,
-  isMartyrMember, getPersonSymbols } from './genealogyRules';
+import { computeEldestSonIds, getPersonSymbols } from './genealogyRules';
 import { GAP_6_14_ID, GAP_6_14_TEXT } from './posterLayout';
 
 export const CARD_WIDTH = 204;
@@ -179,7 +178,7 @@ export function verticalCardHeight(primary: Member, wives: Member[]): number {
   const nameLines = splitVerticalWords(primary.ho_ten).length;
   const hasLife = Boolean(primary.nam_sinh || primary.ngay_mat);
   const hasMeta = primary.trang_thai === 'da_mat' || primary.chua_xac_minh || primary.xac_nhan === 'da_xac_nhan';
-  let h = 20 + 6 + nameLines * 15 + (hasLife ? 14 : 0) + (isMartyrMember(primary) ? 24 : 0) + (hasMeta ? 15 : 0) + 6;
+  let h = 20 + 6 + nameLines * 15 + (hasLife ? 14 : 0) + (hasMeta ? 15 : 0) + 6;
   for (const w of wives) {
     const wLines = splitVerticalWords(w.ho_ten).length;
     const wLife = Boolean(w.nam_sinh || w.ngay_mat);

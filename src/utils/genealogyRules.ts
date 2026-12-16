@@ -90,12 +90,8 @@ export function computeEldestSonIds(members: Member[]): {
 
 /** Nhận diện Liệt sỹ/Liệt sĩ không phân biệt hoa/thường, kiểm tra cả giai_thuong và ghi_chu. */
 export function isMartyrMember(m: Pick<Member, 'giai_thuong' | 'ghi_chu'>): boolean {
-  const award = (m.giai_thuong ?? '').toLocaleUpperCase('vi-VN');
-  if (award.includes('LIỆT SỸ') || award.includes('LIỆT SĨ')) return true;
-  const note = (m.ghi_chu ?? '').toLocaleUpperCase('vi-VN');
-  if (!note.includes('LIỆT SỸ') && !note.includes('LIỆT SĨ')) return false;
-  if (/CON\s+(TRAI|GÁI)?\s*LÀ\s+LIỆT\s+S[ĨỸ]/.test(note)) return false;
-  return true;
+  const txt = `${m.giai_thuong ?? ''} ${m.ghi_chu ?? ''}`.toLocaleUpperCase('vi-VN');
+  return txt.includes('LIỆT SỸ') || txt.includes('LIỆT SĨ');
 }
 
 export function getPersonSymbols(

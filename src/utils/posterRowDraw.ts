@@ -19,7 +19,6 @@ export function drawRowPoster(
   dateStr: string,
   text?: PosterTextSettings,
   rootScrollImg?: unknown | null,
-  martyrBadgeImg?: unknown | null,
 ) {
   const isA0 = layout.paper === 'a0';
   const pageW = isA0 ? A0_MM.w : POSTER_MM.w;
@@ -77,13 +76,12 @@ export function drawRowPoster(
 
   // Ô đồng bộ kiểu thẻ app: Đời 1 cuốn thư đỏ, Đời 2–5 & 15–21 thẻ bo góc có thanh tiêu đề Đời X.
   const byId = new Map(members.map((m) => [m.id, m]));
-  const labelByDoi = new Map(layout.labels.map((l) => [l.doi, l.text ?? String(l.doi)]));
   for (const box of layout.boxes) {
     if (box.doi === 1) {
       drawRootScrollBox(ctx, box, rootScrollImg ?? (isA0 ? frameImg : null), isA0);
       continue;
     }
-    drawAppStyleCard(ctx, box, byId, fontSpec, isA0, labelByDoi, martyrBadgeImg);
+    drawAppStyleCard(ctx, box, byId, fontSpec, isA0);
   }
 
   // Nhãn đời 2 dòng ở làn trái (toạ độ layout đã tránh chồng ô/line).
