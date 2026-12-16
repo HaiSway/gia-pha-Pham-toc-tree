@@ -192,10 +192,15 @@ index 0c6a301..c0cd4a2 100644
  
  const ChangeRow: React.FC<{
 diff --git a/src/components/OrgChartCanvas.tsx b/src/components/OrgChartCanvas.tsx
-index 21f64de..54f31dd 100644
+index 21f64de..3f4ceab 100644
 --- a/src/components/OrgChartCanvas.tsx
 +++ b/src/components/OrgChartCanvas.tsx
-@@ -24,17 +24,20 @@ import {
+@@ -20,21 +20,25 @@ import {
+   computeEldestSonIds,
+   getPersonSymbols,
+   hasOcrWarningText,
++  isMartyrMember,
+   lifeTextYearsOnly,
  } from '../utils/genealogyRules';
  import { SymbolBadges } from './SymbolBadges';
  import { TreeControlActions, TreeDisplayControls, TreeDisplayMode } from './TreeDisplayControls';
@@ -216,7 +221,7 @@ index 21f64de..54f31dd 100644
    wifeRowHeight,
  } from '../utils/treeLayout';
  
-@@ -100,9 +103,15 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -100,9 +104,15 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
      [members]
    );
  
@@ -233,7 +238,7 @@ index 21f64de..54f31dd 100644
    );
    // Thao tác mở/thu vừa bấm (highlight nút) + cờ căn lại khung nhìn sau khi
    // layout mới tính xong (tránh căn theo layout cũ trong closure).
-@@ -114,7 +123,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -114,7 +124,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
      const baseDoi = focusedRootMember ? focusedRootMember.doi : 1;
      setDisplayMode('default');
      pendingCenterRef.current = true;
@@ -242,7 +247,7 @@ index 21f64de..54f31dd 100644
    }, [focusedRootId]); // intentionally only when focusedRootId changes
  
    const avatarIds = useMemo(
-@@ -123,8 +132,8 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -123,8 +133,8 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
    );
  
    const layout = useMemo(
@@ -253,7 +258,7 @@ index 21f64de..54f31dd 100644
    );
  
    const [transform, setTransform] = useState({ x: 40, y: 30, scale: 1 });
-@@ -191,11 +200,23 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -191,11 +201,23 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
        const vw = el?.clientWidth || viewportSize.width;
        if (customLayout.cards.length === 0) return;
  
@@ -280,7 +285,7 @@ index 21f64de..54f31dd 100644
        const nextY = 76; // below the 64px heritage header strip
        setTransform({ x: nextX, y: nextY, scale: targetScale });
      },
-@@ -222,8 +243,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -222,8 +244,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
  
    useEffect(() => {
      if (didInitCenterRef.current) {
@@ -290,7 +295,7 @@ index 21f64de..54f31dd 100644
      }
    }, [focusedRootId]);
  
-@@ -249,10 +269,10 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -249,10 +270,10 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
      pendingFocusIdRef.current = targetId;
  
      setCollapsedIds((prev) => {
@@ -303,7 +308,7 @@ index 21f64de..54f31dd 100644
  
    useEffect(() => {
      const targetId = pendingFocusIdRef.current;
-@@ -452,8 +472,8 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -452,8 +473,8 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
      const baseDoi = focusedRootMember ? focusedRootMember.doi : 1;
      setDisplayMode('default');
      pendingCenterRef.current = true;
@@ -314,7 +319,7 @@ index 21f64de..54f31dd 100644
  
    const expandAllGenerations = useCallback(() => {
      setDisplayMode('all');
-@@ -464,7 +484,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -464,7 +485,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
    const collapseToTop = useCallback(() => {
      const baseDoi = focusedRootMember ? focusedRootMember.doi : 1;
      const next = new Set<string>();
@@ -323,7 +328,7 @@ index 21f64de..54f31dd 100644
        if (m.vai_tro === 'xuat_dinh' && m.doi >= baseDoi + 1) {
          next.add(m.id);
        }
-@@ -472,7 +492,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -472,7 +493,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
      setDisplayMode('collapsed');
      pendingCenterRef.current = true;
      setCollapsedIds(next);
@@ -332,7 +337,7 @@ index 21f64de..54f31dd 100644
  
    // App (header màn rộng / nút xổ xuống điện thoại) gọi 3 thao tác này;
    // trạng thái thu/mở cây vẫn một nguồn duy nhất ở đây.
-@@ -546,7 +566,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
+@@ -546,7 +567,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
        <div className="absolute top-0 left-0 right-0 z-[5] flex sm:hidden justify-center pointer-events-none px-1">
          <img
            src="/images/ui-title-banner.png"
@@ -341,7 +346,7 @@ index 21f64de..54f31dd 100644
            className="w-full sm:w-auto sm:h-16 h-auto object-contain"
            draggable={false}
          />
-@@ -933,6 +953,210 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+@@ -933,6 +954,219 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
    }) => {
      const { member } = card;
  
@@ -500,6 +505,15 @@ index 21f64de..54f31dd 100644
 +            {vLife && (
 +              <div className="text-[9px] font-semibold text-stone-600 mt-0.5 leading-tight">{vLife}</div>
 +            )}
++            {isMartyrMember(member) && (
++              <div className="flex items-center justify-center mt-0.5" title="Liệt sỹ">
++                <img
++                  src="/images/quan-hieu-qdndvn.png"
++                  alt="Quân hiệu Liệt sỹ"
++                  className="w-6 h-[21px] object-contain drop-shadow-xs"
++                />
++              </div>
++            )}
 +            {(vSyms.isDeceased || vSyms.flower || vSyms.isEldestSon || vSyms.needsVerification || member.xac_nhan === 'da_xac_nhan') && (
 +              <div className="flex items-center justify-center gap-0.5 mt-0.5">
 +                <SymbolBadges symbols={vSyms} />
@@ -552,7 +566,7 @@ index 21f64de..54f31dd 100644
      // Strict Role Color Scheme per ANTIGRAVITY_SPEC.md:
      // - Đỏ (xuat_dinh): Đàn ông suất đinh trong họ
      // - Đen (vo_dau): Vợ / Con dâu
-@@ -971,7 +1195,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+@@ -971,7 +1205,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
      // Dòng dưới tên = năm sinh – năm mất (chỉ năm, chuẩn anh chốt 11/12: ai có
      // ngày tháng năm mất thì dưới tên chỉ cần năm sinh - năm mất, ngày giỗ hiện
      // badge bên phải). Ngày/tháng đầy đủ xem trong bảng chi tiết.
@@ -561,7 +575,7 @@ index 21f64de..54f31dd 100644
  
      // Tên 1 dòng, chữ tự thu nhỏ vừa khung (chuẩn anh chốt 11/12: TÊN KHÔNG
      // XUỐNG DÒNG). Bề rộng tên = ô trừ đệm, ảnh đại diện và cột phải
-@@ -1055,7 +1279,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+@@ -1055,7 +1289,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
            >
              <img
                src="/images/ui-title-banner.png"
@@ -570,7 +584,7 @@ index 21f64de..54f31dd 100644
                className="w-full h-full object-contain bg-[#f7ead0]"
                draggable={false}
              />
-@@ -1128,13 +1352,34 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+@@ -1128,13 +1362,34 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                  <div className="flex-1 min-w-0">
                    {/* Tên chồng. Không còn chip "Đã mất" — người đã mất có huy
                        hiệu M (anh dặn 11/12 13:45). */}
@@ -612,7 +626,7 @@ index 21f64de..54f31dd 100644
                    {/* Dòng năm sinh/mất chỉ hiện khi có năm để hiện — người không có năm nào
                        thì huy hiệu M bên phải đã nói trạng thái rồi. */}
                    {!(editableMode && card.wives.length >= 3) &&
-@@ -1195,7 +1440,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+@@ -1195,7 +1450,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                      {pendingTargetIds.has(d.id) && <span className="w-2 h-2 rounded-full bg-amber-400 inline-block shrink-0" title="Đang có đề xuất chờ duyệt" />}
                    </div>
                    <div className="flex items-center justify-between gap-1 text-[10px] text-stone-600">
@@ -621,7 +635,7 @@ index 21f64de..54f31dd 100644
                      <span className="flex items-center gap-1 shrink-0 ml-auto">
                        <SymbolBadges symbols={getPersonSymbols(d, eldestSonIds, directGrandsonIds)} />
                      </span>
-@@ -1340,7 +1585,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+@@ -1340,7 +1595,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                  {!compactWife && (
                    <div className="flex items-center justify-between gap-1 text-[10px] text-stone-600">
                      {(wife.nam_sinh || wife.ngay_mat) && (
@@ -832,17 +846,21 @@ index c6fe6c6..2c982d5 100644
  
  export const MOBILE_EXPORT_WARNING =
 diff --git a/src/utils/genealogyRules.ts b/src/utils/genealogyRules.ts
-index 1106609..7be7586 100644
+index 1106609..c7e07cb 100644
 --- a/src/utils/genealogyRules.ts
 +++ b/src/utils/genealogyRules.ts
-@@ -88,6 +88,12 @@ export function computeEldestSonIds(members: Member[]): {
+@@ -88,6 +88,16 @@ export function computeEldestSonIds(members: Member[]): {
    return { eldestSonIds, directGrandsonIds };
  }
  
 +/** Nhận diện Liệt sỹ/Liệt sĩ không phân biệt hoa/thường, kiểm tra cả giai_thuong và ghi_chu. */
 +export function isMartyrMember(m: Pick<Member, 'giai_thuong' | 'ghi_chu'>): boolean {
-+  const txt = `${m.giai_thuong ?? ''} ${m.ghi_chu ?? ''}`.toLocaleUpperCase('vi-VN');
-+  return txt.includes('LIỆT SỸ') || txt.includes('LIỆT SĨ');
++  const award = (m.giai_thuong ?? '').toLocaleUpperCase('vi-VN');
++  if (award.includes('LIỆT SỸ') || award.includes('LIỆT SĨ')) return true;
++  const note = (m.ghi_chu ?? '').toLocaleUpperCase('vi-VN');
++  if (!note.includes('LIỆT SỸ') && !note.includes('LIỆT SĨ')) return false;
++  if (/CON\s+(TRAI|GÁI)?\s*LÀ\s+LIỆT\s+S[ĨỸ]/.test(note)) return false;
++  return true;
 +}
 +
  export function getPersonSymbols(
@@ -871,19 +889,20 @@ index d06e03e..18895c0 100644
          'BEGIN:VALARM',
          'ACTION:DISPLAY',
 diff --git a/src/utils/posterDraw.ts b/src/utils/posterDraw.ts
-index c2d5fd5..28527a2 100644
+index c2d5fd5..b46ebf9 100644
 --- a/src/utils/posterDraw.ts
 +++ b/src/utils/posterDraw.ts
-@@ -2,7 +2,7 @@
+@@ -2,7 +2,8 @@
  // duyệt (printExport.renderPosterCanvas) và script xuất PNG bằng Node
  // (@napi-rs/canvas) để hai đường vẽ giống hệt nhau. Lệnh CL 011 lần 3.
  import type { Member } from '../types/genealogy';
 -import { POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, type PosterLayout } from './posterLayout';
-+import { GAP_6_14_ID, POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, cardHeaderHeightMm, isStandaloneDau, type PosterBox, type PosterLayout } from './posterLayout';
++import { GAP_6_14_ID, POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, cardHeaderHeightMm, isStandaloneDau, martyrBadgeHeightMm, type PosterBox, type PosterLayout } from './posterLayout';
++import { isMartyrMember } from './genealogyRules';
  import { POSTER_FONTS } from './posterFonts';
  
  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-@@ -55,6 +55,219 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
+@@ -55,6 +56,238 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
  }
  
@@ -949,6 +968,8 @@ index c2d5fd5..28527a2 100644
 +  byId: Map<string, Member>,
 +  fontSpec: { family: string; weight: number; capHeightEm: number },
 +  isA0: boolean,
++  labelByDoi?: Map<number, string>,
++  martyrBadgeImg?: unknown | null,
 +) {
 +  const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
 +    ctx.font = `${weight} ${mm}px "${family}", "Be Vietnam Pro", sans-serif`;
@@ -997,7 +1018,7 @@ index c2d5fd5..28527a2 100644
 +        : { bg: isEarly ? '#fffbeb' : '#fffdf5', border: isEarly ? '#991b1b' : '#b91c1c', bar: '#991b1b', barText: '#fef3c7', name: '#7f1d1d' };
 +
 +  const headerH = cardHeaderHeightMm(box.doi, false, isA0 ? 'a0' : '120x240');
-+  const realDoi = origMember.doi ?? box.doi;
++  const realDoi = labelByDoi?.get(box.doi) ?? String(origMember.doi ?? box.doi);
 +
 +  // 1. Nền ô bo góc
 +  ctx.fillStyle = theme.bg;
@@ -1030,8 +1051,11 @@ index c2d5fd5..28527a2 100644
 +  const bodyY = box.y + headerH;
 +  const bodyH = Math.max(1, box.h - headerH);
 +
-+  const drawPersonLines = (lines: typeof box.textLines, top: number, slotH: number) => {
-+    const totalH = lines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0);
++  const drawPersonLines = (lines: typeof box.textLines, top: number, slotH: number, personMember?: Member) => {
++    const targetM = personMember ?? origMember;
++    const showMartyr = Boolean(martyrBadgeImg && isMartyrMember(targetM));
++    const badgeSpaceH = showMartyr ? martyrBadgeHeightMm(targetM, isA0 ? 'a0' : '120x240') : 0;
++    const totalH = lines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0) + badgeSpaceH;
 +    let cursor = top + Math.max(1.2, (slotH - totalH) / 2);
 +    ctx.textAlign = 'center';
 +    ctx.textBaseline = 'alphabetic';
@@ -1066,6 +1090,20 @@ index c2d5fd5..28527a2 100644
 +      cursor += line.fontMm * 1.25;
 +      prevMemberId = line.memberId;
 +    }
++    if (showMartyr && martyrBadgeImg) {
++      const maxH = isA0 ? 4.8 : 6.4;
++      const maxW = Math.max(3, box.w - 2.2);
++      const aspect = 256 / 228;
++      let drawH = maxH;
++      let drawW = drawH * aspect;
++      if (drawW > maxW) {
++        drawW = maxW;
++        drawH = drawW / aspect;
++      }
++      const imgX = box.x + (box.w - drawW) / 2;
++      const imgY = cursor + Math.max(0.4, (badgeSpaceH - drawH) / 2);
++      ctx.drawImage(martyrBadgeImg, imgX, imgY, drawW, drawH);
++    }
 +    ctx.textAlign = 'left';
 +  };
 +
@@ -1092,7 +1130,7 @@ index c2d5fd5..28527a2 100644
 +        acc += 1.8 * slotScale;
 +      }
 +      const sh = natural[i] * slotScale;
-+      drawPersonLines(lines, acc, sh);
++      drawPersonLines(lines, acc, sh, box.persons[i]?.member);
 +      acc += sh;
 +    });
 +  } else {
@@ -1103,21 +1141,23 @@ index c2d5fd5..28527a2 100644
  export function drawPoster(
    ctx: Ctx,
    layout: PosterLayout,
-@@ -62,6 +275,7 @@ export function drawPoster(
+@@ -62,6 +295,8 @@ export function drawPoster(
    frameImg: unknown | null,
    dateStr: string,
    text?: PosterTextSettings,
 +  rootScrollImg?: unknown | null,
++  martyrBadgeImg?: unknown | null,
  ) {
    const fontSpec = POSTER_FONTS[layout.font];
    ctx.fillStyle = '#f7ead0';
-@@ -92,60 +306,14 @@ export function drawPoster(
+@@ -92,60 +327,15 @@ export function drawPoster(
    }
    ctx.setLineDash([]);
  
 -  // Ô/khối: nền trắng ngà đặc, viền đỏ; chồng đỏ, vợ đen, con gái xanh dương.
 +  // Ô/khối đồng bộ kiểu thẻ app: Đời 1 cuốn thư đỏ, Đời 2–5 & 15–21 thẻ bo góc có thanh tiêu đề Đời X.
    const byId = new Map(members.map((m) => [m.id, m]));
++  const labelByDoi = new Map(layout.labels.map((l) => [l.doi, l.text ?? String(l.doi)]));
    for (const box of layout.boxes) {
 -    ctx.fillStyle = '#fffdf5';
 -    ctx.strokeStyle = '#b91c1c';
@@ -1173,11 +1213,11 @@ index c2d5fd5..28527a2 100644
 -    ctx.fillStyle = '#ffffff';
 -    mmFont(700, 4.1, 'Be Vietnam Pro');
 -    ctx.fillText(String(badge.doi), badge.cx, badge.cy + 1.52);
-+    drawAppStyleCard(ctx, box, byId, fontSpec, false);
++    drawAppStyleCard(ctx, box, byId, fontSpec, false, labelByDoi, martyrBadgeImg);
    }
  
    // Nhãn đời: toạ độ từ posterLayout (đã tránh chồng ô/line, script kiểm
-@@ -153,15 +321,21 @@ export function drawPoster(
+@@ -153,15 +343,21 @@ export function drawPoster(
    ctx.textAlign = 'center';
    for (const label of layout.labels) {
      const { cx, cy } = label;
@@ -1202,7 +1242,7 @@ index c2d5fd5..28527a2 100644
    }
    ctx.textAlign = 'left';
  
-@@ -170,7 +344,7 @@ export function drawPoster(
+@@ -170,7 +366,7 @@ export function drawPoster(
    ctx.fillStyle = '#57534e';
    ctx.textAlign = 'center';
    ctx.fillText(
@@ -1212,10 +1252,16 @@ index c2d5fd5..28527a2 100644
      POSTER_MM.h - 38, // trên viền hoa văn, dưới vùng cây
    );
 diff --git a/src/utils/posterLayout.ts b/src/utils/posterLayout.ts
-index 1685509..6c953a3 100644
+index 1685509..619a67f 100644
 --- a/src/utils/posterLayout.ts
 +++ b/src/utils/posterLayout.ts
-@@ -10,6 +10,9 @@ import { POSTER_FONTS, type PosterFontKey } from './posterFonts';
+@@ -5,11 +5,15 @@
+ // khối dọc; khối nằm trong dải đời của nó nếu vừa, chỉ kéo xuống dải dưới
+ // khi cao hơn dải, và contour của khối tính ở mọi đời mà nó chiếm.
+ import type { Member } from '../types/genealogy';
++import { isMartyrMember } from './genealogyRules';
+ import { POSTER_FONTS, type PosterFontKey } from './posterFonts';
+ 
  export type { PosterFontKey };
  
  export const POSTER_MM = { w: 2400, h: 1200, pxPerMm: 4 } as const;
@@ -1225,7 +1271,7 @@ index 1685509..6c953a3 100644
  // Vùng cấm đo theo ảnh nền print-frame.webp 2880×1440px = khổ 2400×1200mm
  // (1,2px/mm): viền hoa văn ~15mm; cột câu đối trái/phải ~110mm; rồng+cuộn
  // thư chiếm tới y~265mm (đáy hoa văn cuộn thư) nên vùng cây bắt đầu 265.
-@@ -39,6 +42,12 @@ export const treeZone = () => ({
+@@ -39,6 +43,12 @@ export const treeZone = () => ({
    w: POSTER_MM.w - POSTER_ZONES.coupletLeft - POSTER_ZONES.labelLane - POSTER_ZONES.coupletRight,
    h: POSTER_MM.h - POSTER_ZONES.titleH - POSTER_ZONES.footerH - POSTER_ZONES.border,
  });
@@ -1238,7 +1284,7 @@ index 1685509..6c953a3 100644
  
  export interface PosterLayoutOptions {
    /** Font chữ trong ô. Mặc định 'bevn'. 'semi'/'cond' = Barlow hẹp (font hẹp, giấy phép OFL). */
-@@ -63,16 +72,52 @@ export interface PosterLayoutOptions {
+@@ -63,16 +73,52 @@ export interface PosterLayoutOptions {
    earlyNameLines?: number;
    /** Khối dọc cao hơn mức này (mm) thì chia 2 cột (bước 3.4). */
    blockSplitHeightMm?: number;
@@ -1295,7 +1341,7 @@ index 1685509..6c953a3 100644
  // Cỡ chữ tối thiểu (mm chiều cao em) theo lệnh 011 bước 4. Không vẽ nhỏ hơn
  // (trừ phương án D truyền qua PosterLayoutOptions).
  export const FONT_MM = {
-@@ -105,6 +150,85 @@ export function wrapWords(text: string, fontMm: number, innerW: number, o?: Post
+@@ -105,6 +151,85 @@ export function wrapWords(text: string, fontMm: number, innerW: number, o?: Post
    return lines.length ? lines : [''];
  }
  
@@ -1381,7 +1427,7 @@ index 1685509..6c953a3 100644
  export const isStandaloneDau = (m: Member) =>
    m.vai_tro === 'vo_dau' && !String(m.id_chong || '').trim() && Boolean(String(m.id_bo || '').trim());
  const isMain = (m: Member) => m.vai_tro !== 'vo_dau' || isStandaloneDau(m);
-@@ -130,22 +254,30 @@ export interface PosterTextLine {
+@@ -130,22 +255,30 @@ export interface PosterTextLine {
  
  /** Các dòng chữ trong ô một người chính (+ vợ), tên xuống dòng theo từ. */
  export function personTextLines(m: Member, wives: Member[], innerW: number, o?: PosterLayoutOptions): PosterTextLine[] {
@@ -1415,7 +1461,7 @@ index 1685509..6c953a3 100644
        lines.push({ text: t, fontMm: fs, kind: 'wife', memberId: wife.id, gapBeforeMm: i === 0 ? 1.5 : 0 }));
      const wl = posterLifeText(wife);
      if (wl) lines.push({ text: wl, fontMm: fs, kind: 'life', memberId: wife.id, gapBeforeMm: 0.5 });
-@@ -189,14 +321,15 @@ export function longestStdWord(members: Member[], o?: PosterLayoutOptions) {
+@@ -189,14 +322,15 @@ export function longestStdWord(members: Member[], o?: PosterLayoutOptions) {
      const w = textWidthMm(t, f, o);
      if (w > mm) { mm = w; word = t; }
    };
@@ -1435,7 +1481,7 @@ index 1685509..6c953a3 100644
    }
    return { word, mm };
  }
-@@ -208,25 +341,39 @@ export function stdBoxWidth5(members: Member[], o?: PosterLayoutOptions): number
+@@ -208,25 +342,49 @@ export function stdBoxWidth5(members: Member[], o?: PosterLayoutOptions): number
  
  /** Bề rộng ô một người: đời 5+ dùng ô chuẩn; đời 1–4 rộng theo nội dung. */
  export function boxWidthMm(m: Member, wives: Member[], stdW: number, o?: PosterLayoutOptions): number {
@@ -1481,17 +1527,27 @@ index 1685509..6c953a3 100644
 +export function cardHeaderHeightMm(doi: number, isGap: boolean, paper?: '120x240' | 'a0'): number {
 +  if (doi === 1 || isGap) return 0;
 +  return paper === 'a0' ? 3.0 : 4.2;
++}
++
++/** Chiều cao dành riêng cho Quân hiệu QĐNDVN trên ô Liệt sỹ. */
++export function martyrBadgeHeightMm(m: Member, paper?: '120x240' | 'a0'): number {
++  if (m.doi === 1 || m.id === GAP_6_14_ID || !isMartyrMember(m)) return 0;
++  return paper === 'a0' ? 5.6 : 7.6;
  }
  
  export function boxHeightMm(m: Member, wives: Member[], w: number, o?: PosterLayoutOptions): number {
 -  return linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o));
 +  if (m.doi === 1) return o?.paper === 'a0' ? 119 : 164; // Chiều cao cuốn thư đỏ Cụ Tổ
 +  if (m.id === GAP_6_14_ID) return o?.paper === 'a0' ? 14 : 18;
-+  return cardHeaderHeightMm(m.doi, false, o?.paper) + linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o));
++  return (
++    cardHeaderHeightMm(m.doi, false, o?.paper) +
++    linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o)) +
++    martyrBadgeHeightMm(m, o?.paper)
++  );
  }
  
  /** Số cột lá: trước gom và sau gom anh em liền nhau không con thành khối dọc. */
-@@ -285,7 +432,7 @@ export interface PosterLine {
+@@ -285,7 +443,7 @@ export interface PosterLine {
  }
  export interface PosterBand { doi: number; foldRow: number; y: number; h: number }
  /** Vòng nhãn "Đời N" (bán kính 9mm) — toạ độ dùng chung vẽ + script kiểm. */
@@ -1500,7 +1556,7 @@ index 1685509..6c953a3 100644
  /**
   * Huy hiệu số đời trên đầu mỗi khung phả đồ trực quan (bổ sung 012):
   * tròn đỏ đường kính 5mm, chỉ ghi số đời; tâm cách mép trái khung 2,5mm,
-@@ -293,8 +440,9 @@ export interface PosterLabel { doi: number; cx: number; cy: number; r: number }
+@@ -293,8 +451,9 @@ export interface PosterLabel { doi: number; cx: number; cy: number; r: number }
   * Toạ độ suy từ khung, không đổi bố cục/line/khổ/cỡ chữ.
   */
  export const POSTER_BADGE = { r: 2.5, cxFromLeftMm: 2.5, bottomGapMm: 0.5 } as const;
@@ -1511,7 +1567,7 @@ index 1685509..6c953a3 100644
    boxes: PosterBox[];
    lines: PosterLine[];
    bands: PosterBand[];
-@@ -600,7 +748,7 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
+@@ -600,7 +759,7 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
      const y = slots[slotIndex(node.doi, node.foldRow)].y + oy;
      const textLines: PosterTextLine[] = [];
      const personTops: number[] = [];
@@ -1520,7 +1576,7 @@ index 1685509..6c953a3 100644
      node.persons.forEach((p, i) => {
        if (i > 0) cursor += 2;
        personTops.push(cursor);
-@@ -723,20 +871,66 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
+@@ -723,20 +882,66 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
            if (labelFree(cx, y)) { cy = y; break; }
          }
        }
@@ -1596,7 +1652,7 @@ index 1685509..6c953a3 100644
  
    return {
      boxes, lines, labels, badges,
-@@ -856,34 +1050,41 @@ export interface PosterMeasure {
+@@ -856,34 +1061,41 @@ export interface PosterMeasure {
    chosenKey: string | null;
  }
  
@@ -1648,7 +1704,7 @@ index 1685509..6c953a3 100644
      alternatives.push({
        key: d.key, label: d.label, font: d.font, foldDoi,
 diff --git a/src/utils/posterRowDraw.ts b/src/utils/posterRowDraw.ts
-index 79c8b8f..fadb684 100644
+index 79c8b8f..9715eeb 100644
 --- a/src/utils/posterRowDraw.ts
 +++ b/src/utils/posterRowDraw.ts
 @@ -3,10 +3,10 @@
@@ -1664,11 +1720,12 @@ index 79c8b8f..fadb684 100644
  
  // eslint-disable-next-line @typescript-eslint/no-explicit-any
  type Ctx = any;
-@@ -18,15 +18,46 @@ export function drawRowPoster(
+@@ -18,15 +18,47 @@ export function drawRowPoster(
    frameImg: unknown | null,
    dateStr: string,
    text?: PosterTextSettings,
 +  rootScrollImg?: unknown | null,
++  martyrBadgeImg?: unknown | null,
  ) {
 +  const isA0 = layout.paper === 'a0';
 +  const pageW = isA0 ? A0_MM.w : POSTER_MM.w;
@@ -1714,7 +1771,7 @@ index 79c8b8f..fadb684 100644
  
    // Line gấp khúc vuông góc, vẽ trước ô.
    ctx.lineCap = 'square';
-@@ -43,105 +74,48 @@ export function drawRowPoster(
+@@ -43,105 +75,49 @@ export function drawRowPoster(
    }
    ctx.setLineDash([]);
  
@@ -1722,6 +1779,7 @@ index 79c8b8f..fadb684 100644
 -  // Ô cùng hàng cao bằng nhau (layout đã cho h = chiều cao hàng).
 +  // Ô đồng bộ kiểu thẻ app: Đời 1 cuốn thư đỏ, Đời 2–5 & 15–21 thẻ bo góc có thanh tiêu đề Đời X.
    const byId = new Map(members.map((m) => [m.id, m]));
++  const labelByDoi = new Map(layout.labels.map((l) => [l.doi, l.text ?? String(l.doi)]));
    for (const box of layout.boxes) {
 -    ctx.fillStyle = '#fffdf5';
 -    ctx.strokeStyle = '#b91c1c';
@@ -1796,7 +1854,7 @@ index 79c8b8f..fadb684 100644
 -      drawLines(box.textLines, box.y, box.h);
 -    }
 -    ctx.textAlign = 'left';
-+    drawAppStyleCard(ctx, box, byId, fontSpec, isA0);
++    drawAppStyleCard(ctx, box, byId, fontSpec, isA0, labelByDoi, martyrBadgeImg);
    }
  
    // Nhãn đời 2 dòng ở làn trái (toạ độ layout đã tránh chồng ô/line).
@@ -2223,7 +2281,7 @@ index 5a308bb..c1e6104 100644
 +  return { collapsed, chosen: null, layout: floorGrouped };
  }
 diff --git a/src/utils/printExport.ts b/src/utils/printExport.ts
-index 23693bb..421fd88 100644
+index 23693bb..48e1031 100644
 --- a/src/utils/printExport.ts
 +++ b/src/utils/printExport.ts
 @@ -1,8 +1,8 @@
@@ -2288,22 +2346,26 @@ index 23693bb..421fd88 100644
    const fontSpec = POSTER_FONTS[layout.font];
    // Nạp đúng font sẽ vẽ trước khi vẽ (đo chữ đã dùng bảng advance của font này).
    // Font không nạp được thì DỪNG, không vẽ font dự phòng rộng hơn làm tràn
-@@ -1100,7 +1110,13 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
+@@ -1100,7 +1110,17 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
    });
    if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
  
 -  drawPoster(ctx, layout, members, frameImg, new Date().toLocaleDateString('vi-VN'), opts);
-+  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
++  const loadImg = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
 +    const img = new Image();
 +    img.onload = () => resolve(img);
 +    img.onerror = () => resolve(null);
-+    img.src = '/images/a0-root-scroll.png';
++    img.src = src;
 +  });
-+  drawPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
++  const [rootScrollImg, martyrBadgeImg] = await Promise.all([
++    loadImg('/images/a0-root-scroll.png'),
++    loadImg('/images/quan-hieu-qdndvn.png'),
++  ]);
++  drawPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg);
    return { canvas, label: 'Khổ lớn 120×240 (xếp theo cành, lệnh 011)' };
  }
  
-@@ -1134,7 +1150,9 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
+@@ -1134,7 +1154,9 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
    const W = POSTER_MM.w * PX; // 9600
    const H = POSTER_MM.h * PX; // 4800
    const scale = opts?.targetWidth ? opts.targetWidth / W : 1;
@@ -2314,18 +2376,22 @@ index 23693bb..421fd88 100644
    const fontSpec = POSTER_FONTS[layout.font];
    // Font chưa tải được thì báo lỗi, không vẽ font dự phòng (lệnh 012 bước 6).
    try {
-@@ -1166,6 +1184,60 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
+@@ -1166,6 +1188,68 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
      img.src = '/images/print-frame.webp';
    });
    if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
 -  drawRowPoster(ctx, layout, members, frameImg, new Date().toLocaleDateString('vi-VN'), opts);
-+  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
++  const loadImg = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
 +    const img = new Image();
 +    img.onload = () => resolve(img);
 +    img.onerror = () => resolve(null);
-+    img.src = '/images/a0-root-scroll.png';
++    img.src = src;
 +  });
-+  drawRowPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
++  const [rootScrollImg, martyrBadgeImg] = await Promise.all([
++    loadImg('/images/a0-root-scroll.png'),
++    loadImg('/images/quan-hieu-qdndvn.png'),
++  ]);
++  drawRowPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg);
    return { canvas, label: 'Xuất bản in gia phả (hàng ngang, khổ 120×240)' };
  }
 +
@@ -2367,27 +2433,33 @@ index 23693bb..421fd88 100644
 +  canvas.height = Math.ceil(H * scale);
 +  const ctx = canvas.getContext('2d')!;
 +  ctx.scale(scale * PX, scale * PX);
-+  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
++  const loadImg = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
 +    const img = new Image();
 +    img.onload = () => resolve(img);
 +    img.onerror = () => resolve(null);
-+    img.src = '/images/a0-root-scroll.png';
++    img.src = src;
 +  });
-+  drawRowPoster(ctx, layout, measured.collapsed.members, null, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
++  const [rootScrollImg, martyrBadgeImg] = await Promise.all([
++    loadImg('/images/a0-root-scroll.png'),
++    loadImg('/images/quan-hieu-qdndvn.png'),
++  ]);
++  drawRowPoster(ctx, layout, measured.collapsed.members, null, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg);
 +  return { canvas, label: 'Khổ A0 ô đứng ngắt tiếng (gộp Đời 6–14)' };
 +}
 diff --git a/src/utils/treeLayout.ts b/src/utils/treeLayout.ts
-index 658b517..d0db34d 100644
+index 658b517..1882fea 100644
 --- a/src/utils/treeLayout.ts
 +++ b/src/utils/treeLayout.ts
-@@ -1,5 +1,6 @@
+@@ -1,5 +1,7 @@
  import { Member } from '../types/genealogy';
- import { computeEldestSonIds, getPersonSymbols } from './genealogyRules';
+-import { computeEldestSonIds, getPersonSymbols } from './genealogyRules';
++import { computeEldestSonIds,
++  isMartyrMember, getPersonSymbols } from './genealogyRules';
 +import { GAP_6_14_ID, GAP_6_14_TEXT } from './posterLayout';
  
  export const CARD_WIDTH = 204;
  // Family card height is computed per card (see familyCardHeight): the header bar,
-@@ -113,6 +114,7 @@ export interface PositionedCard {
+@@ -113,6 +115,7 @@ export interface PositionedCard {
    isCollapsed: boolean;
    hasMismatchWithParent: boolean;
    isFounder: boolean; // true for the Đời 1 founder card (2x size + dragon strip)
@@ -2395,7 +2467,7 @@ index 658b517..d0db34d 100644
  }
  
  export interface OrthogonalConnector {
-@@ -150,6 +152,7 @@ interface InternalTreeNode {
+@@ -150,6 +153,7 @@ interface InternalTreeNode {
    cardHeight: number; // familyCardHeight(primary, wives.length, editableMode) — visual height (2x + dragon strip for the founder)
    cardWidth: number; // visual width (CARD_WIDTH, or 2x for the founder)
    isFounder: boolean; // true for the Đời 1 founder card
@@ -2403,7 +2475,7 @@ index 658b517..d0db34d 100644
    // Relative X of primary card CENTER (`cx`) within this subtree
    relCx: number;
    depth: number; // 0-indexed level from root
-@@ -158,6 +161,85 @@ interface InternalTreeNode {
+@@ -158,6 +162,85 @@ interface InternalTreeNode {
    rightContour: number[];
  }
  
@@ -2424,7 +2496,7 @@ index 658b517..d0db34d 100644
 +  const nameLines = splitVerticalWords(primary.ho_ten).length;
 +  const hasLife = Boolean(primary.nam_sinh || primary.ngay_mat);
 +  const hasMeta = primary.trang_thai === 'da_mat' || primary.chua_xac_minh || primary.xac_nhan === 'da_xac_nhan';
-+  let h = 20 + 6 + nameLines * 15 + (hasLife ? 14 : 0) + (hasMeta ? 15 : 0) + 6;
++  let h = 20 + 6 + nameLines * 15 + (hasLife ? 14 : 0) + (isMartyrMember(primary) ? 24 : 0) + (hasMeta ? 15 : 0) + 6;
 +  for (const w of wives) {
 +    const wLines = splitVerticalWords(w.ho_ten).length;
 +    const wLife = Boolean(w.nam_sinh || w.ngay_mat);
@@ -2489,7 +2561,7 @@ index 658b517..d0db34d 100644
  export function buildOrgTreeLayout(
    members: Member[],
    collapsedIds: Set<string>,
-@@ -286,7 +368,8 @@ export function buildOrgTreeLayout(
+@@ -286,7 +369,8 @@ export function buildOrgTreeLayout(
      if (!isCollapsed) {
        for (const kid of rawKids) {
          if (!visited.has(kid.id)) {
@@ -2499,7 +2571,7 @@ index 658b517..d0db34d 100644
          }
        }
      }
-@@ -294,7 +377,17 @@ export function buildOrgTreeLayout(
+@@ -294,7 +378,17 @@ export function buildOrgTreeLayout(
      // Family card: wives render INSIDE the husband's card (stacked below),
      // so the family unit is just one card wide.
      const isFounder = primary.doi === 1;
@@ -2518,7 +2590,7 @@ index 658b517..d0db34d 100644
      // Huy hiệu ký hiệu trên dòng tên chồng chiếm chỗ (~3 ký tự/huy hiệu, đã tính
      // dư để tên không bị cắt "...") nên trừ vào chiều rộng tên khi tính chiều
      // cao ô, tránh tên tràn khung.
-@@ -310,9 +403,15 @@ export function buildOrgTreeLayout(
+@@ -310,9 +404,15 @@ export function buildOrgTreeLayout(
        iconChars,
        primary.trang_thai === 'da_mat' && primary.ngay_gio_am ? 9 : 0,
      );
@@ -2537,7 +2609,7 @@ index 658b517..d0db34d 100644
      const selfLeft = -cardWidth / 2;
      const selfRight = cardWidth / 2;
  
-@@ -327,6 +426,7 @@ export function buildOrgTreeLayout(
+@@ -327,6 +427,7 @@ export function buildOrgTreeLayout(
          cardHeight,
          cardWidth,
          isFounder,
@@ -2545,7 +2617,7 @@ index 658b517..d0db34d 100644
          relCx: 0,
          depth,
          leftContour: [selfLeft],
-@@ -335,16 +435,27 @@ export function buildOrgTreeLayout(
+@@ -335,16 +436,27 @@ export function buildOrgTreeLayout(
      }
  
      // Position children left-to-right using per-depth contour separation (zero overlap, compact width!)
@@ -2578,7 +2650,7 @@ index 658b517..d0db34d 100644
          if (minShiftAtLevel > requiredShift) {
            requiredShift = minShiftAtLevel;
          }
-@@ -352,9 +463,9 @@ export function buildOrgTreeLayout(
+@@ -352,9 +464,9 @@ export function buildOrgTreeLayout(
        childOffsets.push(requiredShift);
  
        // Merge child's contours into running contour
@@ -2591,7 +2663,7 @@ index 658b517..d0db34d 100644
          if (d < mergedLeft.length) {
            mergedLeft[d] = Math.min(mergedLeft[d], shiftedLeft);
            mergedRight[d] = Math.max(mergedRight[d], shiftedRight);
-@@ -388,6 +499,7 @@ export function buildOrgTreeLayout(
+@@ -388,6 +500,7 @@ export function buildOrgTreeLayout(
        cardHeight,
        cardWidth,
        isFounder,
@@ -2599,7 +2671,7 @@ index 658b517..d0db34d 100644
        relCx: 0,
        depth,
        leftContour,
-@@ -460,7 +572,10 @@ export function buildOrgTreeLayout(
+@@ -460,7 +573,10 @@ export function buildOrgTreeLayout(
      const primaryX = absCx - node.cardWidth / 2;
  
      const hasMismatchWithParent = Boolean(
@@ -2611,7 +2683,7 @@ index 658b517..d0db34d 100644
      );
  
      const primaryCard: PositionedCard = {
-@@ -476,6 +591,7 @@ export function buildOrgTreeLayout(
+@@ -476,6 +592,7 @@ export function buildOrgTreeLayout(
        isCollapsed: node.isCollapsed,
        hasMismatchWithParent,
        isFounder: node.isFounder,
@@ -2619,7 +2691,7 @@ index 658b517..d0db34d 100644
      };
      cards.push(primaryCard);
      cardById.set(node.primary.id, primaryCard);
-@@ -522,14 +638,15 @@ export function buildOrgTreeLayout(
+@@ -522,14 +639,15 @@ export function buildOrgTreeLayout(
        // 3. Vertical drops into each child card (orange dashed if generation mismatch!)
        node.children.forEach((child, idx) => {
          const childCx = childAbsCenters[idx];
@@ -2637,7 +2709,7 @@ index 658b517..d0db34d 100644
            isMismatch: childMismatch,
          });
  
-@@ -542,6 +659,68 @@ export function buildOrgTreeLayout(
+@@ -542,6 +660,68 @@ export function buildOrgTreeLayout(
      emitNode(rt, rootOffsets[idx]);
    });
  

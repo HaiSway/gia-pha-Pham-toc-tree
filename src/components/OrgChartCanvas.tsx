@@ -20,6 +20,7 @@ import {
   computeEldestSonIds,
   getPersonSymbols,
   hasOcrWarningText,
+  isMartyrMember,
   lifeTextYearsOnly,
 } from '../utils/genealogyRules';
 import { SymbolBadges } from './SymbolBadges';
@@ -1107,6 +1108,15 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
             ))}
             {vLife && (
               <div className="text-[9px] font-semibold text-stone-600 mt-0.5 leading-tight">{vLife}</div>
+            )}
+            {isMartyrMember(member) && (
+              <div className="flex items-center justify-center mt-0.5" title="Liệt sỹ">
+                <img
+                  src="/images/quan-hieu-qdndvn.png"
+                  alt="Quân hiệu Liệt sỹ"
+                  className="w-6 h-[21px] object-contain drop-shadow-xs"
+                />
+              </div>
             )}
             {(vSyms.isDeceased || vSyms.flower || vSyms.isEldestSon || vSyms.needsVerification || member.xac_nhan === 'da_xac_nhan') && (
               <div className="flex items-center justify-center gap-0.5 mt-0.5">

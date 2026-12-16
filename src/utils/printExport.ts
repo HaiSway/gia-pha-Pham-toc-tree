@@ -1110,13 +1110,17 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
   });
   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
 
-  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
+  const loadImg = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = '/images/a0-root-scroll.png';
+    img.src = src;
   });
-  drawPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
+  const [rootScrollImg, martyrBadgeImg] = await Promise.all([
+    loadImg('/images/a0-root-scroll.png'),
+    loadImg('/images/quan-hieu-qdndvn.png'),
+  ]);
+  drawPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg);
   return { canvas, label: 'Khổ lớn 120×240 (xếp theo cành, lệnh 011)' };
 }
 
@@ -1184,13 +1188,17 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
     img.src = '/images/print-frame.webp';
   });
   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
-  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
+  const loadImg = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = '/images/a0-root-scroll.png';
+    img.src = src;
   });
-  drawRowPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
+  const [rootScrollImg, martyrBadgeImg] = await Promise.all([
+    loadImg('/images/a0-root-scroll.png'),
+    loadImg('/images/quan-hieu-qdndvn.png'),
+  ]);
+  drawRowPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg);
   return { canvas, label: 'Xuất bản in gia phả (hàng ngang, khổ 120×240)' };
 }
 
@@ -1232,12 +1240,16 @@ export async function renderA0VerticalCanvas(members: Member[], opts?: PosterOpt
   canvas.height = Math.ceil(H * scale);
   const ctx = canvas.getContext('2d')!;
   ctx.scale(scale * PX, scale * PX);
-  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
+  const loadImg = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = '/images/a0-root-scroll.png';
+    img.src = src;
   });
-  drawRowPoster(ctx, layout, measured.collapsed.members, null, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
+  const [rootScrollImg, martyrBadgeImg] = await Promise.all([
+    loadImg('/images/a0-root-scroll.png'),
+    loadImg('/images/quan-hieu-qdndvn.png'),
+  ]);
+  drawRowPoster(ctx, layout, measured.collapsed.members, null, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg);
   return { canvas, label: 'Khổ A0 ô đứng ngắt tiếng (gộp Đời 6–14)' };
 }

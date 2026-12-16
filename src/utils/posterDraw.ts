@@ -2,7 +2,8 @@
 // duyệt (printExport.renderPosterCanvas) và script xuất PNG bằng Node
 // (@napi-rs/canvas) để hai đường vẽ giống hệt nhau. Lệnh CL 011 lần 3.
 import type { Member } from '../types/genealogy';
-import { GAP_6_14_ID, POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, cardHeaderHeightMm, isStandaloneDau, type PosterBox, type PosterLayout } from './posterLayout';
+import { GAP_6_14_ID, POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, cardHeaderHeightMm, isStandaloneDau, martyrBadgeHeightMm, type PosterBox, type PosterLayout } from './posterLayout';
+import { isMartyrMember } from './genealogyRules';
 import { POSTER_FONTS } from './posterFonts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -117,6 +118,8 @@ export function drawAppStyleCard(
   byId: Map<string, Member>,
   fontSpec: { family: string; weight: number; capHeightEm: number },
   isA0: boolean,
+  labelByDoi?: Map<number, string>,
+  martyrBadgeImg?: unknown | null,
 ) {
   const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
     ctx.font = `${weight} ${mm}px "${family}", "Be Vietnam Pro", sans-serif`;
@@ -165,7 +168,7 @@ export function drawAppStyleCard(
         : { bg: isEarly ? '#fffbeb' : '#fffdf5', border: isEarly ? '#991b1b' : '#b91c1c', bar: '#991b1b', barText: '#fef3c7', name: '#7f1d1d' };
 
   const headerH = cardHeaderHeightMm(box.doi, false, isA0 ? 'a0' : '120x240');
-  const realDoi = origMember.doi ?? box.doi;
+  const realDoi = labelByDoi?.get(box.doi) ?? String(origMember.doi ?? box.doi);
 
   // 1. Nền ô bo góc
   ctx.fillStyle = theme.bg;
@@ -198,8 +201,11 @@ export function drawAppStyleCard(
   const bodyY = box.y + headerH;
   const bodyH = Math.max(1, box.h - headerH);
 
-  const drawPersonLines = (lines: typeof box.textLines, top: number, slotH: number) => {
-    const totalH = lines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0);
+  const drawPersonLines = (lines: typeof box.textLines, top: number, slotH: number, personMember?: Member) => {
+    const targetM = personMember ?? origMember;
+    const showMartyr = Boolean(martyrBadgeImg && isMartyrMember(targetM));
+    const badgeSpaceH = showMartyr ? martyrBadgeHeightMm(targetM, isA0 ? 'a0' : '120x240') : 0;
+    const totalH = lines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0) + badgeSpaceH;
     let cursor = top + Math.max(1.2, (slotH - totalH) / 2);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
@@ -234,6 +240,20 @@ export function drawAppStyleCard(
       cursor += line.fontMm * 1.25;
       prevMemberId = line.memberId;
     }
+    if (showMartyr && martyrBadgeImg) {
+      const maxH = isA0 ? 4.8 : 6.4;
+      const maxW = Math.max(3, box.w - 2.2);
+      const aspect = 256 / 228;
+      let drawH = maxH;
+      let drawW = drawH * aspect;
+      if (drawW > maxW) {
+        drawW = maxW;
+        drawH = drawW / aspect;
+      }
+      const imgX = box.x + (box.w - drawW) / 2;
+      const imgY = cursor + Math.max(0.4, (badgeSpaceH - drawH) / 2);
+      ctx.drawImage(martyrBadgeImg, imgX, imgY, drawW, drawH);
+    }
     ctx.textAlign = 'left';
   };
 
@@ -260,7 +280,7 @@ export function drawAppStyleCard(
         acc += 1.8 * slotScale;
       }
       const sh = natural[i] * slotScale;
-      drawPersonLines(lines, acc, sh);
+      drawPersonLines(lines, acc, sh, box.persons[i]?.member);
       acc += sh;
     });
   } else {
@@ -276,6 +296,7 @@ export function drawPoster(
   dateStr: string,
   text?: PosterTextSettings,
   rootScrollImg?: unknown | null,
+  martyrBadgeImg?: unknown | null,
 ) {
   const fontSpec = POSTER_FONTS[layout.font];
   ctx.fillStyle = '#f7ead0';
@@ -308,12 +329,13 @@ export function drawPoster(
 
   // Ô/khối đồng bộ kiểu thẻ app: Đời 1 cuốn thư đỏ, Đời 2–5 & 15–21 thẻ bo góc có thanh tiêu đề Đời X.
   const byId = new Map(members.map((m) => [m.id, m]));
+  const labelByDoi = new Map(layout.labels.map((l) => [l.doi, l.text ?? String(l.doi)]));
   for (const box of layout.boxes) {
     if (box.doi === 1) {
       drawRootScrollBox(ctx, box, rootScrollImg ?? null, false);
       continue;
     }
-    drawAppStyleCard(ctx, box, byId, fontSpec, false);
+    drawAppStyleCard(ctx, box, byId, fontSpec, false, labelByDoi, martyrBadgeImg);
   }
 
   // Nhãn đời: toạ độ từ posterLayout (đã tránh chồng ô/line, script kiểm

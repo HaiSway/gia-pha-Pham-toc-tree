@@ -1,24 +1,17 @@
-HƯỚNG DẪN CẬP NHẬT GIA PHẢ PHẠM TỘC — PHIÊN BẢN v1.1 (KHÔNG CẦN CÀI PHẦN MỀM)
+HƯỚNG DẪN CẬP NHẬT GIA PHẢ PHẠM TỘC — PHIÊN BẢN v1.2 (KHÔNG CẦN CÀI PHẦN MỀM)
 ==============================================================================
 
-Những thay đổi mới trong bản v1.1:
-1. Chỉ hiển thị năm sinh (không điền "(XX tuổi)" ở sau) trên các ô thành viên trong App.
-2. Đồng bộ bố cục thẻ bản in (cả 3 chế độ: 120x240 hàng ngang, 120x240 trực quan, và Khổ A0) theo giao diện thẻ đẹp như trong App:
-   - Thẻ bo góc có thanh tiêu đề màu "Đời X" (đỏ cho suất đinh, xanh cho con gái, xám cho con dâu).
-   - Tên in hoa ngắt từng tiếng rõ ràng, năm sinh–mất gọn gàng, có đường gạch ngang mảnh ngăn cách chồng và vợ.
-3. Căn băng "ĐỜI 6 – ĐỜI 14 / 9 ĐỜI THẤT TRUYỀN PHẢ KÝ — ĐANG TIẾP TỤC TRA CỨU" thẳng chính giữa từ Cụ Phạm Văn Hùng xuống với 1 đường nối gọn đẹp (trên cả App lẫn 3 bản in), mở rộng khung để không bị rớt chữ "CỨU".
-4. Bao gồm đầy đủ các bản sửa trước đó (Cuốn thư Cụ Phạm Văn Hùng không rồng, hiển thị đầy đủ nhánh đời 16 Phạm Văn Tích & Phạm Văn Triết trên App, sửa lỗi không vừa khổ phả đồ trực quan).
+Những thay đổi mới trong bản v1.2:
+1. Sửa triệt để số đời trên thanh tiêu đề các ô bản in (cả Khổ A0 lẫn 120x240):
+   - Đời 15–21 nay hiển thị chính xác "Đời 15", "Đời 16", ..., "Đời 21" (không còn bị nhầm thành Đời 7–13 khi gộp Đời 6–14).
+2. Thêm Quân hiệu QĐNDVN (nền trong suốt sắc nét) trên ô các Liệt sỹ trong gia phả (Phạm Văn Tích, Phạm Văn Cự, Phạm Văn Sơn...) ở cả giao diện App lẫn cả 3 chế độ bản in, đồng thời tránh nhận nhầm người chỉ có ghi chú nhắc đến con là liệt sỹ.
+3. Bao gồm toàn bộ cập nhật v1.1 (bỏ tuổi sau năm sinh, bố cục thẻ bản in đồng bộ App, căn giữa băng Đời 6–14, cuốn thư Cụ Phạm Văn Hùng).
 
 CÁCH CẬP NHẬT LÊN WEB (chỉ mất 1 phút trên trình duyệt):
-Bước 1: Giải nén file gia-pha-pham-toc-v1.1.zip.
-Bước 2: Mở kho GitHub của anh trên trình duyệt:
+Bước 1: Giải nén file gia-pha-pham-toc-v1.2.zip.
+Bước 2: Mở kho GitHub của anh:
         https://github.com/HaiSway/gia-pha-Pham-toc-tree
-Bước 3: Bấm nút "Add file" (góc trên bên phải) -> chọn "Upload files".
-Bước 4: Kéo thả 3 mục sau từ thư mục vừa giải nén vào khung tải lên:
-        - index.html
-        - public
-        - src
-Bước 5: Đợi tải xong -> bấm nút xanh "Commit changes" ở cuối trang.
-Bước 6: Đợi 1–2 phút, Vercel tự động cập nhật lên trang web:
-        https://gia-pha-pham-toc-tree.vercel.app
-        (Bấm tải lại trang Cmd+Shift+R để xem giao diện mới).
+Bước 3: Bấm "Add file" -> "Upload files".
+Bước 4: Kéo thả 3 mục: index.html, public, src vào khung tải lên.
+Bước 5: Đợi tải xong -> bấm nút xanh "Commit changes".
+Bước 6: Đợi 1–2 phút và bấm Cmd+Shift+R trên trang web để xem giao diện mới.
