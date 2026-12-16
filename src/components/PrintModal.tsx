@@ -365,8 +365,8 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
               <ImageIcon className="w-4 h-4 text-red-800" /> 1. Xuất ảnh PNG in phả đồ (120×240 & A0)
             </h3>
             <p className="text-sm text-stone-600 mb-3">
-              Ảnh khổ 120×240 đủ đời, nền rồng + chiếu thư, chồng đỏ, vợ đen,
-              con gái xanh. Chọn một trong hai bản dưới đây để mang ra tiệm in khổ lớn.
+              Ảnh khổ lớn (120×240 hoặc A0), chồng đỏ, vợ đen, con gái xanh,
+              có sẵn mã QR &amp; Quân hiệu Liệt sỹ. Chọn một trong ba bản dưới đây để mang ra tiệm in.
             </p>
             {onMobile && (
               <div
@@ -395,7 +395,11 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
               ))}
             </div>
             <div className="text-sm text-stone-700 mb-2">
-              Đang chọn: <b>{choiceInfo.title}</b> — khổ 120×240 đủ đời — <b>{scopeCount} người</b>
+              Đang chọn: <b>{choiceInfo.title}</b> —{' '}
+              {printChoice === 'a0-vertical'
+                ? 'khổ A0 (118,9×84,1 cm) gộp Đời 6–14'
+                : 'khổ 120×240 gộp Đời 6–14'}{' '}
+              — <b>{scopeCount} người</b>
             </div>
             <div className="text-xs text-stone-500 mb-2">{planInfo}</div>
             <div className="rounded-xl border border-stone-200 bg-[#f7ead0] overflow-auto max-h-[46vh]">

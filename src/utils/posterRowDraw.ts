@@ -6,7 +6,7 @@ import type { Member } from '../types/genealogy';
 import { A0_MM, GAP_6_14_ID, POSTER_MM } from './posterLayout';
 import { ROW_GAPS, type RowLayout } from './posterRowLayout';
 import { POSTER_FONTS } from './posterFonts';
-import { drawAppStyleCard, drawPosterTitle, drawRootScrollBox, type PosterTextSettings } from './posterDraw';
+import { drawAppStyleCard, drawPosterCornerQR, drawPosterTitle, drawRootScrollBox, type PosterTextSettings } from './posterDraw';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Ctx = any;
@@ -19,6 +19,8 @@ export function drawRowPoster(
   dateStr: string,
   text?: PosterTextSettings,
   rootScrollImg?: unknown | null,
+  martyrBadgeImg?: unknown | null,
+  qrImg?: unknown | null,
 ) {
   const isA0 = layout.paper === 'a0';
   const pageW = isA0 ? A0_MM.w : POSTER_MM.w;
@@ -76,12 +78,13 @@ export function drawRowPoster(
 
   // Ô đồng bộ kiểu thẻ app: Đời 1 cuốn thư đỏ, Đời 2–5 & 15–21 thẻ bo góc có thanh tiêu đề Đời X.
   const byId = new Map(members.map((m) => [m.id, m]));
+  const labelByDoi = new Map(layout.labels.map((l) => [l.doi, l.text ?? String(l.doi)]));
   for (const box of layout.boxes) {
     if (box.doi === 1) {
       drawRootScrollBox(ctx, box, rootScrollImg ?? (isA0 ? frameImg : null), isA0);
       continue;
     }
-    drawAppStyleCard(ctx, box, byId, fontSpec, isA0);
+    drawAppStyleCard(ctx, box, byId, fontSpec, isA0, labelByDoi, martyrBadgeImg);
   }
 
   // Nhãn đời 2 dòng ở làn trái (toạ độ layout đã tránh chồng ô/line).
@@ -104,6 +107,8 @@ export function drawRowPoster(
     ctx.fillText(labelStr, label.cx, label.cy + (isA0 ? 4.8 : 6.5));
   }
   ctx.textAlign = 'left';
+
+  drawPosterCornerQR(ctx, isA0, qrImg);
 
   // Chân trang trong khung, phía trên viền hoa văn.
   const totalDisplay = layout.originalCount ?? members.length;

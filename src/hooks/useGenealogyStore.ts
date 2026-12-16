@@ -60,7 +60,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   id: 'default',
   reminder_email: '',
   reminder_days_before: 3,
-  ten_ho: 'MẪU',
+  ten_ho: 'PHẠM',
   cau_doi_trai: 'Phúc Đức Tổ Tiên Gieo Trồng Từ Kiếp Trước',
   cau_doi_phai: 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau',
 };
@@ -72,7 +72,7 @@ function normalizeSettings(row: any): AppSettings {
     id: 'default',
     reminder_email: typeof row?.reminder_email === 'string' ? row.reminder_email : '',
     reminder_days_before: Number.isFinite(days) ? Math.min(30, Math.max(0, Math.round(days))) : 3,
-    ten_ho: typeof row?.ten_ho === 'string' ? row.ten_ho : 'MẪU',
+    ten_ho: typeof row?.ten_ho === 'string' && row.ten_ho.trim() ? row.ten_ho : 'PHẠM',
     cau_doi_trai: typeof row?.cau_doi_trai === 'string' ? row.cau_doi_trai : 'Phúc Đức Tổ Tiên Gieo Trồng Từ Kiếp Trước',
     cau_doi_phai: typeof row?.cau_doi_phai === 'string' ? row.cau_doi_phai : 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau',
     updated_at: row?.updated_at,
@@ -282,7 +282,7 @@ export function useGenealogyStore() {
         // fallback to bundled CSV
       }
     }
-    return bundledMembers;
+    return isSupabaseConfigured ? [] : bundledMembers;
   });
 
   const [requests, setRequests] = useState<PendingRequest[]>(() => {
@@ -449,12 +449,20 @@ export function useGenealogyStore() {
       if (!supabase) return;
       setLoading(true);
       try {
-        const [membersRes, reqsRes, settingsRes] = await Promise.all([
+        let [membersRes, reqsRes, settingsRes] = await Promise.all([
           supabase.from('members').select('*').order('doi', { ascending: true }).limit(5000),
           supabase.from('pending_requests').select('*').order('ts', { ascending: true }).limit(2000),
           supabase.from('app_settings').select('*').eq('id', 'default').maybeSingle(),
         ]);
         if (cancelled) return;
+
+        // Tự động thử lại 1 lần nếu kết nối Supabase lúc mới mở trang bị chập chờn
+        if (membersRes.error) {
+          await new Promise((r) => setTimeout(r, 800));
+          if (cancelled) return;
+          membersRes = await supabase.from('members').select('*').order('doi', { ascending: true }).limit(5000);
+          if (cancelled) return;
+        }
 
         if (membersRes.error) {
           console.error('Supabase members fetch error:', membersRes.error);

@@ -20,6 +20,7 @@ import {
   computeEldestSonIds,
   getPersonSymbols,
   hasOcrWarningText,
+  isMartyrMember,
   lifeTextYearsOnly,
 } from '../utils/genealogyRules';
 import { SymbolBadges } from './SymbolBadges';
@@ -284,7 +285,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
     const el = containerRef.current;
     const vw = el?.clientWidth || viewportSize.width;
     const vh = el?.clientHeight || viewportSize.height;
-    const targetScale = Math.max(transform.scale, vw < 640 ? 1.2 : 1.1);
+    const targetScale = Math.min(1.15, Math.max(transform.scale, vw < 640 ? 1.05 : 0.95));
     const cx = positioned.x + positioned.width / 2;
     const cy = positioned.y + positioned.height / 2;
     setTransform({
@@ -1108,6 +1109,15 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
             {vLife && (
               <div className="text-[9px] font-semibold text-stone-600 mt-0.5 leading-tight">{vLife}</div>
             )}
+            {isMartyrMember(member) && (
+              <div className="flex items-center justify-center mt-0.5" title="Liệt sỹ">
+                <img
+                  src="/images/quan-hieu-qdndvn.png"
+                  alt="Quân hiệu Liệt sỹ"
+                  className="w-6 h-[21px] object-contain drop-shadow-xs"
+                />
+              </div>
+            )}
             {(vSyms.isDeceased || vSyms.flower || vSyms.isEldestSon || vSyms.needsVerification || member.xac_nhan === 'da_xac_nhan') && (
               <div className="flex items-center justify-center gap-0.5 mt-0.5">
                 <SymbolBadges symbols={vSyms} />
@@ -1364,7 +1374,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                           >
                             {aliasMatch[1]} <XacNhanBadge member={member} />
                           </div>
-                          <div className="text-[10px] leading-[1.2] text-stone-600 italic truncate">
+                          <div className="text-[10px] leading-[1.2] text-stone-600 italic line-clamp-2">
                             {aliasMatch[2]}
                           </div>
                         </div>

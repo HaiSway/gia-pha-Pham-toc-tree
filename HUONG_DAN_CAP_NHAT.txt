@@ -1,24 +1,26 @@
-HƯỚNG DẪN CẬP NHẬT GIA PHẢ PHẠM TỘC — PHIÊN BẢN v1.1 (KHÔNG CẦN CÀI PHẦN MỀM)
+HƯỚNG DẪN CẬP NHẬT GIA PHẢ PHẠM TỘC — PHIÊN BẢN v1.5 (KHÔNG CẦN CÀI PHẦN MỀM)
 ==============================================================================
 
-Những thay đổi mới trong bản v1.1:
-1. Chỉ hiển thị năm sinh (không điền "(XX tuổi)" ở sau) trên các ô thành viên trong App.
-2. Đồng bộ bố cục thẻ bản in (cả 3 chế độ: 120x240 hàng ngang, 120x240 trực quan, và Khổ A0) theo giao diện thẻ đẹp như trong App:
-   - Thẻ bo góc có thanh tiêu đề màu "Đời X" (đỏ cho suất đinh, xanh cho con gái, xám cho con dâu).
-   - Tên in hoa ngắt từng tiếng rõ ràng, năm sinh–mất gọn gàng, có đường gạch ngang mảnh ngăn cách chồng và vợ.
-3. Căn băng "ĐỜI 6 – ĐỜI 14 / 9 ĐỜI THẤT TRUYỀN PHẢ KÝ — ĐANG TIẾP TỤC TRA CỨU" thẳng chính giữa từ Cụ Phạm Văn Hùng xuống với 1 đường nối gọn đẹp (trên cả App lẫn 3 bản in), mở rộng khung để không bị rớt chữ "CỨU".
-4. Bao gồm đầy đủ các bản sửa trước đó (Cuốn thư Cụ Phạm Văn Hùng không rồng, hiển thị đầy đủ nhánh đời 16 Phạm Văn Tích & Phạm Văn Triết trên App, sửa lỗi không vừa khổ phả đồ trực quan).
+Những điểm hoàn thiện trong bản v1.5:
+1. Sửa sạch chữ "Dòng Tộc" còn sót -> "GIA PHẢ PHẠM TỘC" và "Lịch Giỗ Âm Lịch Phạm Tộc".
+2. Sửa chữ trong hộp In (PrintModal): "Chọn một trong ba bản" và hiển thị đúng khổ A0
+   (118,9x84,1 cm) khi chọn chế độ A0.
+3. Thu gọn lề câu đối hai bên (50mm thay vì 62mm, lùi vào trong) để chữ dọc không bị
+   chạm/cắt ở mép khung khi xem trước và in khổ 120x240.
+4. Sửa giao diện App:
+   - Không hiện dữ liệu mẫu 44 người "Họ MẪU" khi mới tải trang (có màn hình chờ).
+   - Khung chi tiết thành viên không che thanh công cụ phía trên (trên máy tính).
+   - Tìm kiếm thành viên không bị phóng đại 176% mà giữ mức zoom dễ nhìn (tối đa 115%).
+   - Cho phép dòng ghi chú hiển thị đủ hơn thay vì cắt cụt ngay 1 dòng.
+5. Bao gồm đầy đủ các cập nhật v1.1 – v1.4 (mã QR có logo + mật khẩu "phamtoc" trên bản in,
+   Quân hiệu QĐNDVN cho Liệt sỹ trên App & bản in, sửa số đời bản in Đời 15–21, bỏ tuổi sau
+   năm sinh, bố cục thẻ bản in đồng bộ App, căn giữa Đời 6–14, cuốn thư Cụ Phạm Văn Hùng).
 
 CÁCH CẬP NHẬT LÊN WEB (chỉ mất 1 phút trên trình duyệt):
-Bước 1: Giải nén file gia-pha-pham-toc-v1.1.zip.
-Bước 2: Mở kho GitHub của anh trên trình duyệt:
+Bước 1: Giải nén file gia-pha-pham-toc-v1.5.zip.
+Bước 2: Mở kho GitHub của anh:
         https://github.com/HaiSway/gia-pha-Pham-toc-tree
-Bước 3: Bấm nút "Add file" (góc trên bên phải) -> chọn "Upload files".
-Bước 4: Kéo thả 3 mục sau từ thư mục vừa giải nén vào khung tải lên:
-        - index.html
-        - public
-        - src
-Bước 5: Đợi tải xong -> bấm nút xanh "Commit changes" ở cuối trang.
-Bước 6: Đợi 1–2 phút, Vercel tự động cập nhật lên trang web:
-        https://gia-pha-pham-toc-tree.vercel.app
-        (Bấm tải lại trang Cmd+Shift+R để xem giao diện mới).
+Bước 3: Bấm "Add file" -> "Upload files".
+Bước 4: Kéo thả 3 mục: index.html, public, src vào khung tải lên.
+Bước 5: Đợi tải xong -> bấm nút xanh "Commit changes".
+Bước 6: Đợi 1–2 phút và mở lại trang web để kiểm tra.

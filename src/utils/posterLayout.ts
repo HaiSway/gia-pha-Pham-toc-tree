@@ -5,6 +5,7 @@
 // khối dọc; khối nằm trong dải đời của nó nếu vừa, chỉ kéo xuống dải dưới
 // khi cao hơn dải, và contour của khối tính ở mọi đời mà nó chiếm.
 import type { Member } from '../types/genealogy';
+import { isMartyrMember } from './genealogyRules';
 import { POSTER_FONTS, type PosterFontKey } from './posterFonts';
 
 export type { PosterFontKey };
@@ -33,8 +34,8 @@ export const POSTER_TITLE_ZONE = {
 // Chữ câu đối dọc (CL 017 mục 2): rộng tối đa 62mm, tâm x 74 / 2400-74,
 // chữ nằm trong x 42-106 (phải 2294-2358) để nhãn Đời cách mép chữ ≥3mm.
 export const POSTER_COUPLET_ZONE = {
-  leftCx: 74, rightCx: 2326, maxTextW: 62,
-  leftTextX0: 42, leftTextX1: 106, rightTextX0: 2294, rightTextX1: 2358,
+  leftCx: 80, rightCx: 2320, maxTextW: 50,
+  leftTextX0: 55, leftTextX1: 105, rightTextX0: 2295, rightTextX1: 2345,
 } as const;
 export const treeZone = () => ({
   x: POSTER_ZONES.coupletLeft + POSTER_ZONES.labelLane,
@@ -370,10 +371,20 @@ export function cardHeaderHeightMm(doi: number, isGap: boolean, paper?: '120x240
   return paper === 'a0' ? 3.0 : 4.2;
 }
 
+/** Chiều cao dành riêng cho Quân hiệu QĐNDVN trên ô Liệt sỹ. */
+export function martyrBadgeHeightMm(m: Member, paper?: '120x240' | 'a0'): number {
+  if (m.doi === 1 || m.id === GAP_6_14_ID || !isMartyrMember(m)) return 0;
+  return paper === 'a0' ? 5.6 : 7.6;
+}
+
 export function boxHeightMm(m: Member, wives: Member[], w: number, o?: PosterLayoutOptions): number {
   if (m.doi === 1) return o?.paper === 'a0' ? 119 : 164; // Chiều cao cuốn thư đỏ Cụ Tổ
   if (m.id === GAP_6_14_ID) return o?.paper === 'a0' ? 14 : 18;
-  return cardHeaderHeightMm(m.doi, false, o?.paper) + linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o));
+  return (
+    cardHeaderHeightMm(m.doi, false, o?.paper) +
+    linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o)) +
+    martyrBadgeHeightMm(m, o?.paper)
+  );
 }
 
 /** Số cột lá: trước gom và sau gom anh em liền nhau không con thành khối dọc. */

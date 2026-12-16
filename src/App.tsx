@@ -538,12 +538,12 @@ export function App() {
           {/* Brand Title & Realtime Indicator */}
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-400/15 border border-amber-300/60 flex items-center justify-center font-serif font-extrabold text-amber-300 text-base sm:text-lg shrink-0 shadow-inner">
-              {(store.settings.ten_ho?.trim() || 'MẪU').charAt(0).toUpperCase()}
+              {(store.settings.ten_ho?.trim() || 'PHẠM').charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="font-extrabold text-sm sm:text-lg tracking-tight text-amber-100 truncate">
-                  GIA PHẢ DÒNG TỘC
+                  GIA PHẢ PHẠM TỘC
                 </h1>
                 {/* Realtime Connection Pill */}
                 <span
@@ -1115,7 +1115,13 @@ export function App() {
       {/* Main Content Area */}
       {/* Main workspace: error boundary so a crash in one tab never blanks the whole app */}
       <ErrorBoundary resetKeys={[activeTab]} onReset={() => setActiveTab('ORG_CHART')}>
-      {activeTab === 'ORG_CHART' ? (
+      {activeTab === 'ORG_CHART' && store.loading && store.members.length === 0 ? (
+        <div className="flex-1 flex flex-col items-center justify-center bg-[#fdf8ef] text-red-950 p-6">
+          <div className="w-12 h-12 rounded-full border-4 border-amber-300 border-t-red-800 animate-spin mb-4" />
+          <p className="text-base font-bold">Đang tải dữ liệu Gia Phả Phạm Tộc...</p>
+          <p className="text-xs text-stone-600 mt-1">Vui lòng đợi trong giây lát</p>
+        </div>
+      ) : activeTab === 'ORG_CHART' ? (
         <OrgChartCanvas
           members={store.members}
           selectedMemberId={selectedMemberId}

@@ -60,7 +60,7 @@ export const LunarCalendarModal: React.FC<LunarCalendarModalProps> = ({
           <div className="flex items-center gap-2.5">
             <Flame className="w-6 h-6 text-amber-300" />
             <div>
-              <h2 className="text-lg font-bold">Lịch Giỗ Âm Lịch Dòng Tộc</h2>
+              <h2 className="text-lg font-bold">Lịch Giỗ Âm Lịch Phạm Tộc</h2>
               <p className="text-xs text-amber-100/90">
                 Tổng hợp {totalWithLunar} ngày giỗ Âm lịch từ Tháng Giêng → Tháng Chạp
               </p>

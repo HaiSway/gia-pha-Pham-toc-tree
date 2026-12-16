@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gia-pha-mau-v1';
+const CACHE_NAME = 'gia-pha-pham-toc-v1.4';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -33,34 +33,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML navigation, stale-while-revalidate for static assets
-  if (request.mode === 'navigate') {
+  // Network-first for HTML navigation and app bundles so new versions apply immediately
+  if (request.mode === 'navigate' || url.origin === self.location.origin) {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
           return res;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(() => caches.match(request).then((c) => c || caches.match('/index.html')))
     );
     return;
   }
-
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        const fetched = fetch(request)
-          .then((res) => {
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, res.clone()));
-            return res;
-          })
-          .catch(() => cached);
-        return cached || fetched;
-      })
-    );
-    return;
-  }
-
-  return;
 });

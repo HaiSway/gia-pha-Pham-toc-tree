@@ -561,7 +561,7 @@ function drawFamilyCard(
       ctx.fillStyle = '#451a03';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('GIA PHẢ DÒNG TỘC', x + w / 2, y + stripH / 2);
+      ctx.fillText('GIA PHẢ PHẠM TỘC', x + w / 2, y + stripH / 2);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
     }
@@ -861,7 +861,7 @@ export async function renderPrintCanvas(
     ctx.fillStyle = COLORS.titleRed;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('GIA PHẢ DÒNG TỘC', totalW / 2, cy + 20);
+    ctx.fillText('GIA PHẢ PHẠM TỘC', totalW / 2, cy + 20);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     cy += 44;
@@ -1110,13 +1110,18 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
   });
   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
 
-  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
+  const loadImg = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = '/images/a0-root-scroll.png';
+    img.src = src;
   });
-  drawPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
+  const [rootScrollImg, martyrBadgeImg, qrImg] = await Promise.all([
+    loadImg('/images/a0-root-scroll.png'),
+    loadImg('/images/quan-hieu-qdndvn.png'),
+    loadImg('/images/qr-app-logo.png'),
+  ]);
+  drawPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg);
   return { canvas, label: 'Khổ lớn 120×240 (xếp theo cành, lệnh 011)' };
 }
 
@@ -1184,13 +1189,18 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
     img.src = '/images/print-frame.webp';
   });
   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
-  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
+  const loadImg = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = '/images/a0-root-scroll.png';
+    img.src = src;
   });
-  drawRowPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
+  const [rootScrollImg, martyrBadgeImg, qrImg] = await Promise.all([
+    loadImg('/images/a0-root-scroll.png'),
+    loadImg('/images/quan-hieu-qdndvn.png'),
+    loadImg('/images/qr-app-logo.png'),
+  ]);
+  drawRowPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg);
   return { canvas, label: 'Xuất bản in gia phả (hàng ngang, khổ 120×240)' };
 }
 
@@ -1232,12 +1242,17 @@ export async function renderA0VerticalCanvas(members: Member[], opts?: PosterOpt
   canvas.height = Math.ceil(H * scale);
   const ctx = canvas.getContext('2d')!;
   ctx.scale(scale * PX, scale * PX);
-  const rootScrollImg = await new Promise<HTMLImageElement | null>((resolve) => {
+  const loadImg = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = '/images/a0-root-scroll.png';
+    img.src = src;
   });
-  drawRowPoster(ctx, layout, measured.collapsed.members, null, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg);
+  const [rootScrollImg, martyrBadgeImg, qrImg] = await Promise.all([
+    loadImg('/images/a0-root-scroll.png'),
+    loadImg('/images/quan-hieu-qdndvn.png'),
+    loadImg('/images/qr-app-logo.png'),
+  ]);
+  drawRowPoster(ctx, layout, measured.collapsed.members, null, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg);
   return { canvas, label: 'Khổ A0 ô đứng ngắt tiếng (gộp Đời 6–14)' };
 }

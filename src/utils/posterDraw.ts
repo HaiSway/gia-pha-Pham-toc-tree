@@ -2,7 +2,8 @@
 // duyệt (printExport.renderPosterCanvas) và script xuất PNG bằng Node
 // (@napi-rs/canvas) để hai đường vẽ giống hệt nhau. Lệnh CL 011 lần 3.
 import type { Member } from '../types/genealogy';
-import { GAP_6_14_ID, POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, cardHeaderHeightMm, isStandaloneDau, type PosterBox, type PosterLayout } from './posterLayout';
+import { GAP_6_14_ID, POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, cardHeaderHeightMm, isStandaloneDau, martyrBadgeHeightMm, type PosterBox, type PosterLayout } from './posterLayout';
+import { isMartyrMember } from './genealogyRules';
 import { POSTER_FONTS } from './posterFonts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -117,6 +118,8 @@ export function drawAppStyleCard(
   byId: Map<string, Member>,
   fontSpec: { family: string; weight: number; capHeightEm: number },
   isA0: boolean,
+  labelByDoi?: Map<number, string>,
+  martyrBadgeImg?: unknown | null,
 ) {
   const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
     ctx.font = `${weight} ${mm}px "${family}", "Be Vietnam Pro", sans-serif`;
@@ -165,7 +168,7 @@ export function drawAppStyleCard(
         : { bg: isEarly ? '#fffbeb' : '#fffdf5', border: isEarly ? '#991b1b' : '#b91c1c', bar: '#991b1b', barText: '#fef3c7', name: '#7f1d1d' };
 
   const headerH = cardHeaderHeightMm(box.doi, false, isA0 ? 'a0' : '120x240');
-  const realDoi = origMember.doi ?? box.doi;
+  const realDoi = labelByDoi?.get(box.doi) ?? String(origMember.doi ?? box.doi);
 
   // 1. Nền ô bo góc
   ctx.fillStyle = theme.bg;
@@ -198,8 +201,11 @@ export function drawAppStyleCard(
   const bodyY = box.y + headerH;
   const bodyH = Math.max(1, box.h - headerH);
 
-  const drawPersonLines = (lines: typeof box.textLines, top: number, slotH: number) => {
-    const totalH = lines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0);
+  const drawPersonLines = (lines: typeof box.textLines, top: number, slotH: number, personMember?: Member) => {
+    const targetM = personMember ?? origMember;
+    const showMartyr = Boolean(martyrBadgeImg && isMartyrMember(targetM));
+    const badgeSpaceH = showMartyr ? martyrBadgeHeightMm(targetM, isA0 ? 'a0' : '120x240') : 0;
+    const totalH = lines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0) + badgeSpaceH;
     let cursor = top + Math.max(1.2, (slotH - totalH) / 2);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
@@ -234,6 +240,20 @@ export function drawAppStyleCard(
       cursor += line.fontMm * 1.25;
       prevMemberId = line.memberId;
     }
+    if (showMartyr && martyrBadgeImg) {
+      const maxH = isA0 ? 4.8 : 6.4;
+      const maxW = Math.max(3, box.w - 2.2);
+      const aspect = 256 / 228;
+      let drawH = maxH;
+      let drawW = drawH * aspect;
+      if (drawW > maxW) {
+        drawW = maxW;
+        drawH = drawW / aspect;
+      }
+      const imgX = box.x + (box.w - drawW) / 2;
+      const imgY = cursor + Math.max(0.4, (badgeSpaceH - drawH) / 2);
+      ctx.drawImage(martyrBadgeImg, imgX, imgY, drawW, drawH);
+    }
     ctx.textAlign = 'left';
   };
 
@@ -260,12 +280,119 @@ export function drawAppStyleCard(
         acc += 1.8 * slotScale;
       }
       const sh = natural[i] * slotScale;
-      drawPersonLines(lines, acc, sh);
+      drawPersonLines(lines, acc, sh, box.persons[i]?.member);
       acc += sh;
     });
   } else {
     drawPersonLines(box.textLines, bodyY, bodyH);
   }
+}
+
+
+/** Vẽ khung mã QR + hướng dẫn vào App & mật khẩu thành viên công khai ("phamtoc")
+ *  vào góc trên bên phải còn trống của bản in (tự căn kích thước cho khổ A0 và 120×240). */
+export function drawPosterCornerQR(
+  ctx: Ctx,
+  isA0: boolean,
+  qrImg?: unknown | null,
+) {
+  if (!qrImg) return;
+  const x = isA0 ? 980 : 2060;
+  const y = isA0 ? 48 : 282;
+  const w = isA0 ? 186 : 210;
+  const h = isA0 ? 276 : 310;
+  const r = isA0 ? 4.0 : 5.0;
+
+  const roundRect = (rx: number, ry: number, rw: number, rh: number, rr: number) => {
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') ctx.roundRect(rx, ry, rw, rh, rr);
+    else ctx.rect(rx, ry, rw, rh);
+  };
+
+  // Nền & viền kép cổ điển
+  ctx.fillStyle = '#fffbeb';
+  roundRect(x, y, w, h, r);
+  ctx.fill();
+  ctx.strokeStyle = '#991b1b';
+  ctx.lineWidth = isA0 ? 1.2 : 1.5;
+  ctx.stroke();
+  ctx.strokeStyle = '#d97706';
+  ctx.lineWidth = isA0 ? 0.5 : 0.6;
+  roundRect(x + 2.2, y + 2.2, w - 4.4, h - 4.4, Math.max(1, r - 1.5));
+  ctx.stroke();
+
+  // Dải tiêu đề đỏ trên cùng
+  const hdrH = isA0 ? 20 : 23;
+  ctx.save();
+  roundRect(x, y, w, h, r);
+  ctx.clip();
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(x, y, w, hdrH);
+  ctx.restore();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fef08a';
+  ctx.font = `700 ${isA0 ? 6.8 : 7.8}px "Noto Serif", Georgia, serif`;
+  ctx.fillText('PHẢ ĐỒ TRỰC TUYẾN', x + w / 2, y + hdrH * 0.36);
+  ctx.fillStyle = '#fde68a';
+  ctx.font = `600 ${isA0 ? 4.3 : 4.9}px "Be Vietnam Pro", sans-serif`;
+  ctx.fillText('Quét mã QR để xem trên điện thoại', x + w / 2, y + hdrH * 0.74);
+
+  // Khung ảnh QR ở giữa
+  const qrSize = isA0 ? 132 : 148;
+  const qrX = x + (w - qrSize) / 2;
+  const qrY = y + hdrH + (isA0 ? 7 : 8);
+  ctx.fillStyle = '#fffdf7';
+  ctx.strokeStyle = '#b91c1c';
+  ctx.lineWidth = isA0 ? 0.7 : 0.85;
+  roundRect(qrX - 3, qrY - 3, qrSize + 6, qrSize + 6, isA0 ? 2.5 : 3.2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
+
+  // Link ngắn dưới QR
+  const urlY = qrY + qrSize + (isA0 ? 9 : 10.5);
+  ctx.fillStyle = '#991b1b';
+  ctx.font = `700 ${isA0 ? 4.5 : 5.1}px "Be Vietnam Pro", sans-serif`;
+  ctx.fillText('gia-pha-pham-toc-tree.vercel.app', x + w / 2, urlY);
+
+  // Ô mật khẩu thành viên công khai
+  const pwY = urlY + (isA0 ? 5.5 : 6.5);
+  const pwH = isA0 ? 25 : 28;
+  const pwX = x + (isA0 ? 10 : 12);
+  const pwW = w - (isA0 ? 20 : 24);
+  ctx.fillStyle = '#fef3c7';
+  ctx.strokeStyle = '#b45309';
+  ctx.lineWidth = isA0 ? 0.7 : 0.85;
+  roundRect(pwX, pwY, pwW, pwH, isA0 ? 2.5 : 3);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#7f1d1d';
+  ctx.font = `700 ${isA0 ? 4.4 : 5.0}px "Be Vietnam Pro", sans-serif`;
+  ctx.fillText('MẬT KHẨU THÀNH VIÊN (CÔNG KHAI)', x + w / 2, pwY + pwH * 0.30);
+  ctx.fillStyle = '#b91c1c';
+  ctx.font = `800 ${isA0 ? 8.0 : 9.0}px "Be Vietnam Pro", sans-serif`;
+  ctx.fillText('phamtoc', x + w / 2, pwY + pwH * 0.72);
+
+  // 3 bước hướng dẫn ngắn gọn
+  const stepFont = isA0 ? 4.3 : 4.9;
+  const stepGap = isA0 ? 7.8 : 8.8;
+  let sy = pwY + pwH + (isA0 ? 9 : 10.5);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#292524';
+  ctx.font = `600 ${stepFont}px "Be Vietnam Pro", sans-serif`;
+  const sx = x + (isA0 ? 9 : 10);
+  for (const step of [
+    '1. Mở Camera hoặc Zalo → quét mã QR trên.',
+    '2. Chạm link hiện ra để vào Phả đồ họ Phạm.',
+    '3. Cần xem/sửa chi tiết: Đăng nhập → phamtoc',
+  ]) {
+    ctx.fillText(step, sx, sy);
+    sy += stepGap;
+  }
+  ctx.textBaseline = 'alphabetic';
 }
 
 export function drawPoster(
@@ -276,6 +403,8 @@ export function drawPoster(
   dateStr: string,
   text?: PosterTextSettings,
   rootScrollImg?: unknown | null,
+  martyrBadgeImg?: unknown | null,
+  qrImg?: unknown | null,
 ) {
   const fontSpec = POSTER_FONTS[layout.font];
   ctx.fillStyle = '#f7ead0';
@@ -308,12 +437,13 @@ export function drawPoster(
 
   // Ô/khối đồng bộ kiểu thẻ app: Đời 1 cuốn thư đỏ, Đời 2–5 & 15–21 thẻ bo góc có thanh tiêu đề Đời X.
   const byId = new Map(members.map((m) => [m.id, m]));
+  const labelByDoi = new Map(layout.labels.map((l) => [l.doi, l.text ?? String(l.doi)]));
   for (const box of layout.boxes) {
     if (box.doi === 1) {
       drawRootScrollBox(ctx, box, rootScrollImg ?? null, false);
       continue;
     }
-    drawAppStyleCard(ctx, box, byId, fontSpec, false);
+    drawAppStyleCard(ctx, box, byId, fontSpec, false, labelByDoi, martyrBadgeImg);
   }
 
   // Nhãn đời: toạ độ từ posterLayout (đã tránh chồng ô/line, script kiểm
@@ -338,6 +468,8 @@ export function drawPoster(
     ctx.fillText(labelStr, cx, cy + 6.5);
   }
   ctx.textAlign = 'left';
+
+  drawPosterCornerQR(ctx, false, qrImg);
 
   // Chân trang trong khung, phía trên viền hoa văn.
   mmFont(600, 5.5, 'Be Vietnam Pro');
