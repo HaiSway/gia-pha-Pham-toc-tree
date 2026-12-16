@@ -7,6 +7,7 @@ import { FinalExportSection, type FinalExportReason } from './FinalExportSection
 import { isMobileOrIOS, MOBILE_EXPORT_WARNING } from '../utils/device';
 import {
   countScopeMembers,
+  downloadCanvasJpeg,
   downloadCanvasPng,
   filterMembersForScope,
   findNameMatches,
@@ -52,19 +53,19 @@ const PRINT_CHOICES: { id: PrintChoice; title: string; desc: string; fileName: s
     id: 'hard',
     title: 'Xuất bản in gia phả',
     desc: 'Hàng ngang mỗi đời một hàng, line đỏ/xanh không chồng — in cứng treo nhà thờ họ, khổ 120×240',
-    fileName: 'ban-in-gia-pha-120x240.png',
+    fileName: 'ban-in-gia-pha-pham-toc-120x240.jpg',
   },
   {
     id: 'poster',
     title: 'Xuất phả đồ trực quan',
     desc: 'Xếp theo cành, cha nằm giữa trên các con — xem trực quan, khổ 120×240',
-    fileName: 'pha-do-truc-quan-120x240.png',
+    fileName: 'pha-do-truc-quan-pham-toc-120x240.jpg',
   },
   {
     id: 'a0-vertical',
     title: 'Khổ A0 ô đứng ngắt tiếng',
     desc: 'Khổ A0 (118,9×84,1 cm) – Cụ Tổ trong cuốn thư, 5 đời trên ngang, gộp Đời 6–14, ô đứng từ Đời 6+',
-    fileName: 'pha-do-a0-o-dung.png',
+    fileName: 'pha-do-a0-pham-toc.jpg',
   },
 ];
 
@@ -254,8 +255,9 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
         height: r.canvas.height,
         peopleCount: scopeMembers.length,
       }));
-      downloadCanvasPng(res.canvas, res.fileName);
-      setDownloadMsg(`Đã tải ảnh ${res.fileName} (${res.width}×${res.height}px, ${res.peopleCount} người).`);
+      const sizeBytes = await downloadCanvasJpeg(res.canvas, res.fileName);
+      const sizeMb = (sizeBytes / (1024 * 1024)).toFixed(1);
+      setDownloadMsg(`Đã tải ảnh JPEG nét cao ${res.fileName} (${res.width}×${res.height}px, ${sizeMb} MB, ${res.peopleCount} người).`);
       if (supabase) {
         const { error } = await supabase.from('print_editions').insert({
           scope_kind: scope.kind,
@@ -311,9 +313,9 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
     }));
     const d = new Date();
     const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-    const fileName = `gia-pha-mau-ban-cuoi-${ymd}.png`;
+    const fileName = `gia-pha-pham-toc-ban-cuoi-${ymd}.jpg`;
     if (onLogFinalExport) await onLogFinalExport(reasons, fileName);
-    downloadCanvasPng(res.canvas, fileName);
+    await downloadCanvasJpeg(res.canvas, fileName);
     setDownloadMsg(
       `Đã tải bản cuối ${fileName} (${res.width}×${res.height}px, ${res.peopleCount} người).`,
     );
@@ -362,7 +364,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
           {/* B1 — Chọn phạm vi + xem trước + tải ảnh */}
           <section>
             <h3 className="font-bold text-stone-800 mb-2 flex items-center gap-2">
-              <ImageIcon className="w-4 h-4 text-red-800" /> 1. Xuất ảnh PNG in phả đồ (120×240 & A0)
+              <ImageIcon className="w-4 h-4 text-red-800" /> 1. Xuất ảnh JPEG nét cao in phả đồ (120×240 & A0)
             </h3>
             <p className="text-sm text-stone-600 mb-3">
               Ảnh khổ lớn (120×240 hoặc A0), chồng đỏ, vợ đen, con gái xanh,

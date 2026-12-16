@@ -47,6 +47,11 @@ export interface DisputeCell {
  * Tranh chấp của một người: các ô có từ 2 đề xuất đang chờ với giá trị
  * new khác nhau. Đề xuất thêm người mới (_action) không tính.
  */
+/** Nhận diện đề xuất "Thêm người mới" (không phải sửa người đã có). */
+export function isCreateMemberRequest(req: PendingRequest): boolean {
+  return req.type === 'THEM_NGUOI' || req.changes?._action?.new === 'CREATE_MEMBER';
+}
+
 export function disputesForMember(
   pendingRequests: PendingRequest[],
   memberId: string,
@@ -54,6 +59,8 @@ export function disputesForMember(
   const byField = new Map<string, { reqId: string; by: string; value: string }[]>();
   for (const req of pendingRequests) {
     if (req.status !== 'PENDING' || req.target_id !== memberId) continue;
+    // Các đề xuất "Thêm người mới" là những người khác nhau, không bao giờ là tranh chấp sửa cùng 1 người
+    if (isCreateMemberRequest(req)) continue;
     for (const [field, delta] of Object.entries(req.changes ?? {})) {
       if (field === '_action') continue;
       const value = String(delta?.new ?? '').trim();

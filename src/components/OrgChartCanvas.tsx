@@ -26,6 +26,7 @@ import {
 import { SymbolBadges } from './SymbolBadges';
 import { TreeControlActions, TreeDisplayControls, TreeDisplayMode } from './TreeDisplayControls';
 import { GAP_6_14_ID } from '../utils/posterLayout';
+import { duongToIds, duongToLines, DuongToLine } from '../utils/duongTo';
 import {
   AVATAR_PRIMARY_PX,
   AVATAR_WIFE_PX,
@@ -526,6 +527,33 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
     );
   }, [layout.cards, transform.scale, transform.x, transform.y, viewportSize.height, viewportSize.width]);
 
+  // Đường kim vàng về Cụ Tổ (máy tính rê chuột, điện thoại chạm giữ sáng)
+  const [hoverPathId, setHoverPathId] = useState<string | null>(null);
+  const [stickyPathId, setStickyPathId] = useState<string | null>(null);
+  useEffect(() => {
+    if (selectedMemberId) setStickyPathId(selectedMemberId);
+  }, [selectedMemberId]);
+  const onHoverPath = useCallback((id: string | null) => {
+    if (id && dragStateRef.current.isDragging && dragStateRef.current.moved) return;
+    setHoverPathId(id);
+  }, []);
+  const connectorById = useMemo(() => {
+    const map = new Map<string, DuongToLine>();
+    for (const line of layout.connectors) map.set(line.id, line);
+    return map;
+  }, [layout.connectors]);
+  const duongTo = useMemo(() => {
+    const target = editableMode || connectingSource ? null : (hoverPathId ?? stickyPathId);
+    const ids = duongToIds(layout.cardById, target);
+    return { ids: new Set(ids), lines: duongToLines(ids, connectorById) };
+  }, [layout.cardById, connectorById, hoverPathId, stickyPathId, editableMode, connectingSource]);
+  const clearPathOnEmptyClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('.org-card')) return;
+    if (dragStateRef.current.moved) return;
+    if (Date.now() < suppressClickUntilRef.current) return;
+    setStickyPathId(null);
+  };
+
   const zoomBy = (factor: number) => {
     const el = containerRef.current;
     const cx = (el?.clientWidth || viewportSize.width) / 2;
@@ -735,6 +763,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
+        onClick={clearPathOnEmptyClick}
         onMouseLeave={handleMouseUp}
         onDoubleClick={(e) => zoomAt(e.clientX, e.clientY, 1.35)}
         onTouchStart={handleTouchStart}
@@ -801,6 +830,35 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
                 />
               );
             })}
+            {duongTo.lines.length > 0 && (
+              <g data-duong-to="true">
+                {duongTo.lines.map((l) => (
+                  <line
+                    key={`${l.id}-glow`}
+                    x1={l.x1}
+                    y1={l.y1}
+                    x2={l.x2}
+                    y2={l.y2}
+                    stroke="#facc15"
+                    strokeOpacity={0.45}
+                    strokeWidth={10}
+                    strokeLinecap="round"
+                  />
+                ))}
+                {duongTo.lines.map((l) => (
+                  <line
+                    key={l.id}
+                    x1={l.x1}
+                    y1={l.y1}
+                    x2={l.x2}
+                    y2={l.y2}
+                    stroke="#c9971c"
+                    strokeWidth={4}
+                    strokeLinecap="round"
+                  />
+                ))}
+              </g>
+            )}
           </svg>
 
           {/* Positioned Member Cards */}
@@ -826,6 +884,8 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
                   ...card.wives.map((w) => w.id),
                 ].some((id) => matchingFilterIds.has(id))
               }
+              onDuongTo={duongTo.ids.has(card.member.id)}
+              onHoverPath={onHoverPath}
               hasPending={pendingTargetIds.has(card.member.id)}
               hasWarning={warningMemberIds.has(card.member.id)}
               pendingTargetIds={pendingTargetIds}
@@ -899,6 +959,8 @@ interface OrgMemberCardProps {
   isSelected: boolean;
   isHighlighted: boolean;
   isDimmed: boolean;
+  onDuongTo: boolean;
+  onHoverPath: (id: string | null) => void;
   hasPending: boolean;
   hasWarning: boolean;
   pendingTargetIds: Set<string>;
@@ -930,7 +992,9 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
     isSelected,
     isHighlighted,
     isDimmed,
-    hasPending,
+    onDuongTo,
+  onHoverPath,
+  hasPending,
     hasWarning,
     pendingTargetIds,
     warningMemberIds,
@@ -964,7 +1028,9 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
             height: card.height,
           }}
           onClick={(e) => onToggleCollapse(member.id, e)}
-          className={`org-card absolute rounded-xl border-2 border-amber-400 bg-gradient-to-r from-red-950 via-red-800 to-red-950 text-amber-100 shadow-md flex flex-col items-center justify-center px-4 text-center cursor-pointer transition hover:brightness-110 ${
+          onMouseEnter={() => onHoverPath(member.id)}
+        onMouseLeave={() => onHoverPath(null)}
+        className={`org-card ${onDuongTo ? 'org-card-duong-to' : ''} absolute rounded-xl border-2 border-amber-400 bg-gradient-to-r from-red-950 via-red-800 to-red-950 text-amber-100 shadow-md flex flex-col items-center justify-center px-4 text-center cursor-pointer transition hover:brightness-110 ${
             isDimmed ? 'opacity-25' : 'opacity-100'
           }`}
           title="9 đời thất truyền phả ký — bấm để thu gọn hoặc mở nhánh Đời 15 trở xuống"
@@ -1013,7 +1079,8 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
           tabIndex={0}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClickCard(member); } }}
           onClick={() => onClickCard(member)}
-          className={`org-card group absolute rounded-xl cursor-pointer transition hover:brightness-105 ${
+          onMouseLeave={() => onHoverPath(null)}
+        className={`org-card ${onDuongTo ? 'org-card-duong-to' : ''} group absolute rounded-xl cursor-pointer transition hover:brightness-105 ${
             isDimmed ? 'opacity-25' : 'opacity-100'
           } ${isSelected ? 'ring-4 ring-amber-400 shadow-xl z-10' : isHighlighted ? 'ring-4 ring-amber-500 animate-pulse shadow-xl z-10' : ''}`}
           title={`Thủy Tổ ${displayName} — bấm để xem chi tiết`}
@@ -1086,7 +1153,9 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
           tabIndex={0}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClickCard(member); } }}
           onClick={() => onClickCard(member)}
-          className={`org-card org-card-zoom group absolute rounded-lg border-[1.5px] shadow-sm flex flex-col cursor-pointer ${vTheme.border} ${vTheme.bg} ${
+          onMouseEnter={() => onHoverPath(member.id)}
+        onMouseLeave={() => onHoverPath(null)}
+        className={`org-card ${onDuongTo ? 'org-card-duong-to' : ''} org-card-zoom group absolute rounded-lg border-[1.5px] shadow-sm flex flex-col cursor-pointer ${vTheme.border} ${vTheme.bg} ${
             isDimmed ? 'opacity-25' : 'opacity-100'
           } ${
             isSelected
@@ -1248,6 +1317,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
           const ox = r.left < vp.left + vp.width * 0.15 ? 'left' : r.right > vp.right - vp.width * 0.15 ? 'right' : 'center';
           const oy = r.top < vp.top + vp.height * 0.15 ? 'top' : r.bottom > vp.bottom - vp.height * 0.15 ? 'bottom' : 'center';
           el.style.setProperty('--hz-origin', `${ox} ${oy}`);
+          onHoverPath(member.id);
         }}
         onClick={() => onClickCard(member)}
         onDragOver={(e) => {
@@ -1266,7 +1336,8 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
             onCompleteConnectToTarget?.(member);
           }
         }}
-        className={`org-card group absolute rounded-xl border-2 shadow-sm flex flex-col justify-between cursor-pointer ${!editableMode && !connectingSource ? 'org-card-zoom' : ''} ${
+        onMouseLeave={() => onHoverPath(null)}
+        className={`org-card ${onDuongTo ? 'org-card-duong-to' : ''} group absolute rounded-xl border-2 shadow-sm flex flex-col justify-between cursor-pointer ${!editableMode && !connectingSource ? 'org-card-zoom' : ''} ${
           roleTheme.border
         } ${roleTheme.bg} ${isDimmed ? 'opacity-25' : 'opacity-100'} ${
           isSelected
