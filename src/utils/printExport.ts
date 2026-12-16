@@ -1256,3 +1256,33 @@ export async function renderA0VerticalCanvas(members: Member[], opts?: PosterOpt
   drawRowPoster(ctx, layout, measured.collapsed.members, null, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg);
   return { canvas, label: 'Khổ A0 ô đứng ngắt tiếng (gộp Đời 6–14)' };
 }
+
+
+export const PRINT_JPEG_QUALITY = 0.98;
+export const PRINT_EXPORT_WIDTH = 9600;
+export const PRINT_EXPORT_FALLBACK_WIDTH = 7200;
+
+export async function canvasToJpegBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+  const blob = await new Promise<Blob | null>((resolve) => {
+    canvas.toBlob(resolve, 'image/jpeg', PRINT_JPEG_QUALITY);
+  });
+  if (!blob || blob.size === 0) throw new Error('Trình duyệt không tạo được file JPEG, hãy thử lại.');
+  return blob;
+}
+
+export function downloadBlob(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+export async function downloadCanvasJpeg(canvas: HTMLCanvasElement, fileName: string): Promise<number> {
+  const blob = await canvasToJpegBlob(canvas);
+  downloadBlob(blob, fileName);
+  return blob.size;
+}

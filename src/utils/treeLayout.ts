@@ -114,6 +114,7 @@ export interface PositionedCard {
   descendantCount: number; // total descendants (including spouses of descendants)
   isCollapsed: boolean;
   hasMismatchWithParent: boolean;
+  parentCardId?: string; // id ô cha trực tiếp trên cây hiển thị (phục vụ đường kim vàng về Cụ Tổ)
   isFounder: boolean; // true for the Đời 1 founder card (2x size + dragon strip)
   isVertical?: boolean; // true cho ô đứng ngắt từng tiếng từ Đời 6+ (Đời 15–21)
 }
@@ -589,6 +590,7 @@ export function buildOrgTreeLayout(
       wives: node.wives,
       childrenCount: node.directChildrenCount,
       descendantCount: node.descendantCount,
+      parentCardId: parentMember?.id,
       isCollapsed: node.isCollapsed,
       hasMismatchWithParent,
       isFounder: node.isFounder,

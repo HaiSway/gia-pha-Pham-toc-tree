@@ -6,7 +6,7 @@ import type { Member } from '../types/genealogy';
 import { A0_MM, GAP_6_14_ID, POSTER_MM } from './posterLayout';
 import { ROW_GAPS, type RowLayout } from './posterRowLayout';
 import { POSTER_FONTS } from './posterFonts';
-import { drawAppStyleCard, drawPosterCornerQR, drawPosterTitle, drawRootScrollBox, type PosterTextSettings } from './posterDraw';
+import { drawAppStyleCard, drawPosterCornerQR, drawPosterLegendCard, drawPosterTitle, drawRootScrollBox, type PosterTextSettings } from './posterDraw';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Ctx = any;
@@ -108,6 +108,7 @@ export function drawRowPoster(
   }
   ctx.textAlign = 'left';
 
+  drawPosterLegendCard(ctx, isA0, martyrBadgeImg);
   drawPosterCornerQR(ctx, isA0, qrImg);
 
   // Chân trang trong khung, phía trên viền hoa văn.
