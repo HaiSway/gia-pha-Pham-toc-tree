@@ -1072,7 +1072,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
             ? { border: 'border-stone-700', bg: 'bg-stone-50', bar: 'bg-stone-800 text-stone-50', name: 'text-stone-900' }
             : { border: 'border-sky-700', bg: 'bg-sky-50/70', bar: 'bg-sky-700 text-sky-50', name: 'text-sky-900' };
       const words = splitVerticalWords(member.ho_ten.toUpperCase());
-      const vLife = lifeTextYearsOnly(member, true);
+      const vLife = lifeTextYearsOnly(member, false);
       const vSyms = getPersonSymbols(member, eldestSonIds, directGrandsonIds);
       return (
         <div
@@ -1118,7 +1118,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
               <div className="w-full mt-1 pt-1 border-t border-stone-300/80 space-y-1">
                 {card.wives.map((wife) => {
                   const wWords = splitVerticalWords(wife.ho_ten.toUpperCase());
-                  const wLife = lifeTextYearsOnly(wife, true);
+                  const wLife = lifeTextYearsOnly(wife, false);
                   return (
                     <div
                       key={wife.id}
@@ -1195,7 +1195,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
     // Dòng dưới tên = năm sinh – năm mất (chỉ năm, chuẩn anh chốt 11/12: ai có
     // ngày tháng năm mất thì dưới tên chỉ cần năm sinh - năm mất, ngày giỗ hiện
     // badge bên phải). Ngày/tháng đầy đủ xem trong bảng chi tiết.
-    const lifeText = lifeTextYearsOnly(member, true);
+    const lifeText = lifeTextYearsOnly(member, false);
 
     // Tên 1 dòng, chữ tự thu nhỏ vừa khung (chuẩn anh chốt 11/12: TÊN KHÔNG
     // XUỐNG DÒNG). Bề rộng tên = ô trừ đệm, ảnh đại diện và cột phải
@@ -1440,7 +1440,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                     {pendingTargetIds.has(d.id) && <span className="w-2 h-2 rounded-full bg-amber-400 inline-block shrink-0" title="Đang có đề xuất chờ duyệt" />}
                   </div>
                   <div className="flex items-center justify-between gap-1 text-[10px] text-stone-600">
-                    {(d.nam_sinh || d.ngay_mat) && <span className="truncate">{lifeTextYearsOnly(d, true)}</span>}
+                    {(d.nam_sinh || d.ngay_mat) && <span className="truncate">{lifeTextYearsOnly(d, false)}</span>}
                     <span className="flex items-center gap-1 shrink-0 ml-auto">
                       <SymbolBadges symbols={getPersonSymbols(d, eldestSonIds, directGrandsonIds)} />
                     </span>
@@ -1585,7 +1585,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
                 {!compactWife && (
                   <div className="flex items-center justify-between gap-1 text-[10px] text-stone-600">
                     {(wife.nam_sinh || wife.ngay_mat) && (
-                      <span className="truncate">{lifeTextYearsOnly(wife, true)}</span>
+                      <span className="truncate">{lifeTextYearsOnly(wife, false)}</span>
                     )}
                     <span className="flex items-center gap-1 shrink-0 ml-auto">
                       <SymbolBadges

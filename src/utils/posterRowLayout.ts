@@ -6,7 +6,7 @@
 import type { Member } from '../types/genealogy';
 import {
   A0_MM, GAP_6_14_ID, POSTER_ZONES, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, PAD_MM,
-  a0TreeZone, boxHeightMm, boxWidthMm, buildPosterTree, collapseLostGenerations,
+  a0TreeZone, boxHeightMm, boxWidthMm, buildPosterTree, cardHeaderHeightMm, collapseLostGenerations,
   fontMainMm, fontSubMm, isStandaloneDau, personTextLines, stdBoxWidth5,
   textWidthMm, treeZone,
   type PosterBox, type PosterLabel, type PosterLayoutOptions, type PosterTextLine,
@@ -825,7 +825,7 @@ function layoutOnce(members: Member[], o: RowLayoutOptions): RowLayout {
       for (const u of g.units) {
         const textLines: PosterTextLine[] = [];
         const personTops: number[] = [];
-        let cursor = bandY.get(doi)!;
+        let cursor = bandY.get(doi)! + cardHeaderHeightMm(doi, u.persons[0].member.id === GAP_6_14_ID, o.paper);
         u.persons.forEach((p, i) => {
           if (i > 0) cursor += 2;
           personTops.push(cursor);
@@ -888,6 +888,44 @@ function layoutOnce(members: Member[], o: RowLayoutOptions): RowLayout {
   }
   const rowCounts: Record<number, number> = {};
   for (const doi of dois) rowCounts[doi] = orderByDoi.get(doi)!.length;
+
+  // Căn giữa dải băng Đời 6–14 thẳng trục Cụ Tổ (Đời 1) xuống và nối đúng 1 đường gọn gàng
+  const rootBox = boxes.find((b) => b.doi === 1);
+  const gapBox = boxes.find((b) => b.id === GAP_6_14_ID);
+  if (rootBox && gapBox) {
+    const rootCx = rootBox.x + rootBox.w / 2;
+    gapBox.x = rootCx - gapBox.w / 2;
+    for (const ln of lines) {
+      if (ln.childIds.includes(GAP_6_14_ID)) {
+        const idx = ln.childIds.indexOf(GAP_6_14_ID);
+        ln.childDropXs[idx] = rootCx;
+        ln.busX0 = Math.min(ln.parentDropX, ...ln.childDropXs);
+        ln.busX1 = Math.max(ln.parentDropX, ...ln.childDropXs);
+        const parentBox = boxes.find((b) => b.id === ln.parentId);
+        const pBottom = parentBox ? parentBox.y + parentBox.h : (ln.segments[0]?.y1 ?? ln.busY - 5);
+        ln.segments = [
+          { x1: ln.parentDropX, y1: pBottom, x2: ln.parentDropX, y2: ln.busY },
+          ...(ln.busX1 - ln.busX0 > 0.1 ? [{ x1: ln.busX0, y1: ln.busY, x2: ln.busX1, y2: ln.busY }] : []),
+          ...ln.childIds.map((cid, ci) => {
+            const cb = boxes.find((b) => b.id === cid);
+            return { x1: ln.childDropXs[ci], y1: ln.busY, x2: ln.childDropXs[ci], y2: cb ? cb.y : ln.busY + 5 };
+          }),
+        ];
+      } else if (ln.parentId === GAP_6_14_ID) {
+        ln.parentDropX = rootCx;
+        ln.busX0 = Math.min(rootCx, ...ln.childDropXs);
+        ln.busX1 = Math.max(rootCx, ...ln.childDropXs);
+        ln.segments = [
+          { x1: rootCx, y1: gapBox.y + gapBox.h, x2: rootCx, y2: ln.busY },
+          ...(ln.busX1 - ln.busX0 > 0.1 ? [{ x1: ln.busX0, y1: ln.busY, x2: ln.busX1, y2: ln.busY }] : []),
+          ...ln.childIds.map((cid, ci) => {
+            const cb = boxes.find((b) => b.id === cid);
+            return { x1: ln.childDropXs[ci], y1: ln.busY, x2: ln.childDropXs[ci], y2: cb ? cb.y : ln.busY + 5 };
+          }),
+        ];
+      }
+    }
+  }
 
   return {
     paper: o.paper,

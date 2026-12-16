@@ -364,10 +364,16 @@ export function boxWidthMm(m: Member, wives: Member[], stdW: number, o?: PosterL
   return stdW;
 }
 
+/** Chiều cao thanh tiêu đề màu "Đời X" trên đầu mỗi ô bản in (kiểu thẻ app). */
+export function cardHeaderHeightMm(doi: number, isGap: boolean, paper?: '120x240' | 'a0'): number {
+  if (doi === 1 || isGap) return 0;
+  return paper === 'a0' ? 3.0 : 4.2;
+}
+
 export function boxHeightMm(m: Member, wives: Member[], w: number, o?: PosterLayoutOptions): number {
   if (m.doi === 1) return o?.paper === 'a0' ? 119 : 164; // Chiều cao cuốn thư đỏ Cụ Tổ
   if (m.id === GAP_6_14_ID) return o?.paper === 'a0' ? 14 : 18;
-  return linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o));
+  return cardHeaderHeightMm(m.doi, false, o?.paper) + linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o));
 }
 
 /** Số cột lá: trước gom và sau gom anh em liền nhau không con thành khối dọc. */
@@ -742,7 +748,7 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
     const y = slots[slotIndex(node.doi, node.foldRow)].y + oy;
     const textLines: PosterTextLine[] = [];
     const personTops: number[] = [];
-    let cursor = y;
+    let cursor = y + cardHeaderHeightMm(node.doi, node.persons[0].member.id === GAP_6_14_ID, o.paper);
     node.persons.forEach((p, i) => {
       if (i > 0) cursor += 2;
       personTops.push(cursor);
@@ -882,6 +888,49 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
       cy: b.y - POSTER_BADGE.bottomGapMm - POSTER_BADGE.r,
       r: POSTER_BADGE.r,
     }));
+
+  // Căn giữa dải băng Đời 6–14 thẳng trục Cụ Tổ (Đời 1) xuống và nối đúng 1 đường gọn gàng
+  const rootBox = boxes.find((b) => b.doi === 1);
+  const gapBox = boxes.find((b) => b.id === GAP_6_14_ID);
+  if (rootBox && gapBox) {
+    const rootCx = rootBox.x + rootBox.w / 2;
+    gapBox.x = rootCx - gapBox.w / 2;
+    for (const ln of lines) {
+      if (ln.childIds.includes(GAP_6_14_ID)) {
+        const parentBox = boxes.find((b) => b.id === ln.parentId);
+        const pCx = parentBox ? parentBox.x + parentBox.w / 2 : (ln.segments[0]?.x1 ?? rootCx);
+        const pBottom = parentBox ? parentBox.y + parentBox.h : (ln.segments[0]?.y1 ?? gapBox.y - 10);
+        const busY = (pBottom + gapBox.y) / 2;
+        const cXs = ln.childIds.map((cid) => {
+          const cb = boxes.find((b) => b.id === cid);
+          return cb ? cb.x + cb.w / 2 : rootCx;
+        });
+        const busX0 = Math.min(pCx, ...cXs);
+        const busX1 = Math.max(pCx, ...cXs);
+        ln.segments = [
+          { x1: pCx, y1: pBottom, x2: pCx, y2: busY },
+          ...(busX1 - busX0 > 0.1 ? [{ x1: busX0, y1: busY, x2: busX1, y2: busY }] : []),
+          ...ln.childIds.map((cid, ci) => {
+            const cb = boxes.find((b) => b.id === cid);
+            return { x1: cXs[ci], y1: busY, x2: cXs[ci], y2: cb ? cb.y : gapBox.y };
+          }),
+        ];
+      } else if (ln.parentId === GAP_6_14_ID) {
+        const pBottom = gapBox.y + gapBox.h;
+        const cBoxes = ln.childIds.map((cid) => boxes.find((b) => b.id === cid)).filter((b): b is PosterBox => Boolean(b));
+        const minChildY = cBoxes.length ? Math.min(...cBoxes.map((b) => b.y)) : pBottom + 12;
+        const busY = (pBottom + minChildY) / 2;
+        const cXs = cBoxes.map((b) => b.x + b.w / 2);
+        const busX0 = Math.min(rootCx, ...cXs);
+        const busX1 = Math.max(rootCx, ...cXs);
+        ln.segments = [
+          { x1: rootCx, y1: pBottom, x2: rootCx, y2: busY },
+          ...(busX1 - busX0 > 0.1 ? [{ x1: busX0, y1: busY, x2: busX1, y2: busY }] : []),
+          ...cBoxes.map((cb) => ({ x1: cb.x + cb.w / 2, y1: busY, x2: cb.x + cb.w / 2, y2: cb.y })),
+        ];
+      }
+    }
+  }
 
   return {
     boxes, lines, labels, badges,

@@ -2,7 +2,7 @@
 // duyệt (printExport.renderPosterCanvas) và script xuất PNG bằng Node
 // (@napi-rs/canvas) để hai đường vẽ giống hệt nhau. Lệnh CL 011 lần 3.
 import type { Member } from '../types/genealogy';
-import { GAP_6_14_ID, POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, type PosterBox, type PosterLayout } from './posterLayout';
+import { GAP_6_14_ID, POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, cardHeaderHeightMm, isStandaloneDau, type PosterBox, type PosterLayout } from './posterLayout';
 import { POSTER_FONTS } from './posterFonts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -107,6 +107,167 @@ export function drawRootScrollBox(
   ctx.textBaseline = 'alphabetic';
 }
 
+
+/** Vẽ 1 ô thành viên (hoặc băng Đời 6–14) đồng bộ giao diện thẻ trong app:
+ *  bo góc, thanh tiêu đề màu "Đời X" (đỏ suất đinh / xanh con gái / xám con dâu),
+ *  tên ngắt tiếng sắc nét, năm sinh–mất gọn, gạch ngang mảnh ngăn cách vợ/chồng. */
+export function drawAppStyleCard(
+  ctx: Ctx,
+  box: PosterBox,
+  byId: Map<string, Member>,
+  fontSpec: { family: string; weight: number; capHeightEm: number },
+  isA0: boolean,
+) {
+  const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
+    ctx.font = `${weight} ${mm}px "${family}", "Be Vietnam Pro", sans-serif`;
+  };
+  const isGapBanner = box.id === GAP_6_14_ID;
+  const isEarly = box.doi >= 2 && box.doi <= 5;
+  const radius = isGapBanner ? (isA0 ? 2.0 : 2.8) : (isA0 ? 1.4 : 2.0);
+  const drawRoundRect = (x: number, y: number, w: number, h: number, r: number) => {
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(x, y, w, h, r);
+    } else {
+      ctx.rect(x, y, w, h);
+    }
+  };
+
+  if (isGapBanner) {
+    ctx.fillStyle = '#7f1d1d';
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = isA0 ? 1.1 : 1.4;
+    drawRoundRect(box.x, box.y, box.w, box.h, radius);
+    ctx.fill();
+    ctx.stroke();
+    const totalH = box.textLines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0);
+    let cursor = box.y + Math.max(1.5, (box.h - totalH) / 2);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    for (const line of box.textLines) {
+      cursor += line.gapBeforeMm;
+      mmFont(fontSpec.weight, line.fontMm);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillText(line.text, box.x + box.w / 2, cursor + line.fontMm * fontSpec.capHeightEm + line.fontMm * 0.12);
+      cursor += line.fontMm * 1.25;
+    }
+    ctx.textAlign = 'left';
+    return;
+  }
+
+  const origMember = byId.get(box.member.id) ?? box.member;
+  const role = origMember.vai_tro;
+  const theme =
+    role === 'con_gai'
+      ? { bg: '#f0f9ff', border: '#0369a1', bar: '#0369a1', barText: '#f0f9ff', name: '#0c4a6e' }
+      : role === 'vo_dau'
+        ? { bg: '#fafaf9', border: '#44403c', bar: '#292524', barText: '#fafaf9', name: '#1c1917' }
+        : { bg: isEarly ? '#fffbeb' : '#fffdf5', border: isEarly ? '#991b1b' : '#b91c1c', bar: '#991b1b', barText: '#fef3c7', name: '#7f1d1d' };
+
+  const headerH = cardHeaderHeightMm(box.doi, false, isA0 ? 'a0' : '120x240');
+  const realDoi = origMember.doi ?? box.doi;
+
+  // 1. Nền ô bo góc
+  ctx.fillStyle = theme.bg;
+  drawRoundRect(box.x, box.y, box.w, box.h, radius);
+  ctx.fill();
+
+  // 2. Thanh tiêu đề màu "Đời X" cắt khít bo góc trên
+  if (headerH > 0) {
+    ctx.save();
+    drawRoundRect(box.x, box.y, box.w, box.h, radius);
+    ctx.clip();
+    ctx.fillStyle = theme.bar;
+    ctx.fillRect(box.x, box.y, box.w, headerH);
+    ctx.restore();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = theme.barText;
+    mmFont(700, isA0 ? 1.95 : 2.7, 'Be Vietnam Pro');
+    ctx.fillText(`Đời ${realDoi}`, box.x + box.w / 2, box.y + headerH * 0.54);
+  }
+
+  // 3. Viền bo góc theo giới tính/vai trò
+  ctx.strokeStyle = theme.border;
+  ctx.lineWidth = isEarly ? (isA0 ? 0.85 : 1.05) : (isA0 ? 0.5 : 0.65);
+  drawRoundRect(box.x, box.y, box.w, box.h, radius);
+  ctx.stroke();
+
+  // 4. Vùng nội dung dưới thanh tiêu đề
+  const bodyY = box.y + headerH;
+  const bodyH = Math.max(1, box.h - headerH);
+
+  const drawPersonLines = (lines: typeof box.textLines, top: number, slotH: number) => {
+    const totalH = lines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0);
+    let cursor = top + Math.max(1.2, (slotH - totalH) / 2);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    let prevMemberId = '';
+    for (const line of lines) {
+      const isWifeDivider =
+        line.kind === 'wife' &&
+        line.gapBeforeMm > 0 &&
+        prevMemberId !== '' &&
+        line.memberId !== prevMemberId &&
+        !isStandaloneDau(origMember);
+      if (isWifeDivider) {
+        const divY = cursor + line.gapBeforeMm * 0.45;
+        ctx.strokeStyle = '#d6d3d1';
+        ctx.lineWidth = isA0 ? 0.28 : 0.38;
+        ctx.beginPath();
+        ctx.moveTo(box.x + 1.4, divY);
+        ctx.lineTo(box.x + box.w - 1.4, divY);
+        ctx.stroke();
+      }
+      cursor += line.gapBeforeMm;
+      const person = byId.get(line.memberId);
+      const color =
+        line.kind === 'placeholder' ? '#991b1b'
+        : line.kind === 'wife' ? '#292524'
+        : line.kind === 'life' ? (person?.vai_tro === 'vo_dau' ? '#78716c' : '#57534e')
+        : person?.vai_tro === 'con_gai' ? '#0c4a6e'
+        : '#7f1d1d';
+      mmFont(fontSpec.weight, line.fontMm);
+      ctx.fillStyle = color;
+      ctx.fillText(line.text, box.x + box.w / 2, cursor + line.fontMm * fontSpec.capHeightEm + line.fontMm * 0.12);
+      cursor += line.fontMm * 1.25;
+      prevMemberId = line.memberId;
+    }
+    ctx.textAlign = 'left';
+  };
+
+  if (box.kind === 'block' && box.persons.length > 1) {
+    const personLines = box.persons.map((person) => {
+      const ids = new Set([person.member.id, ...person.wives.map((w) => w.id)]);
+      return box.textLines.filter((l) => ids.has(l.memberId));
+    });
+    const natural = personLines.map(
+      (lines) => 3 + lines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0),
+    );
+    const naturalTotal = natural.reduce((a, b) => a + b, 0) + (box.persons.length - 1) * 1.8;
+    const slotScale = naturalTotal > 0 ? bodyH / naturalTotal : 1;
+    let acc = bodyY;
+    personLines.forEach((lines, i) => {
+      if (i > 0) {
+        const divY = acc + 0.9 * slotScale;
+        ctx.strokeStyle = '#d6d3d1';
+        ctx.lineWidth = isA0 ? 0.3 : 0.4;
+        ctx.beginPath();
+        ctx.moveTo(box.x + 1.2, divY);
+        ctx.lineTo(box.x + box.w - 1.2, divY);
+        ctx.stroke();
+        acc += 1.8 * slotScale;
+      }
+      const sh = natural[i] * slotScale;
+      drawPersonLines(lines, acc, sh);
+      acc += sh;
+    });
+  } else {
+    drawPersonLines(box.textLines, bodyY, bodyH);
+  }
+}
+
 export function drawPoster(
   ctx: Ctx,
   layout: PosterLayout,
@@ -145,73 +306,14 @@ export function drawPoster(
   }
   ctx.setLineDash([]);
 
-  // Ô/khối: Đời 1 cuốn thư lưỡng long, Đời 2–5 nằm ngang trang trọng viền kép đỏ–vàng, Đời 6–14 băng đỏ.
+  // Ô/khối đồng bộ kiểu thẻ app: Đời 1 cuốn thư đỏ, Đời 2–5 & 15–21 thẻ bo góc có thanh tiêu đề Đời X.
   const byId = new Map(members.map((m) => [m.id, m]));
   for (const box of layout.boxes) {
-    const isGapBanner = box.id === GAP_6_14_ID;
-    const isRootScroll = box.doi === 1;
-    const isEarly = box.doi >= 2 && box.doi <= 5;
-    if (isRootScroll) {
+    if (box.doi === 1) {
       drawRootScrollBox(ctx, box, rootScrollImg ?? null, false);
       continue;
     }
-    ctx.fillStyle = isGapBanner ? '#991b1b' : isEarly ? '#fffbeb' : '#fffdf5';
-    ctx.strokeStyle = isGapBanner ? '#f59e0b' : isEarly ? '#991b1b' : '#b91c1c';
-    ctx.lineWidth = isGapBanner ? 1.4 : isEarly ? 1.2 : 0.5;
-    ctx.beginPath();
-    ctx.rect(box.x, box.y, box.w, box.h);
-    ctx.fill();
-    ctx.stroke();
-    if (isEarly) {
-      ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = 0.55;
-      ctx.strokeRect(box.x + 1.8, box.y + 1.8, box.w - 3.6, box.h - 3.6);
-    }
-    if (box.kind === 'block') {
-      ctx.strokeStyle = '#d6d3d1';
-      ctx.lineWidth = 0.35;
-      for (let i = 1; i < box.personTops.length; i++) {
-        const y = box.personTops[i] - 1;
-        ctx.beginPath();
-        ctx.moveTo(box.x + 1, y);
-        ctx.lineTo(box.x + box.w - 1, y);
-        ctx.stroke();
-      }
-    }
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    let cursor = box.y + 2; // đệm trên 2mm khớp linesHeightMm
-    for (const line of box.textLines) {
-      cursor += line.gapBeforeMm;
-      const person = byId.get(line.memberId);
-      const color =
-        line.memberId === GAP_6_14_ID ? '#fef3c7'
-        : line.kind === 'placeholder' ? '#e60000'
-        : line.kind === 'wife' ? '#1c1917'
-        : person?.vai_tro === 'con_gai' ? '#0000cc'
-        : line.kind === 'life' && person?.vai_tro === 'vo_dau' ? '#1c1917'
-        : '#e60000';
-      mmFont(fontSpec.weight, line.fontMm);
-      ctx.fillStyle = color;
-      ctx.fillText(line.text, box.x + box.w / 2, cursor + line.fontMm * fontSpec.capHeightEm + line.fontMm * 0.12);
-      cursor += line.fontMm * 1.25;
-    }
-    ctx.textAlign = 'left';
-  }
-
-  // Huy hiệu số đời trên đầu mỗi khung (bổ sung 012): tròn đỏ chữ trắng,
-  // đường kính 5mm, chỉ số đời; chữ số cao ~3mm (Be Vietnam Pro cap 0,74em
-  // × 4,1mm ≈ 3,03mm), đậm 700 — đúng weight printExport đã nạp/kiểm font.
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-  for (const badge of layout.badges) {
-    ctx.fillStyle = '#b91c1c';
-    ctx.beginPath();
-    ctx.arc(badge.cx, badge.cy, badge.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    mmFont(700, 4.1, 'Be Vietnam Pro');
-    ctx.fillText(badge.text ?? String(badge.doi), badge.cx, badge.cy + 1.52);
+    drawAppStyleCard(ctx, box, byId, fontSpec, false);
   }
 
   // Nhãn đời: toạ độ từ posterLayout (đã tránh chồng ô/line, script kiểm

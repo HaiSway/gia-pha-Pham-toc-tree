@@ -192,7 +192,7 @@ index 0c6a301..c0cd4a2 100644
  
  const ChangeRow: React.FC<{
 diff --git a/src/components/OrgChartCanvas.tsx b/src/components/OrgChartCanvas.tsx
-index 21f64de..7018e7a 100644
+index 21f64de..54f31dd 100644
 --- a/src/components/OrgChartCanvas.tsx
 +++ b/src/components/OrgChartCanvas.tsx
 @@ -24,17 +24,20 @@ import {
@@ -464,7 +464,7 @@ index 21f64de..7018e7a 100644
 +            ? { border: 'border-stone-700', bg: 'bg-stone-50', bar: 'bg-stone-800 text-stone-50', name: 'text-stone-900' }
 +            : { border: 'border-sky-700', bg: 'bg-sky-50/70', bar: 'bg-sky-700 text-sky-50', name: 'text-sky-900' };
 +      const words = splitVerticalWords(member.ho_ten.toUpperCase());
-+      const vLife = lifeTextYearsOnly(member, true);
++      const vLife = lifeTextYearsOnly(member, false);
 +      const vSyms = getPersonSymbols(member, eldestSonIds, directGrandsonIds);
 +      return (
 +        <div
@@ -510,7 +510,7 @@ index 21f64de..7018e7a 100644
 +              <div className="w-full mt-1 pt-1 border-t border-stone-300/80 space-y-1">
 +                {card.wives.map((wife) => {
 +                  const wWords = splitVerticalWords(wife.ho_ten.toUpperCase());
-+                  const wLife = lifeTextYearsOnly(wife, true);
++                  const wLife = lifeTextYearsOnly(wife, false);
 +                  return (
 +                    <div
 +                      key={wife.id}
@@ -552,6 +552,15 @@ index 21f64de..7018e7a 100644
      // Strict Role Color Scheme per ANTIGRAVITY_SPEC.md:
      // - Đỏ (xuat_dinh): Đàn ông suất đinh trong họ
      // - Đen (vo_dau): Vợ / Con dâu
+@@ -971,7 +1195,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+     // Dòng dưới tên = năm sinh – năm mất (chỉ năm, chuẩn anh chốt 11/12: ai có
+     // ngày tháng năm mất thì dưới tên chỉ cần năm sinh - năm mất, ngày giỗ hiện
+     // badge bên phải). Ngày/tháng đầy đủ xem trong bảng chi tiết.
+-    const lifeText = lifeTextYearsOnly(member, true);
++    const lifeText = lifeTextYearsOnly(member, false);
+ 
+     // Tên 1 dòng, chữ tự thu nhỏ vừa khung (chuẩn anh chốt 11/12: TÊN KHÔNG
+     // XUỐNG DÒNG). Bề rộng tên = ô trừ đệm, ảnh đại diện và cột phải
 @@ -1055,7 +1279,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
            >
              <img
@@ -603,6 +612,24 @@ index 21f64de..7018e7a 100644
                    {/* Dòng năm sinh/mất chỉ hiện khi có năm để hiện — người không có năm nào
                        thì huy hiệu M bên phải đã nói trạng thái rồi. */}
                    {!(editableMode && card.wives.length >= 3) &&
+@@ -1195,7 +1440,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+                     {pendingTargetIds.has(d.id) && <span className="w-2 h-2 rounded-full bg-amber-400 inline-block shrink-0" title="Đang có đề xuất chờ duyệt" />}
+                   </div>
+                   <div className="flex items-center justify-between gap-1 text-[10px] text-stone-600">
+-                    {(d.nam_sinh || d.ngay_mat) && <span className="truncate">{lifeTextYearsOnly(d, true)}</span>}
++                    {(d.nam_sinh || d.ngay_mat) && <span className="truncate">{lifeTextYearsOnly(d, false)}</span>}
+                     <span className="flex items-center gap-1 shrink-0 ml-auto">
+                       <SymbolBadges symbols={getPersonSymbols(d, eldestSonIds, directGrandsonIds)} />
+                     </span>
+@@ -1340,7 +1585,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
+                 {!compactWife && (
+                   <div className="flex items-center justify-between gap-1 text-[10px] text-stone-600">
+                     {(wife.nam_sinh || wife.ngay_mat) && (
+-                      <span className="truncate">{lifeTextYearsOnly(wife, true)}</span>
++                      <span className="truncate">{lifeTextYearsOnly(wife, false)}</span>
+                     )}
+                     <span className="flex items-center gap-1 shrink-0 ml-auto">
+                       <SymbolBadges
 diff --git a/src/components/PrintModal.tsx b/src/components/PrintModal.tsx
 index 23e328f..c97abc2 100644
 --- a/src/components/PrintModal.tsx
@@ -844,7 +871,7 @@ index d06e03e..18895c0 100644
          'BEGIN:VALARM',
          'ACTION:DISPLAY',
 diff --git a/src/utils/posterDraw.ts b/src/utils/posterDraw.ts
-index c2d5fd5..6425b5c 100644
+index c2d5fd5..28527a2 100644
 --- a/src/utils/posterDraw.ts
 +++ b/src/utils/posterDraw.ts
 @@ -2,7 +2,7 @@
@@ -852,11 +879,11 @@ index c2d5fd5..6425b5c 100644
  // (@napi-rs/canvas) để hai đường vẽ giống hệt nhau. Lệnh CL 011 lần 3.
  import type { Member } from '../types/genealogy';
 -import { POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, type PosterLayout } from './posterLayout';
-+import { GAP_6_14_ID, POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, type PosterBox, type PosterLayout } from './posterLayout';
++import { GAP_6_14_ID, POSTER_MM, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, cardHeaderHeightMm, isStandaloneDau, type PosterBox, type PosterLayout } from './posterLayout';
  import { POSTER_FONTS } from './posterFonts';
  
  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-@@ -55,6 +55,58 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
+@@ -55,6 +55,219 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
  }
  
@@ -912,10 +939,171 @@ index c2d5fd5..6425b5c 100644
 +  ctx.textBaseline = 'alphabetic';
 +}
 +
++
++/** Vẽ 1 ô thành viên (hoặc băng Đời 6–14) đồng bộ giao diện thẻ trong app:
++ *  bo góc, thanh tiêu đề màu "Đời X" (đỏ suất đinh / xanh con gái / xám con dâu),
++ *  tên ngắt tiếng sắc nét, năm sinh–mất gọn, gạch ngang mảnh ngăn cách vợ/chồng. */
++export function drawAppStyleCard(
++  ctx: Ctx,
++  box: PosterBox,
++  byId: Map<string, Member>,
++  fontSpec: { family: string; weight: number; capHeightEm: number },
++  isA0: boolean,
++) {
++  const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
++    ctx.font = `${weight} ${mm}px "${family}", "Be Vietnam Pro", sans-serif`;
++  };
++  const isGapBanner = box.id === GAP_6_14_ID;
++  const isEarly = box.doi >= 2 && box.doi <= 5;
++  const radius = isGapBanner ? (isA0 ? 2.0 : 2.8) : (isA0 ? 1.4 : 2.0);
++  const drawRoundRect = (x: number, y: number, w: number, h: number, r: number) => {
++    ctx.beginPath();
++    if (typeof ctx.roundRect === 'function') {
++      ctx.roundRect(x, y, w, h, r);
++    } else {
++      ctx.rect(x, y, w, h);
++    }
++  };
++
++  if (isGapBanner) {
++    ctx.fillStyle = '#7f1d1d';
++    ctx.strokeStyle = '#f59e0b';
++    ctx.lineWidth = isA0 ? 1.1 : 1.4;
++    drawRoundRect(box.x, box.y, box.w, box.h, radius);
++    ctx.fill();
++    ctx.stroke();
++    const totalH = box.textLines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0);
++    let cursor = box.y + Math.max(1.5, (box.h - totalH) / 2);
++    ctx.textAlign = 'center';
++    ctx.textBaseline = 'alphabetic';
++    for (const line of box.textLines) {
++      cursor += line.gapBeforeMm;
++      mmFont(fontSpec.weight, line.fontMm);
++      ctx.fillStyle = '#fef3c7';
++      ctx.fillText(line.text, box.x + box.w / 2, cursor + line.fontMm * fontSpec.capHeightEm + line.fontMm * 0.12);
++      cursor += line.fontMm * 1.25;
++    }
++    ctx.textAlign = 'left';
++    return;
++  }
++
++  const origMember = byId.get(box.member.id) ?? box.member;
++  const role = origMember.vai_tro;
++  const theme =
++    role === 'con_gai'
++      ? { bg: '#f0f9ff', border: '#0369a1', bar: '#0369a1', barText: '#f0f9ff', name: '#0c4a6e' }
++      : role === 'vo_dau'
++        ? { bg: '#fafaf9', border: '#44403c', bar: '#292524', barText: '#fafaf9', name: '#1c1917' }
++        : { bg: isEarly ? '#fffbeb' : '#fffdf5', border: isEarly ? '#991b1b' : '#b91c1c', bar: '#991b1b', barText: '#fef3c7', name: '#7f1d1d' };
++
++  const headerH = cardHeaderHeightMm(box.doi, false, isA0 ? 'a0' : '120x240');
++  const realDoi = origMember.doi ?? box.doi;
++
++  // 1. Nền ô bo góc
++  ctx.fillStyle = theme.bg;
++  drawRoundRect(box.x, box.y, box.w, box.h, radius);
++  ctx.fill();
++
++  // 2. Thanh tiêu đề màu "Đời X" cắt khít bo góc trên
++  if (headerH > 0) {
++    ctx.save();
++    drawRoundRect(box.x, box.y, box.w, box.h, radius);
++    ctx.clip();
++    ctx.fillStyle = theme.bar;
++    ctx.fillRect(box.x, box.y, box.w, headerH);
++    ctx.restore();
++
++    ctx.textAlign = 'center';
++    ctx.textBaseline = 'middle';
++    ctx.fillStyle = theme.barText;
++    mmFont(700, isA0 ? 1.95 : 2.7, 'Be Vietnam Pro');
++    ctx.fillText(`Đời ${realDoi}`, box.x + box.w / 2, box.y + headerH * 0.54);
++  }
++
++  // 3. Viền bo góc theo giới tính/vai trò
++  ctx.strokeStyle = theme.border;
++  ctx.lineWidth = isEarly ? (isA0 ? 0.85 : 1.05) : (isA0 ? 0.5 : 0.65);
++  drawRoundRect(box.x, box.y, box.w, box.h, radius);
++  ctx.stroke();
++
++  // 4. Vùng nội dung dưới thanh tiêu đề
++  const bodyY = box.y + headerH;
++  const bodyH = Math.max(1, box.h - headerH);
++
++  const drawPersonLines = (lines: typeof box.textLines, top: number, slotH: number) => {
++    const totalH = lines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0);
++    let cursor = top + Math.max(1.2, (slotH - totalH) / 2);
++    ctx.textAlign = 'center';
++    ctx.textBaseline = 'alphabetic';
++    let prevMemberId = '';
++    for (const line of lines) {
++      const isWifeDivider =
++        line.kind === 'wife' &&
++        line.gapBeforeMm > 0 &&
++        prevMemberId !== '' &&
++        line.memberId !== prevMemberId &&
++        !isStandaloneDau(origMember);
++      if (isWifeDivider) {
++        const divY = cursor + line.gapBeforeMm * 0.45;
++        ctx.strokeStyle = '#d6d3d1';
++        ctx.lineWidth = isA0 ? 0.28 : 0.38;
++        ctx.beginPath();
++        ctx.moveTo(box.x + 1.4, divY);
++        ctx.lineTo(box.x + box.w - 1.4, divY);
++        ctx.stroke();
++      }
++      cursor += line.gapBeforeMm;
++      const person = byId.get(line.memberId);
++      const color =
++        line.kind === 'placeholder' ? '#991b1b'
++        : line.kind === 'wife' ? '#292524'
++        : line.kind === 'life' ? (person?.vai_tro === 'vo_dau' ? '#78716c' : '#57534e')
++        : person?.vai_tro === 'con_gai' ? '#0c4a6e'
++        : '#7f1d1d';
++      mmFont(fontSpec.weight, line.fontMm);
++      ctx.fillStyle = color;
++      ctx.fillText(line.text, box.x + box.w / 2, cursor + line.fontMm * fontSpec.capHeightEm + line.fontMm * 0.12);
++      cursor += line.fontMm * 1.25;
++      prevMemberId = line.memberId;
++    }
++    ctx.textAlign = 'left';
++  };
++
++  if (box.kind === 'block' && box.persons.length > 1) {
++    const personLines = box.persons.map((person) => {
++      const ids = new Set([person.member.id, ...person.wives.map((w) => w.id)]);
++      return box.textLines.filter((l) => ids.has(l.memberId));
++    });
++    const natural = personLines.map(
++      (lines) => 3 + lines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0),
++    );
++    const naturalTotal = natural.reduce((a, b) => a + b, 0) + (box.persons.length - 1) * 1.8;
++    const slotScale = naturalTotal > 0 ? bodyH / naturalTotal : 1;
++    let acc = bodyY;
++    personLines.forEach((lines, i) => {
++      if (i > 0) {
++        const divY = acc + 0.9 * slotScale;
++        ctx.strokeStyle = '#d6d3d1';
++        ctx.lineWidth = isA0 ? 0.3 : 0.4;
++        ctx.beginPath();
++        ctx.moveTo(box.x + 1.2, divY);
++        ctx.lineTo(box.x + box.w - 1.2, divY);
++        ctx.stroke();
++        acc += 1.8 * slotScale;
++      }
++      const sh = natural[i] * slotScale;
++      drawPersonLines(lines, acc, sh);
++      acc += sh;
++    });
++  } else {
++    drawPersonLines(box.textLines, bodyY, bodyH);
++  }
++}
++
  export function drawPoster(
    ctx: Ctx,
    layout: PosterLayout,
-@@ -62,6 +114,7 @@ export function drawPoster(
+@@ -62,6 +275,7 @@ export function drawPoster(
    frameImg: unknown | null,
    dateStr: string,
    text?: PosterTextSettings,
@@ -923,59 +1111,73 @@ index c2d5fd5..6425b5c 100644
  ) {
    const fontSpec = POSTER_FONTS[layout.font];
    ctx.fillStyle = '#f7ead0';
-@@ -92,16 +145,28 @@ export function drawPoster(
+@@ -92,60 +306,14 @@ export function drawPoster(
    }
    ctx.setLineDash([]);
  
 -  // Ô/khối: nền trắng ngà đặc, viền đỏ; chồng đỏ, vợ đen, con gái xanh dương.
-+  // Ô/khối: Đời 1 cuốn thư lưỡng long, Đời 2–5 nằm ngang trang trọng viền kép đỏ–vàng, Đời 6–14 băng đỏ.
++  // Ô/khối đồng bộ kiểu thẻ app: Đời 1 cuốn thư đỏ, Đời 2–5 & 15–21 thẻ bo góc có thanh tiêu đề Đời X.
    const byId = new Map(members.map((m) => [m.id, m]));
    for (const box of layout.boxes) {
 -    ctx.fillStyle = '#fffdf5';
 -    ctx.strokeStyle = '#b91c1c';
 -    ctx.lineWidth = box.doi <= 4 ? 0.7 : 0.5;
-+    const isGapBanner = box.id === GAP_6_14_ID;
-+    const isRootScroll = box.doi === 1;
-+    const isEarly = box.doi >= 2 && box.doi <= 5;
-+    if (isRootScroll) {
+-    ctx.beginPath();
+-    ctx.rect(box.x, box.y, box.w, box.h);
+-    ctx.fill();
+-    ctx.stroke();
+-    if (box.kind === 'block') {
+-      ctx.strokeStyle = '#d6d3d1';
+-      ctx.lineWidth = 0.35;
+-      for (let i = 1; i < box.personTops.length; i++) {
+-        const y = box.personTops[i] - 1;
+-        ctx.beginPath();
+-        ctx.moveTo(box.x + 1, y);
+-        ctx.lineTo(box.x + box.w - 1, y);
+-        ctx.stroke();
+-      }
+-    }
+-    ctx.textAlign = 'center';
+-    ctx.textBaseline = 'alphabetic';
+-    let cursor = box.y + 2; // đệm trên 2mm khớp linesHeightMm
+-    for (const line of box.textLines) {
+-      cursor += line.gapBeforeMm;
+-      const person = byId.get(line.memberId);
+-      const color =
+-        line.kind === 'placeholder' ? '#e60000'
+-        : line.kind === 'wife' ? '#1c1917'
+-        : person?.vai_tro === 'con_gai' ? '#0000cc'
+-        : line.kind === 'life' && person?.vai_tro === 'vo_dau' ? '#1c1917'
+-        : '#e60000';
+-      mmFont(fontSpec.weight, line.fontMm);
+-      ctx.fillStyle = color;
+-      ctx.fillText(line.text, box.x + box.w / 2, cursor + line.fontMm * fontSpec.capHeightEm + line.fontMm * 0.12);
+-      cursor += line.fontMm * 1.25;
++    if (box.doi === 1) {
 +      drawRootScrollBox(ctx, box, rootScrollImg ?? null, false);
 +      continue;
-+    }
-+    ctx.fillStyle = isGapBanner ? '#991b1b' : isEarly ? '#fffbeb' : '#fffdf5';
-+    ctx.strokeStyle = isGapBanner ? '#f59e0b' : isEarly ? '#991b1b' : '#b91c1c';
-+    ctx.lineWidth = isGapBanner ? 1.4 : isEarly ? 1.2 : 0.5;
-     ctx.beginPath();
-     ctx.rect(box.x, box.y, box.w, box.h);
-     ctx.fill();
-     ctx.stroke();
-+    if (isEarly) {
-+      ctx.strokeStyle = '#d97706';
-+      ctx.lineWidth = 0.55;
-+      ctx.strokeRect(box.x + 1.8, box.y + 1.8, box.w - 3.6, box.h - 3.6);
-+    }
-     if (box.kind === 'block') {
-       ctx.strokeStyle = '#d6d3d1';
-       ctx.lineWidth = 0.35;
-@@ -120,7 +185,8 @@ export function drawPoster(
-       cursor += line.gapBeforeMm;
-       const person = byId.get(line.memberId);
-       const color =
--        line.kind === 'placeholder' ? '#e60000'
-+        line.memberId === GAP_6_14_ID ? '#fef3c7'
-+        : line.kind === 'placeholder' ? '#e60000'
-         : line.kind === 'wife' ? '#1c1917'
-         : person?.vai_tro === 'con_gai' ? '#0000cc'
-         : line.kind === 'life' && person?.vai_tro === 'vo_dau' ? '#1c1917'
-@@ -145,7 +211,7 @@ export function drawPoster(
-     ctx.fill();
-     ctx.fillStyle = '#ffffff';
-     mmFont(700, 4.1, 'Be Vietnam Pro');
+     }
+-    ctx.textAlign = 'left';
+-  }
+-
+-  // Huy hiệu số đời trên đầu mỗi khung (bổ sung 012): tròn đỏ chữ trắng,
+-  // đường kính 5mm, chỉ số đời; chữ số cao ~3mm (Be Vietnam Pro cap 0,74em
+-  // × 4,1mm ≈ 3,03mm), đậm 700 — đúng weight printExport đã nạp/kiểm font.
+-  ctx.textAlign = 'center';
+-  ctx.textBaseline = 'alphabetic';
+-  for (const badge of layout.badges) {
+-    ctx.fillStyle = '#b91c1c';
+-    ctx.beginPath();
+-    ctx.arc(badge.cx, badge.cy, badge.r, 0, Math.PI * 2);
+-    ctx.fill();
+-    ctx.fillStyle = '#ffffff';
+-    mmFont(700, 4.1, 'Be Vietnam Pro');
 -    ctx.fillText(String(badge.doi), badge.cx, badge.cy + 1.52);
-+    ctx.fillText(badge.text ?? String(badge.doi), badge.cx, badge.cy + 1.52);
++    drawAppStyleCard(ctx, box, byId, fontSpec, false);
    }
  
    // Nhãn đời: toạ độ từ posterLayout (đã tránh chồng ô/line, script kiểm
-@@ -153,15 +219,21 @@ export function drawPoster(
+@@ -153,15 +321,21 @@ export function drawPoster(
    ctx.textAlign = 'center';
    for (const label of layout.labels) {
      const { cx, cy } = label;
@@ -1000,7 +1202,7 @@ index c2d5fd5..6425b5c 100644
    }
    ctx.textAlign = 'left';
  
-@@ -170,7 +242,7 @@ export function drawPoster(
+@@ -170,7 +344,7 @@ export function drawPoster(
    ctx.fillStyle = '#57534e';
    ctx.textAlign = 'center';
    ctx.fillText(
@@ -1010,7 +1212,7 @@ index c2d5fd5..6425b5c 100644
      POSTER_MM.h - 38, // trên viền hoa văn, dưới vùng cây
    );
 diff --git a/src/utils/posterLayout.ts b/src/utils/posterLayout.ts
-index 1685509..9a5c9b3 100644
+index 1685509..6c953a3 100644
 --- a/src/utils/posterLayout.ts
 +++ b/src/utils/posterLayout.ts
 @@ -10,6 +10,9 @@ import { POSTER_FONTS, type PosterFontKey } from './posterFonts';
@@ -1233,7 +1435,7 @@ index 1685509..9a5c9b3 100644
    }
    return { word, mm };
  }
-@@ -208,24 +341,32 @@ export function stdBoxWidth5(members: Member[], o?: PosterLayoutOptions): number
+@@ -208,25 +341,39 @@ export function stdBoxWidth5(members: Member[], o?: PosterLayoutOptions): number
  
  /** Bề rộng ô một người: đời 5+ dùng ô chuẩn; đời 1–4 rộng theo nội dung. */
  export function boxWidthMm(m: Member, wives: Member[], stdW: number, o?: PosterLayoutOptions): number {
@@ -1273,15 +1475,23 @@ index 1685509..9a5c9b3 100644
 +    return Math.ceil((inner + (o?.paper === 'a0' ? 14 : 20)) * 2) / 2;
 +  }
 +  return stdW;
++}
++
++/** Chiều cao thanh tiêu đề màu "Đời X" trên đầu mỗi ô bản in (kiểu thẻ app). */
++export function cardHeaderHeightMm(doi: number, isGap: boolean, paper?: '120x240' | 'a0'): number {
++  if (doi === 1 || isGap) return 0;
++  return paper === 'a0' ? 3.0 : 4.2;
  }
  
  export function boxHeightMm(m: Member, wives: Member[], w: number, o?: PosterLayoutOptions): number {
+-  return linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o));
 +  if (m.doi === 1) return o?.paper === 'a0' ? 119 : 164; // Chiều cao cuốn thư đỏ Cụ Tổ
 +  if (m.id === GAP_6_14_ID) return o?.paper === 'a0' ? 14 : 18;
-   return linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o));
++  return cardHeaderHeightMm(m.doi, false, o?.paper) + linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o));
  }
  
-@@ -285,7 +426,7 @@ export interface PosterLine {
+ /** Số cột lá: trước gom và sau gom anh em liền nhau không con thành khối dọc. */
+@@ -285,7 +432,7 @@ export interface PosterLine {
  }
  export interface PosterBand { doi: number; foldRow: number; y: number; h: number }
  /** Vòng nhãn "Đời N" (bán kính 9mm) — toạ độ dùng chung vẽ + script kiểm. */
@@ -1290,7 +1500,7 @@ index 1685509..9a5c9b3 100644
  /**
   * Huy hiệu số đời trên đầu mỗi khung phả đồ trực quan (bổ sung 012):
   * tròn đỏ đường kính 5mm, chỉ ghi số đời; tâm cách mép trái khung 2,5mm,
-@@ -293,8 +434,9 @@ export interface PosterLabel { doi: number; cx: number; cy: number; r: number }
+@@ -293,8 +440,9 @@ export interface PosterLabel { doi: number; cx: number; cy: number; r: number }
   * Toạ độ suy từ khung, không đổi bố cục/line/khổ/cỡ chữ.
   */
  export const POSTER_BADGE = { r: 2.5, cxFromLeftMm: 2.5, bottomGapMm: 0.5 } as const;
@@ -1301,7 +1511,16 @@ index 1685509..9a5c9b3 100644
    boxes: PosterBox[];
    lines: PosterLine[];
    bands: PosterBand[];
-@@ -723,20 +865,23 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
+@@ -600,7 +748,7 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
+     const y = slots[slotIndex(node.doi, node.foldRow)].y + oy;
+     const textLines: PosterTextLine[] = [];
+     const personTops: number[] = [];
+-    let cursor = y;
++    let cursor = y + cardHeaderHeightMm(node.doi, node.persons[0].member.id === GAP_6_14_ID, o.paper);
+     node.persons.forEach((p, i) => {
+       if (i > 0) cursor += 2;
+       personTops.push(cursor);
+@@ -723,20 +871,66 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
            if (labelFree(cx, y)) { cy = y; break; }
          }
        }
@@ -1331,10 +1550,53 @@ index 1685509..9a5c9b3 100644
 +      cy: b.y - POSTER_BADGE.bottomGapMm - POSTER_BADGE.r,
 +      r: POSTER_BADGE.r,
 +    }));
++
++  // Căn giữa dải băng Đời 6–14 thẳng trục Cụ Tổ (Đời 1) xuống và nối đúng 1 đường gọn gàng
++  const rootBox = boxes.find((b) => b.doi === 1);
++  const gapBox = boxes.find((b) => b.id === GAP_6_14_ID);
++  if (rootBox && gapBox) {
++    const rootCx = rootBox.x + rootBox.w / 2;
++    gapBox.x = rootCx - gapBox.w / 2;
++    for (const ln of lines) {
++      if (ln.childIds.includes(GAP_6_14_ID)) {
++        const parentBox = boxes.find((b) => b.id === ln.parentId);
++        const pCx = parentBox ? parentBox.x + parentBox.w / 2 : (ln.segments[0]?.x1 ?? rootCx);
++        const pBottom = parentBox ? parentBox.y + parentBox.h : (ln.segments[0]?.y1 ?? gapBox.y - 10);
++        const busY = (pBottom + gapBox.y) / 2;
++        const cXs = ln.childIds.map((cid) => {
++          const cb = boxes.find((b) => b.id === cid);
++          return cb ? cb.x + cb.w / 2 : rootCx;
++        });
++        const busX0 = Math.min(pCx, ...cXs);
++        const busX1 = Math.max(pCx, ...cXs);
++        ln.segments = [
++          { x1: pCx, y1: pBottom, x2: pCx, y2: busY },
++          ...(busX1 - busX0 > 0.1 ? [{ x1: busX0, y1: busY, x2: busX1, y2: busY }] : []),
++          ...ln.childIds.map((cid, ci) => {
++            const cb = boxes.find((b) => b.id === cid);
++            return { x1: cXs[ci], y1: busY, x2: cXs[ci], y2: cb ? cb.y : gapBox.y };
++          }),
++        ];
++      } else if (ln.parentId === GAP_6_14_ID) {
++        const pBottom = gapBox.y + gapBox.h;
++        const cBoxes = ln.childIds.map((cid) => boxes.find((b) => b.id === cid)).filter((b): b is PosterBox => Boolean(b));
++        const minChildY = cBoxes.length ? Math.min(...cBoxes.map((b) => b.y)) : pBottom + 12;
++        const busY = (pBottom + minChildY) / 2;
++        const cXs = cBoxes.map((b) => b.x + b.w / 2);
++        const busX0 = Math.min(rootCx, ...cXs);
++        const busX1 = Math.max(rootCx, ...cXs);
++        ln.segments = [
++          { x1: rootCx, y1: pBottom, x2: rootCx, y2: busY },
++          ...(busX1 - busX0 > 0.1 ? [{ x1: busX0, y1: busY, x2: busX1, y2: busY }] : []),
++          ...cBoxes.map((cb) => ({ x1: cb.x + cb.w / 2, y1: busY, x2: cb.x + cb.w / 2, y2: cb.y })),
++        ];
++      }
++    }
++  }
  
    return {
      boxes, lines, labels, badges,
-@@ -856,34 +1001,41 @@ export interface PosterMeasure {
+@@ -856,34 +1050,41 @@ export interface PosterMeasure {
    chosenKey: string | null;
  }
  
@@ -1386,7 +1648,7 @@ index 1685509..9a5c9b3 100644
      alternatives.push({
        key: d.key, label: d.label, font: d.font, foldDoi,
 diff --git a/src/utils/posterRowDraw.ts b/src/utils/posterRowDraw.ts
-index 79c8b8f..efb8122 100644
+index 79c8b8f..fadb684 100644
 --- a/src/utils/posterRowDraw.ts
 +++ b/src/utils/posterRowDraw.ts
 @@ -3,10 +3,10 @@
@@ -1398,7 +1660,7 @@ index 79c8b8f..efb8122 100644
  import { ROW_GAPS, type RowLayout } from './posterRowLayout';
  import { POSTER_FONTS } from './posterFonts';
 -import { drawPosterTitle, type PosterTextSettings } from './posterDraw';
-+import { drawPosterTitle, drawRootScrollBox, type PosterTextSettings } from './posterDraw';
++import { drawAppStyleCard, drawPosterTitle, drawRootScrollBox, type PosterTextSettings } from './posterDraw';
  
  // eslint-disable-next-line @typescript-eslint/no-explicit-any
  type Ctx = any;
@@ -1452,47 +1714,91 @@ index 79c8b8f..efb8122 100644
  
    // Line gấp khúc vuông góc, vẽ trước ô.
    ctx.lineCap = 'square';
-@@ -47,13 +78,26 @@ export function drawRowPoster(
-   // Ô cùng hàng cao bằng nhau (layout đã cho h = chiều cao hàng).
+@@ -43,105 +74,48 @@ export function drawRowPoster(
+   }
+   ctx.setLineDash([]);
+ 
+-  // Ô: nền trắng ngà đặc, viền đỏ; chồng đỏ, vợ đen, con gái xanh dương.
+-  // Ô cùng hàng cao bằng nhau (layout đã cho h = chiều cao hàng).
++  // Ô đồng bộ kiểu thẻ app: Đời 1 cuốn thư đỏ, Đời 2–5 & 15–21 thẻ bo góc có thanh tiêu đề Đời X.
    const byId = new Map(members.map((m) => [m.id, m]));
    for (const box of layout.boxes) {
 -    ctx.fillStyle = '#fffdf5';
 -    ctx.strokeStyle = '#b91c1c';
 -    ctx.lineWidth = box.doi <= 4 ? 0.7 : 0.5;
-+    const isGapBanner = box.id === GAP_6_14_ID;
-+    const isRootScroll = box.doi === 1;
-+    const isEarly = box.doi >= 2 && box.doi <= 5;
-+    if (isRootScroll) {
+-    ctx.beginPath();
+-    ctx.rect(box.x, box.y, box.w, box.h);
+-    ctx.fill();
+-    ctx.stroke();
+-    // Khối cột dọc: chia chiều cao theo nội dung từng người (không chia đều —
+-    // người có vợ nhiều dòng hơn, chia đều làm chữ tràn đáy ô, vd
+-    // một ô vợ chồng đời sâu tràn năm 2004 ra ngoài, 14/12).
+-    // Phần tự nhiên = tổng dòng + đệm 4mm; chiều cao dư của hàng chia tỉ lệ.
+-    const personLines = box.persons.map((person) => {
+-      const ids = new Set([person.member.id, ...person.wives.map((w) => w.id)]);
+-      return box.textLines.filter((l) => ids.has(l.memberId));
+-    });
+-    const natural = personLines.map(
+-      (lines) => 4 + lines.reduce((s, l) => s + l.fontMm * 1.25 + l.gapBeforeMm, 0),
+-    );
+-    const naturalTotal = natural.reduce((a, b) => a + b, 0) + (box.persons.length - 1) * 2;
+-    const slotScale = box.kind === 'block' && naturalTotal > 0 ? box.h / naturalTotal : 1;
+-    const slotTops: number[] = [];
+-    const slotHeights: number[] = [];
+-    {
+-      let acc = box.y;
+-      natural.forEach((h, i) => {
+-        if (i > 0) acc += 2 * slotScale;
+-        slotTops.push(acc);
+-        slotHeights.push(h * slotScale);
+-        acc += h * slotScale;
+-      });
++    if (box.doi === 1) {
 +      drawRootScrollBox(ctx, box, rootScrollImg ?? (isA0 ? frameImg : null), isA0);
 +      continue;
-+    }
-+    ctx.fillStyle = isGapBanner ? '#991b1b' : isEarly ? '#fffbeb' : '#fffdf5';
-+    ctx.strokeStyle = isGapBanner ? '#f59e0b' : isEarly ? '#991b1b' : '#b91c1c';
-+    ctx.lineWidth = isGapBanner ? (isA0 ? 1.1 : 1.4) : isEarly ? (isA0 ? 1.0 : 1.2) : 0.5;
-     ctx.beginPath();
-     ctx.rect(box.x, box.y, box.w, box.h);
-     ctx.fill();
-     ctx.stroke();
-+    if (isEarly) {
-+      const inset = isA0 ? 1.4 : 1.8;
-+      ctx.strokeStyle = '#d97706';
-+      ctx.lineWidth = isA0 ? 0.45 : 0.55;
-+      ctx.strokeRect(box.x + inset, box.y + inset, box.w - inset * 2, box.h - inset * 2);
-+    }
-     // Khối cột dọc: chia chiều cao theo nội dung từng người (không chia đều —
-     // người có vợ nhiều dòng hơn, chia đều làm chữ tràn đáy ô, vd
-     // một ô vợ chồng đời sâu tràn năm 2004 ra ngoài, 14/12).
-@@ -100,7 +144,8 @@ export function drawRowPoster(
-         cursor += line.gapBeforeMm;
-         const person = byId.get(line.memberId);
-         const color =
+     }
+-    if (box.kind === 'block') {
+-      ctx.strokeStyle = '#d6d3d1';
+-      ctx.lineWidth = 0.35;
+-      for (let i = 1; i < slotTops.length; i++) {
+-        const y = slotTops[i] - 1 * slotScale;
+-        ctx.beginPath();
+-        ctx.moveTo(box.x + 1, y);
+-        ctx.lineTo(box.x + box.w - 1, y);
+-        ctx.stroke();
+-      }
+-    }
+-    ctx.textAlign = 'center';
+-    ctx.textBaseline = 'alphabetic';
+-    // Chữ căn giữa chiều cao ô (ô cùng hàng cao bằng nhau); khối cột dọc
+-    // chia chiều cao theo nội dung từng người, chữ căn giữa phần của mình.
+-    const drawLines = (lines: typeof box.textLines, top: number, slotH: number) => {
+-      const totalH = lines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0);
+-      let cursor = top + Math.max(2, (slotH - totalH) / 2);
+-      for (const line of lines) {
+-        cursor += line.gapBeforeMm;
+-        const person = byId.get(line.memberId);
+-        const color =
 -          line.kind === 'placeholder' ? '#e60000'
-+          line.memberId === GAP_6_14_ID ? '#fef3c7'
-+          : line.kind === 'placeholder' ? '#e60000'
-           : line.kind === 'wife' ? '#1c1917'
-           : person?.vai_tro === 'con_gai' ? '#0000cc'
-           : line.kind === 'life' && person?.vai_tro === 'vo_dau' ? '#1c1917'
-@@ -122,26 +167,35 @@ export function drawRowPoster(
+-          : line.kind === 'wife' ? '#1c1917'
+-          : person?.vai_tro === 'con_gai' ? '#0000cc'
+-          : line.kind === 'life' && person?.vai_tro === 'vo_dau' ? '#1c1917'
+-          : '#e60000';
+-        mmFont(fontSpec.weight, line.fontMm);
+-        ctx.fillStyle = color;
+-        ctx.fillText(line.text, box.x + box.w / 2, cursor + line.fontMm * fontSpec.capHeightEm + line.fontMm * 0.12);
+-        cursor += line.fontMm * 1.25;
+-      }
+-    };
+-    if (box.kind === 'block') {
+-      personLines.forEach((lines, i) => drawLines(lines, slotTops[i], slotHeights[i]));
+-    } else {
+-      drawLines(box.textLines, box.y, box.h);
+-    }
+-    ctx.textAlign = 'left';
++    drawAppStyleCard(ctx, box, byId, fontSpec, isA0);
+   }
+ 
    // Nhãn đời 2 dòng ở làn trái (toạ độ layout đã tránh chồng ô/line).
    ctx.textAlign = 'center';
    for (const label of layout.labels) {
@@ -1537,7 +1843,7 @@ index 79c8b8f..efb8122 100644
    ctx.textAlign = 'left';
  }
 diff --git a/src/utils/posterRowLayout.ts b/src/utils/posterRowLayout.ts
-index 5a308bb..d94e405 100644
+index 5a308bb..c1e6104 100644
 --- a/src/utils/posterRowLayout.ts
 +++ b/src/utils/posterRowLayout.ts
 @@ -5,7 +5,8 @@
@@ -1546,7 +1852,7 @@ index 5a308bb..d94e405 100644
  import {
 -  POSTER_ZONES, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, PAD_MM, boxHeightMm, boxWidthMm, buildPosterTree,
 +  A0_MM, GAP_6_14_ID, POSTER_ZONES, POSTER_TITLE_ZONE, POSTER_COUPLET_ZONE, PAD_MM,
-+  a0TreeZone, boxHeightMm, boxWidthMm, buildPosterTree, collapseLostGenerations,
++  a0TreeZone, boxHeightMm, boxWidthMm, buildPosterTree, cardHeaderHeightMm, collapseLostGenerations,
    fontMainMm, fontSubMm, isStandaloneDau, personTextLines, stdBoxWidth5,
    textWidthMm, treeZone,
    type PosterBox, type PosterLabel, type PosterLayoutOptions, type PosterTextLine,
@@ -1674,6 +1980,15 @@ index 5a308bb..d94e405 100644
        const childTop = bandY.get(doi + 1)!;
        lines.push({
          parentId: h.parentMember.id,
+@@ -811,7 +825,7 @@ function layoutOnce(members: Member[], o: RowLayoutOptions): RowLayout {
+       for (const u of g.units) {
+         const textLines: PosterTextLine[] = [];
+         const personTops: number[] = [];
+-        let cursor = bandY.get(doi)!;
++        let cursor = bandY.get(doi)! + cardHeaderHeightMm(doi, u.persons[0].member.id === GAP_6_14_ID, o.paper);
+         u.persons.forEach((p, i) => {
+           if (i > 0) cursor += 2;
+           personTops.push(cursor);
 @@ -834,8 +848,8 @@ function layoutOnce(members: Member[], o: RowLayoutOptions): RowLayout {
  
    // Nhãn đời làn trái, căn giữa hàng; đời 1–2 dời sát vùng cây như 011
@@ -1713,15 +2028,54 @@ index 5a308bb..d94e405 100644
      const f = m.vai_tro === 'vo_dau' && !isStandaloneDau(m) ? minSubEm : minMainEm;
      for (const w of m.ho_ten.toUpperCase().split(/\s+/)) {
        const mm = textWidthMm(w, f, o);
-@@ -874,6 +890,7 @@ function layoutOnce(members: Member[], o: RowLayoutOptions): RowLayout {
+@@ -873,7 +889,46 @@ function layoutOnce(members: Member[], o: RowLayoutOptions): RowLayout {
+   const rowCounts: Record<number, number> = {};
    for (const doi of dois) rowCounts[doi] = orderByDoi.get(doi)!.length;
  
++  // Căn giữa dải băng Đời 6–14 thẳng trục Cụ Tổ (Đời 1) xuống và nối đúng 1 đường gọn gàng
++  const rootBox = boxes.find((b) => b.doi === 1);
++  const gapBox = boxes.find((b) => b.id === GAP_6_14_ID);
++  if (rootBox && gapBox) {
++    const rootCx = rootBox.x + rootBox.w / 2;
++    gapBox.x = rootCx - gapBox.w / 2;
++    for (const ln of lines) {
++      if (ln.childIds.includes(GAP_6_14_ID)) {
++        const idx = ln.childIds.indexOf(GAP_6_14_ID);
++        ln.childDropXs[idx] = rootCx;
++        ln.busX0 = Math.min(ln.parentDropX, ...ln.childDropXs);
++        ln.busX1 = Math.max(ln.parentDropX, ...ln.childDropXs);
++        const parentBox = boxes.find((b) => b.id === ln.parentId);
++        const pBottom = parentBox ? parentBox.y + parentBox.h : (ln.segments[0]?.y1 ?? ln.busY - 5);
++        ln.segments = [
++          { x1: ln.parentDropX, y1: pBottom, x2: ln.parentDropX, y2: ln.busY },
++          ...(ln.busX1 - ln.busX0 > 0.1 ? [{ x1: ln.busX0, y1: ln.busY, x2: ln.busX1, y2: ln.busY }] : []),
++          ...ln.childIds.map((cid, ci) => {
++            const cb = boxes.find((b) => b.id === cid);
++            return { x1: ln.childDropXs[ci], y1: ln.busY, x2: ln.childDropXs[ci], y2: cb ? cb.y : ln.busY + 5 };
++          }),
++        ];
++      } else if (ln.parentId === GAP_6_14_ID) {
++        ln.parentDropX = rootCx;
++        ln.busX0 = Math.min(rootCx, ...ln.childDropXs);
++        ln.busX1 = Math.max(rootCx, ...ln.childDropXs);
++        ln.segments = [
++          { x1: rootCx, y1: gapBox.y + gapBox.h, x2: rootCx, y2: ln.busY },
++          ...(ln.busX1 - ln.busX0 > 0.1 ? [{ x1: ln.busX0, y1: ln.busY, x2: ln.busX1, y2: ln.busY }] : []),
++          ...ln.childIds.map((cid, ci) => {
++            const cb = boxes.find((b) => b.id === cid);
++            return { x1: ln.childDropXs[ci], y1: ln.busY, x2: ln.childDropXs[ci], y2: cb ? cb.y : ln.busY + 5 };
++          }),
++        ];
++      }
++    }
++  }
++
    return {
 +    paper: o.paper,
      boxes, lines, bands, labels, zone, stdBoxW5: stdW,
      needW, haveW: zone.w, needH, haveH: zone.h,
      fits: needW <= zone.w + 0.01 && needH <= zone.h + 0.01,
-@@ -933,7 +950,13 @@ const FLOOR_MAIN5 = (3.4 / 0.7) * (0.7 / 0.74);
+@@ -933,7 +988,13 @@ const FLOOR_MAIN5 = (3.4 / 0.7) * (0.7 / 0.74);
  const FLOOR_SUB5 = (2.8 / 0.7) * (0.7 / 0.74);
  
  /** Bảng bước 5 lệnh 012: thử theo thứ tự, dừng ở dòng VỪA đầu tiên. */
@@ -1736,7 +2090,7 @@ index 5a308bb..d94e405 100644
    const rows: RowMeasureRow[] = [];
    const toRow = (key: string, label: string, o: RowLayoutOptions, l: RowLayout): RowMeasureRow => ({
      key, label, font: o.font ?? 'bevn', mainFont5: o.mainFont5, subFont5: o.subFont5,
-@@ -943,8 +966,8 @@ export function measureRowPoster(members: Member[]): RowMeasure {
+@@ -943,8 +1004,8 @@ export function measureRowPoster(members: Member[]): RowMeasure {
      crossings: l.crossings,
    });
    const defs: { key: string; label: string; o: RowLayoutOptions }[] = [
@@ -1747,7 +2101,7 @@ index 5a308bb..d94e405 100644
    ];
    for (const d of defs) {
      const l = layoutRowPoster(members, d.o);
-@@ -954,6 +977,7 @@ export function measureRowPoster(members: Member[]): RowMeasure {
+@@ -954,6 +1015,7 @@ export function measureRowPoster(members: Member[]): RowMeasure {
    // Phương án 3: hạ dần chữ đời 5+ tới sàn, lấy cỡ lớn nhất còn vừa.
    let lo = 0, hi = 1, best: { o: RowLayoutOptions; l: RowLayout } | null = null;
    const at = (t: number): RowLayoutOptions => ({
@@ -1755,7 +2109,7 @@ index 5a308bb..d94e405 100644
      font: 'cond',
      mainFont5: 5.6 + (FLOOR_MAIN5 - 5.6) * t,
      subFont5: 4.2 + (FLOOR_SUB5 - 4.2) * t,
-@@ -971,8 +995,110 @@ export function measureRowPoster(members: Member[]): RowMeasure {
+@@ -971,8 +1033,110 @@ export function measureRowPoster(members: Member[]): RowMeasure {
    }
    rows.push(toRow('cond-ha-chu', 'Barlow Condensed, hạ chữ tới sàn cap tên 3,4 / phụ 2,8mm, mỗi người một ô', at(1), floorLayout));
    // Phương án 4: Condensed chữ cao như 011, gom cột dọc ở hàng không vừa.
@@ -2023,7 +2377,7 @@ index 23693bb..421fd88 100644
 +  return { canvas, label: 'Khổ A0 ô đứng ngắt tiếng (gộp Đời 6–14)' };
 +}
 diff --git a/src/utils/treeLayout.ts b/src/utils/treeLayout.ts
-index 658b517..485a0a9 100644
+index 658b517..d0db34d 100644
 --- a/src/utils/treeLayout.ts
 +++ b/src/utils/treeLayout.ts
 @@ -1,5 +1,6 @@
@@ -2049,11 +2403,11 @@ index 658b517..485a0a9 100644
    // Relative X of primary card CENTER (`cx`) within this subtree
    relCx: number;
    depth: number; // 0-indexed level from root
-@@ -158,6 +161,81 @@ interface InternalTreeNode {
+@@ -158,6 +161,85 @@ interface InternalTreeNode {
    rightContour: number[];
  }
  
-+export const GAP_CARD_WIDTH = 420;
++export const GAP_CARD_WIDTH = 480;
 +export const GAP_CARD_HEIGHT = 64;
 +export const FOUNDER_SCROLL_WIDTH = 304;
 +export const FOUNDER_SCROLL_HEIGHT = 215;
@@ -2115,10 +2469,14 @@ index 658b517..485a0a9 100644
 +    chua_xac_minh: false,
 +  };
 +
++  const allIds = new Set(members.map((m) => m.id));
 +  const result: Member[] = [];
 +  for (const m of members) {
 +    if (m.doi >= 6 && m.doi <= 14) continue;
-+    if (m.doi >= 15 && lostIds.has(m.id_bo)) {
++    const missingFather =
++      m.vai_tro !== 'vo_dau' &&
++      (!String(m.id_bo || '').trim() || !allIds.has(m.id_bo));
++    if (m.doi >= 15 && (lostIds.has(m.id_bo) || missingFather)) {
 +      result.push({ ...m, id_bo: GAP_6_14_ID });
 +    } else {
 +      result.push(m);
@@ -2131,7 +2489,17 @@ index 658b517..485a0a9 100644
  export function buildOrgTreeLayout(
    members: Member[],
    collapsedIds: Set<string>,
-@@ -294,7 +372,17 @@ export function buildOrgTreeLayout(
+@@ -286,7 +368,8 @@ export function buildOrgTreeLayout(
+     if (!isCollapsed) {
+       for (const kid of rawKids) {
+         if (!visited.has(kid.id)) {
+-          visibleChildNodes.push(buildSubtree(kid, depth + 1));
++          const depthStep = primary.id === GAP_6_14_ID && kid.doi > 15 ? 1 + (kid.doi - 15) : 1;
++          visibleChildNodes.push(buildSubtree(kid, depth + depthStep));
+         }
+       }
+     }
+@@ -294,7 +377,17 @@ export function buildOrgTreeLayout(
      // Family card: wives render INSIDE the husband's card (stacked below),
      // so the family unit is just one card wide.
      const isFounder = primary.doi === 1;
@@ -2150,7 +2518,7 @@ index 658b517..485a0a9 100644
      // Huy hiệu ký hiệu trên dòng tên chồng chiếm chỗ (~3 ký tự/huy hiệu, đã tính
      // dư để tên không bị cắt "...") nên trừ vào chiều rộng tên khi tính chiều
      // cao ô, tránh tên tràn khung.
-@@ -310,9 +398,15 @@ export function buildOrgTreeLayout(
+@@ -310,9 +403,15 @@ export function buildOrgTreeLayout(
        iconChars,
        primary.trang_thai === 'da_mat' && primary.ngay_gio_am ? 9 : 0,
      );
@@ -2169,7 +2537,7 @@ index 658b517..485a0a9 100644
      const selfLeft = -cardWidth / 2;
      const selfRight = cardWidth / 2;
  
-@@ -327,6 +421,7 @@ export function buildOrgTreeLayout(
+@@ -327,6 +426,7 @@ export function buildOrgTreeLayout(
          cardHeight,
          cardWidth,
          isFounder,
@@ -2177,7 +2545,53 @@ index 658b517..485a0a9 100644
          relCx: 0,
          depth,
          leftContour: [selfLeft],
-@@ -388,6 +483,7 @@ export function buildOrgTreeLayout(
+@@ -335,16 +435,27 @@ export function buildOrgTreeLayout(
+     }
+ 
+     // Position children left-to-right using per-depth contour separation (zero overlap, compact width!)
++    // Khi một nhánh con bắt đầu sâu hơn (vd Đời 16 chưa rõ bố Đời 15 nối dưới dải băng 6–14),
++    // đệm các tầng bỏ trống bằng ±Infinity để so khớp đúng hàng ngang Đời 16, tuyệt đối không đè ô.
++    const padContour = (child: InternalTreeNode) => {
++      const skip = Math.max(0, child.depth - (depth + 1));
++      return {
++        left: [...Array(skip).fill(Infinity), ...child.leftContour],
++        right: [...Array(skip).fill(-Infinity), ...child.rightContour],
++      };
++    };
++    const firstC = padContour(visibleChildNodes[0]);
+     const childOffsets: number[] = [0];
+-    const mergedLeft: number[] = [...visibleChildNodes[0].leftContour];
+-    const mergedRight: number[] = [...visibleChildNodes[0].rightContour];
++    const mergedLeft: number[] = [...firstC.left];
++    const mergedRight: number[] = [...firstC.right];
+ 
+     for (let i = 1; i < visibleChildNodes.length; i++) {
+-      const child = visibleChildNodes[i];
++      const childC = padContour(visibleChildNodes[i]);
+       let requiredShift = 0;
+-      const overlapLevels = Math.min(mergedRight.length, child.leftContour.length);
++      const overlapLevels = Math.min(mergedRight.length, childC.left.length);
+       for (let d = 0; d < overlapLevels; d++) {
+-        const minShiftAtLevel = mergedRight[d] + SIBLING_GAP - child.leftContour[d];
++        if (!Number.isFinite(mergedRight[d]) || !Number.isFinite(childC.left[d])) continue;
++        const minShiftAtLevel = mergedRight[d] + SIBLING_GAP - childC.left[d];
+         if (minShiftAtLevel > requiredShift) {
+           requiredShift = minShiftAtLevel;
+         }
+@@ -352,9 +463,9 @@ export function buildOrgTreeLayout(
+       childOffsets.push(requiredShift);
+ 
+       // Merge child's contours into running contour
+-      for (let d = 0; d < child.leftContour.length; d++) {
+-        const shiftedLeft = child.leftContour[d] + requiredShift;
+-        const shiftedRight = child.rightContour[d] + requiredShift;
++      for (let d = 0; d < childC.left.length; d++) {
++        const shiftedLeft = Number.isFinite(childC.left[d]) ? childC.left[d] + requiredShift : Infinity;
++        const shiftedRight = Number.isFinite(childC.right[d]) ? childC.right[d] + requiredShift : -Infinity;
+         if (d < mergedLeft.length) {
+           mergedLeft[d] = Math.min(mergedLeft[d], shiftedLeft);
+           mergedRight[d] = Math.max(mergedRight[d], shiftedRight);
+@@ -388,6 +499,7 @@ export function buildOrgTreeLayout(
        cardHeight,
        cardWidth,
        isFounder,
@@ -2185,7 +2599,7 @@ index 658b517..485a0a9 100644
        relCx: 0,
        depth,
        leftContour,
-@@ -460,7 +556,10 @@ export function buildOrgTreeLayout(
+@@ -460,7 +572,10 @@ export function buildOrgTreeLayout(
      const primaryX = absCx - node.cardWidth / 2;
  
      const hasMismatchWithParent = Boolean(
@@ -2197,7 +2611,7 @@ index 658b517..485a0a9 100644
      );
  
      const primaryCard: PositionedCard = {
-@@ -476,6 +575,7 @@ export function buildOrgTreeLayout(
+@@ -476,6 +591,7 @@ export function buildOrgTreeLayout(
        isCollapsed: node.isCollapsed,
        hasMismatchWithParent,
        isFounder: node.isFounder,
@@ -2205,12 +2619,90 @@ index 658b517..485a0a9 100644
      };
      cards.push(primaryCard);
      cardById.set(node.primary.id, primaryCard);
-@@ -522,7 +622,7 @@ export function buildOrgTreeLayout(
+@@ -522,14 +638,15 @@ export function buildOrgTreeLayout(
        // 3. Vertical drops into each child card (orange dashed if generation mismatch!)
        node.children.forEach((child, idx) => {
          const childCx = childAbsCenters[idx];
 -        const childMismatch = child.primary.doi !== node.primary.doi + 1;
++        const targetChildTopY = levelY[child.depth] ?? childTopY;
 +        const childMismatch = child.primary.id !== GAP_6_14_ID && node.primary.id !== GAP_6_14_ID && child.primary.doi !== node.primary.doi + 1;
          connectors.push({
            id: `cdrop-${node.primary.id}-${child.primary.id}`,
            kind: 'child-drop',
+           x1: childCx,
+           y1: busY,
+           x2: childCx,
+-          y2: childTopY,
++          y2: targetChildTopY,
+           isMismatch: childMismatch,
+         });
+ 
+@@ -542,6 +659,68 @@ export function buildOrgTreeLayout(
+     emitNode(rt, rootOffsets[idx]);
+   });
+ 
++  // Căn giữa dải băng Đời 6–14 thẳng hàng từ Cụ Tổ (Đời 1) xuống và nối đúng 1 đường gấp khúc gọn gàng
++  const founderCard = cards.find((c) => c.isFounder);
++  const gapCard = cardById.get(GAP_6_14_ID);
++  if (founderCard && gapCard) {
++    const founderCx = founderCard.x + founderCard.width / 2;
++    gapCard.x = founderCx - gapCard.width / 2;
++    updateBounds(gapCard.x, gapCard.y, gapCard.width, gapCard.height);
++
++    // 1. Cập nhật đường nối TỪ bố Đời 5 (vd Cụ Phạm Trọng Năng) đi ngang sang giữa rồi thả xuống dải băng 6–14
++    const inDrop = connectors.find((c) => c.kind === 'child-drop' && c.id.endsWith(`-${GAP_6_14_ID}`));
++    if (inDrop) {
++      const parentId = inDrop.id.slice('cdrop-'.length, inDrop.id.length - (`-${GAP_6_14_ID}`).length);
++      const pDrop = connectors.find((c) => c.id === `pdrop-${parentId}`);
++      const oldBus = connectors.find((c) => c.id === `bus-${parentId}`);
++      inDrop.x1 = founderCx;
++      inDrop.x2 = founderCx;
++      if (pDrop) {
++        const busY = inDrop.y1;
++        const xMin = Math.min(pDrop.x1, founderCx);
++        const xMax = Math.max(pDrop.x1, founderCx);
++        if (oldBus) {
++          oldBus.x1 = Math.min(oldBus.x1, xMin);
++          oldBus.x2 = Math.max(oldBus.x2, xMax);
++        } else if (xMax - xMin > 0.5) {
++          connectors.push({
++            id: `bus-${parentId}`,
++            kind: 'bus-bar',
++            x1: xMin,
++            y1: busY,
++            x2: xMax,
++            y2: busY,
++          });
++        }
++      }
++    }
++
++    // 2. Cập nhật đường nối TỪ giữa dải băng 6–14 đi xuống các nhánh Đời 15–16
++    const outPDrop = connectors.find((c) => c.id === `pdrop-${GAP_6_14_ID}`);
++    if (outPDrop) {
++      outPDrop.x1 = founderCx;
++      outPDrop.x2 = founderCx;
++      const outChildren = connectors.filter((c) => c.kind === 'child-drop' && c.id.startsWith(`cdrop-${GAP_6_14_ID}-`));
++      const allXs = [founderCx, ...outChildren.map((c) => c.x1)];
++      const busMinX = Math.min(...allXs);
++      const busMaxX = Math.max(...allXs);
++      const outBus = connectors.find((c) => c.id === `bus-${GAP_6_14_ID}`);
++      if (outBus) {
++        outBus.x1 = busMinX;
++        outBus.x2 = busMaxX;
++      } else if (busMaxX - busMinX > 0.5) {
++        connectors.push({
++          id: `bus-${GAP_6_14_ID}`,
++          kind: 'bus-bar',
++          x1: busMinX,
++          y1: outPDrop.y2,
++          x2: busMaxX,
++          y2: outPDrop.y2,
++        });
++      }
++    }
++  }
++
+   if (!Number.isFinite(minX)) {
+     minX = 0;
+     maxX = 800;

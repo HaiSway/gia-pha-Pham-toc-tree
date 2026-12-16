@@ -1,6 +1,24 @@
-HƯỚNG DẪN CẬP NHẬT GIA PHẢ PHẠM TỘC (KHÔNG CẦN DÒNG LỆNH)
-===========================================================
-1. Giải nén file `gia-pha-pham-toc-hoan-thien.zip`.
-2. Mở repo GitHub của bạn trên trình duyệt -> bấm **Add file** -> **Upload files**.
-3. Chọn cả 3 mục `index.html`, `public`, `src` kéo thả vào khung tải lên -> bấm **Commit changes**.
-4. Chờ 1–2 phút để Vercel tự động cập nhật lên web.
+HƯỚNG DẪN CẬP NHẬT GIA PHẢ PHẠM TỘC — PHIÊN BẢN v1.1 (KHÔNG CẦN CÀI PHẦN MỀM)
+==============================================================================
+
+Những thay đổi mới trong bản v1.1:
+1. Chỉ hiển thị năm sinh (không điền "(XX tuổi)" ở sau) trên các ô thành viên trong App.
+2. Đồng bộ bố cục thẻ bản in (cả 3 chế độ: 120x240 hàng ngang, 120x240 trực quan, và Khổ A0) theo giao diện thẻ đẹp như trong App:
+   - Thẻ bo góc có thanh tiêu đề màu "Đời X" (đỏ cho suất đinh, xanh cho con gái, xám cho con dâu).
+   - Tên in hoa ngắt từng tiếng rõ ràng, năm sinh–mất gọn gàng, có đường gạch ngang mảnh ngăn cách chồng và vợ.
+3. Căn băng "ĐỜI 6 – ĐỜI 14 / 9 ĐỜI THẤT TRUYỀN PHẢ KÝ — ĐANG TIẾP TỤC TRA CỨU" thẳng chính giữa từ Cụ Phạm Văn Hùng xuống với 1 đường nối gọn đẹp (trên cả App lẫn 3 bản in), mở rộng khung để không bị rớt chữ "CỨU".
+4. Bao gồm đầy đủ các bản sửa trước đó (Cuốn thư Cụ Phạm Văn Hùng không rồng, hiển thị đầy đủ nhánh đời 16 Phạm Văn Tích & Phạm Văn Triết trên App, sửa lỗi không vừa khổ phả đồ trực quan).
+
+CÁCH CẬP NHẬT LÊN WEB (chỉ mất 1 phút trên trình duyệt):
+Bước 1: Giải nén file gia-pha-pham-toc-v1.1.zip.
+Bước 2: Mở kho GitHub của anh trên trình duyệt:
+        https://github.com/HaiSway/gia-pha-Pham-toc-tree
+Bước 3: Bấm nút "Add file" (góc trên bên phải) -> chọn "Upload files".
+Bước 4: Kéo thả 3 mục sau từ thư mục vừa giải nén vào khung tải lên:
+        - index.html
+        - public
+        - src
+Bước 5: Đợi tải xong -> bấm nút xanh "Commit changes" ở cuối trang.
+Bước 6: Đợi 1–2 phút, Vercel tự động cập nhật lên trang web:
+        https://gia-pha-pham-toc-tree.vercel.app
+        (Bấm tải lại trang Cmd+Shift+R để xem giao diện mới).

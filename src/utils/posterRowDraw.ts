@@ -6,7 +6,7 @@ import type { Member } from '../types/genealogy';
 import { A0_MM, GAP_6_14_ID, POSTER_MM } from './posterLayout';
 import { ROW_GAPS, type RowLayout } from './posterRowLayout';
 import { POSTER_FONTS } from './posterFonts';
-import { drawPosterTitle, drawRootScrollBox, type PosterTextSettings } from './posterDraw';
+import { drawAppStyleCard, drawPosterTitle, drawRootScrollBox, type PosterTextSettings } from './posterDraw';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Ctx = any;
@@ -74,94 +74,14 @@ export function drawRowPoster(
   }
   ctx.setLineDash([]);
 
-  // Ô: nền trắng ngà đặc, viền đỏ; chồng đỏ, vợ đen, con gái xanh dương.
-  // Ô cùng hàng cao bằng nhau (layout đã cho h = chiều cao hàng).
+  // Ô đồng bộ kiểu thẻ app: Đời 1 cuốn thư đỏ, Đời 2–5 & 15–21 thẻ bo góc có thanh tiêu đề Đời X.
   const byId = new Map(members.map((m) => [m.id, m]));
   for (const box of layout.boxes) {
-    const isGapBanner = box.id === GAP_6_14_ID;
-    const isRootScroll = box.doi === 1;
-    const isEarly = box.doi >= 2 && box.doi <= 5;
-    if (isRootScroll) {
+    if (box.doi === 1) {
       drawRootScrollBox(ctx, box, rootScrollImg ?? (isA0 ? frameImg : null), isA0);
       continue;
     }
-    ctx.fillStyle = isGapBanner ? '#991b1b' : isEarly ? '#fffbeb' : '#fffdf5';
-    ctx.strokeStyle = isGapBanner ? '#f59e0b' : isEarly ? '#991b1b' : '#b91c1c';
-    ctx.lineWidth = isGapBanner ? (isA0 ? 1.1 : 1.4) : isEarly ? (isA0 ? 1.0 : 1.2) : 0.5;
-    ctx.beginPath();
-    ctx.rect(box.x, box.y, box.w, box.h);
-    ctx.fill();
-    ctx.stroke();
-    if (isEarly) {
-      const inset = isA0 ? 1.4 : 1.8;
-      ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = isA0 ? 0.45 : 0.55;
-      ctx.strokeRect(box.x + inset, box.y + inset, box.w - inset * 2, box.h - inset * 2);
-    }
-    // Khối cột dọc: chia chiều cao theo nội dung từng người (không chia đều —
-    // người có vợ nhiều dòng hơn, chia đều làm chữ tràn đáy ô, vd
-    // một ô vợ chồng đời sâu tràn năm 2004 ra ngoài, 14/12).
-    // Phần tự nhiên = tổng dòng + đệm 4mm; chiều cao dư của hàng chia tỉ lệ.
-    const personLines = box.persons.map((person) => {
-      const ids = new Set([person.member.id, ...person.wives.map((w) => w.id)]);
-      return box.textLines.filter((l) => ids.has(l.memberId));
-    });
-    const natural = personLines.map(
-      (lines) => 4 + lines.reduce((s, l) => s + l.fontMm * 1.25 + l.gapBeforeMm, 0),
-    );
-    const naturalTotal = natural.reduce((a, b) => a + b, 0) + (box.persons.length - 1) * 2;
-    const slotScale = box.kind === 'block' && naturalTotal > 0 ? box.h / naturalTotal : 1;
-    const slotTops: number[] = [];
-    const slotHeights: number[] = [];
-    {
-      let acc = box.y;
-      natural.forEach((h, i) => {
-        if (i > 0) acc += 2 * slotScale;
-        slotTops.push(acc);
-        slotHeights.push(h * slotScale);
-        acc += h * slotScale;
-      });
-    }
-    if (box.kind === 'block') {
-      ctx.strokeStyle = '#d6d3d1';
-      ctx.lineWidth = 0.35;
-      for (let i = 1; i < slotTops.length; i++) {
-        const y = slotTops[i] - 1 * slotScale;
-        ctx.beginPath();
-        ctx.moveTo(box.x + 1, y);
-        ctx.lineTo(box.x + box.w - 1, y);
-        ctx.stroke();
-      }
-    }
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    // Chữ căn giữa chiều cao ô (ô cùng hàng cao bằng nhau); khối cột dọc
-    // chia chiều cao theo nội dung từng người, chữ căn giữa phần của mình.
-    const drawLines = (lines: typeof box.textLines, top: number, slotH: number) => {
-      const totalH = lines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0);
-      let cursor = top + Math.max(2, (slotH - totalH) / 2);
-      for (const line of lines) {
-        cursor += line.gapBeforeMm;
-        const person = byId.get(line.memberId);
-        const color =
-          line.memberId === GAP_6_14_ID ? '#fef3c7'
-          : line.kind === 'placeholder' ? '#e60000'
-          : line.kind === 'wife' ? '#1c1917'
-          : person?.vai_tro === 'con_gai' ? '#0000cc'
-          : line.kind === 'life' && person?.vai_tro === 'vo_dau' ? '#1c1917'
-          : '#e60000';
-        mmFont(fontSpec.weight, line.fontMm);
-        ctx.fillStyle = color;
-        ctx.fillText(line.text, box.x + box.w / 2, cursor + line.fontMm * fontSpec.capHeightEm + line.fontMm * 0.12);
-        cursor += line.fontMm * 1.25;
-      }
-    };
-    if (box.kind === 'block') {
-      personLines.forEach((lines, i) => drawLines(lines, slotTops[i], slotHeights[i]));
-    } else {
-      drawLines(box.textLines, box.y, box.h);
-    }
-    ctx.textAlign = 'left';
+    drawAppStyleCard(ctx, box, byId, fontSpec, isA0);
   }
 
   // Nhãn đời 2 dòng ở làn trái (toạ độ layout đã tránh chồng ô/line).

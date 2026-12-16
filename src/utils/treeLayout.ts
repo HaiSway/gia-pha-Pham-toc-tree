@@ -161,7 +161,7 @@ interface InternalTreeNode {
   rightContour: number[];
 }
 
-export const GAP_CARD_WIDTH = 420;
+export const GAP_CARD_WIDTH = 480;
 export const GAP_CARD_HEIGHT = 64;
 export const FOUNDER_SCROLL_WIDTH = 304;
 export const FOUNDER_SCROLL_HEIGHT = 215;
@@ -223,10 +223,14 @@ export function collapseLostGenerationsForTree(
     chua_xac_minh: false,
   };
 
+  const allIds = new Set(members.map((m) => m.id));
   const result: Member[] = [];
   for (const m of members) {
     if (m.doi >= 6 && m.doi <= 14) continue;
-    if (m.doi >= 15 && lostIds.has(m.id_bo)) {
+    const missingFather =
+      m.vai_tro !== 'vo_dau' &&
+      (!String(m.id_bo || '').trim() || !allIds.has(m.id_bo));
+    if (m.doi >= 15 && (lostIds.has(m.id_bo) || missingFather)) {
       result.push({ ...m, id_bo: GAP_6_14_ID });
     } else {
       result.push(m);
@@ -364,7 +368,8 @@ export function buildOrgTreeLayout(
     if (!isCollapsed) {
       for (const kid of rawKids) {
         if (!visited.has(kid.id)) {
-          visibleChildNodes.push(buildSubtree(kid, depth + 1));
+          const depthStep = primary.id === GAP_6_14_ID && kid.doi > 15 ? 1 + (kid.doi - 15) : 1;
+          visibleChildNodes.push(buildSubtree(kid, depth + depthStep));
         }
       }
     }
@@ -430,16 +435,27 @@ export function buildOrgTreeLayout(
     }
 
     // Position children left-to-right using per-depth contour separation (zero overlap, compact width!)
+    // Khi một nhánh con bắt đầu sâu hơn (vd Đời 16 chưa rõ bố Đời 15 nối dưới dải băng 6–14),
+    // đệm các tầng bỏ trống bằng ±Infinity để so khớp đúng hàng ngang Đời 16, tuyệt đối không đè ô.
+    const padContour = (child: InternalTreeNode) => {
+      const skip = Math.max(0, child.depth - (depth + 1));
+      return {
+        left: [...Array(skip).fill(Infinity), ...child.leftContour],
+        right: [...Array(skip).fill(-Infinity), ...child.rightContour],
+      };
+    };
+    const firstC = padContour(visibleChildNodes[0]);
     const childOffsets: number[] = [0];
-    const mergedLeft: number[] = [...visibleChildNodes[0].leftContour];
-    const mergedRight: number[] = [...visibleChildNodes[0].rightContour];
+    const mergedLeft: number[] = [...firstC.left];
+    const mergedRight: number[] = [...firstC.right];
 
     for (let i = 1; i < visibleChildNodes.length; i++) {
-      const child = visibleChildNodes[i];
+      const childC = padContour(visibleChildNodes[i]);
       let requiredShift = 0;
-      const overlapLevels = Math.min(mergedRight.length, child.leftContour.length);
+      const overlapLevels = Math.min(mergedRight.length, childC.left.length);
       for (let d = 0; d < overlapLevels; d++) {
-        const minShiftAtLevel = mergedRight[d] + SIBLING_GAP - child.leftContour[d];
+        if (!Number.isFinite(mergedRight[d]) || !Number.isFinite(childC.left[d])) continue;
+        const minShiftAtLevel = mergedRight[d] + SIBLING_GAP - childC.left[d];
         if (minShiftAtLevel > requiredShift) {
           requiredShift = minShiftAtLevel;
         }
@@ -447,9 +463,9 @@ export function buildOrgTreeLayout(
       childOffsets.push(requiredShift);
 
       // Merge child's contours into running contour
-      for (let d = 0; d < child.leftContour.length; d++) {
-        const shiftedLeft = child.leftContour[d] + requiredShift;
-        const shiftedRight = child.rightContour[d] + requiredShift;
+      for (let d = 0; d < childC.left.length; d++) {
+        const shiftedLeft = Number.isFinite(childC.left[d]) ? childC.left[d] + requiredShift : Infinity;
+        const shiftedRight = Number.isFinite(childC.right[d]) ? childC.right[d] + requiredShift : -Infinity;
         if (d < mergedLeft.length) {
           mergedLeft[d] = Math.min(mergedLeft[d], shiftedLeft);
           mergedRight[d] = Math.max(mergedRight[d], shiftedRight);
@@ -622,6 +638,7 @@ export function buildOrgTreeLayout(
       // 3. Vertical drops into each child card (orange dashed if generation mismatch!)
       node.children.forEach((child, idx) => {
         const childCx = childAbsCenters[idx];
+        const targetChildTopY = levelY[child.depth] ?? childTopY;
         const childMismatch = child.primary.id !== GAP_6_14_ID && node.primary.id !== GAP_6_14_ID && child.primary.doi !== node.primary.doi + 1;
         connectors.push({
           id: `cdrop-${node.primary.id}-${child.primary.id}`,
@@ -629,7 +646,7 @@ export function buildOrgTreeLayout(
           x1: childCx,
           y1: busY,
           x2: childCx,
-          y2: childTopY,
+          y2: targetChildTopY,
           isMismatch: childMismatch,
         });
 
@@ -641,6 +658,68 @@ export function buildOrgTreeLayout(
   rootTrees.forEach((rt, idx) => {
     emitNode(rt, rootOffsets[idx]);
   });
+
+  // Căn giữa dải băng Đời 6–14 thẳng hàng từ Cụ Tổ (Đời 1) xuống và nối đúng 1 đường gấp khúc gọn gàng
+  const founderCard = cards.find((c) => c.isFounder);
+  const gapCard = cardById.get(GAP_6_14_ID);
+  if (founderCard && gapCard) {
+    const founderCx = founderCard.x + founderCard.width / 2;
+    gapCard.x = founderCx - gapCard.width / 2;
+    updateBounds(gapCard.x, gapCard.y, gapCard.width, gapCard.height);
+
+    // 1. Cập nhật đường nối TỪ bố Đời 5 (vd Cụ Phạm Trọng Năng) đi ngang sang giữa rồi thả xuống dải băng 6–14
+    const inDrop = connectors.find((c) => c.kind === 'child-drop' && c.id.endsWith(`-${GAP_6_14_ID}`));
+    if (inDrop) {
+      const parentId = inDrop.id.slice('cdrop-'.length, inDrop.id.length - (`-${GAP_6_14_ID}`).length);
+      const pDrop = connectors.find((c) => c.id === `pdrop-${parentId}`);
+      const oldBus = connectors.find((c) => c.id === `bus-${parentId}`);
+      inDrop.x1 = founderCx;
+      inDrop.x2 = founderCx;
+      if (pDrop) {
+        const busY = inDrop.y1;
+        const xMin = Math.min(pDrop.x1, founderCx);
+        const xMax = Math.max(pDrop.x1, founderCx);
+        if (oldBus) {
+          oldBus.x1 = Math.min(oldBus.x1, xMin);
+          oldBus.x2 = Math.max(oldBus.x2, xMax);
+        } else if (xMax - xMin > 0.5) {
+          connectors.push({
+            id: `bus-${parentId}`,
+            kind: 'bus-bar',
+            x1: xMin,
+            y1: busY,
+            x2: xMax,
+            y2: busY,
+          });
+        }
+      }
+    }
+
+    // 2. Cập nhật đường nối TỪ giữa dải băng 6–14 đi xuống các nhánh Đời 15–16
+    const outPDrop = connectors.find((c) => c.id === `pdrop-${GAP_6_14_ID}`);
+    if (outPDrop) {
+      outPDrop.x1 = founderCx;
+      outPDrop.x2 = founderCx;
+      const outChildren = connectors.filter((c) => c.kind === 'child-drop' && c.id.startsWith(`cdrop-${GAP_6_14_ID}-`));
+      const allXs = [founderCx, ...outChildren.map((c) => c.x1)];
+      const busMinX = Math.min(...allXs);
+      const busMaxX = Math.max(...allXs);
+      const outBus = connectors.find((c) => c.id === `bus-${GAP_6_14_ID}`);
+      if (outBus) {
+        outBus.x1 = busMinX;
+        outBus.x2 = busMaxX;
+      } else if (busMaxX - busMinX > 0.5) {
+        connectors.push({
+          id: `bus-${GAP_6_14_ID}`,
+          kind: 'bus-bar',
+          x1: busMinX,
+          y1: outPDrop.y2,
+          x2: busMaxX,
+          y2: outPDrop.y2,
+        });
+      }
+    }
+  }
 
   if (!Number.isFinite(minX)) {
     minX = 0;
