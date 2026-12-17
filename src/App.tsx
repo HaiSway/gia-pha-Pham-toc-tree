@@ -479,10 +479,17 @@ export function App() {
             onClick={() => setLoginModalOpen(true)}
             className="mt-4 w-full py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white font-bold text-sm shadow cursor-pointer transition"
           >
-            Nhập mật khẩu để xem gia phả
+            Nhập mật khẩu Thành viên / Quản trị
           </button>
-          <p className="mt-3 text-[11px] text-stone-500">
-            Mật khẩu do trưởng họ giữ. Đăng xuất sẽ khóa lại phả đồ.
+          <button
+            type="button"
+            onClick={store.enterGuestViewer}
+            className="mt-2.5 w-full py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-700/35 font-bold text-sm cursor-pointer transition"
+          >
+            Xem chế độ Khách (không cần mật khẩu)
+          </button>
+          <p className="mt-3 text-[11px] text-stone-500 leading-relaxed">
+            Chế độ Khách chỉ xem cây phả đồ, lịch giỗ và xưng hô (ẩn số điện thoại & địa chỉ, không chỉnh sửa).
           </p>
         </div>
         <LoginModal
@@ -1312,7 +1319,7 @@ export function App() {
         }}
         confirmationAvailable={store.confirmationAvailable}
         editorName={store.editorName}
-        onConfirmMember={(member, byName) => store.confirmMember(member, byName)}
+        onConfirmMember={store.role === 'viewer' ? undefined : (member, byName) => store.confirmMember(member, byName)}
         onRevokeConfirmation={
           store.role === 'admin'
             ? (member, adminName) => store.adminRevokeConfirmation(member, adminName)
