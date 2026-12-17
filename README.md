@@ -1,10 +1,16 @@
-# Gia Phả Dòng Tộc — bản chia sẻ miễn phí
+# Gia Phả Phạm Tộc — Liên Minh, Vụ Bản, Nam Định
 
-Ứng dụng web quản lý và tra cứu gia phả dạng cây cho một dòng họ: xem cây
-theo đời, tìm người không dấu, tra xưng hô, đề xuất sửa thông tin có phê
-duyệt, nhật ký sửa kể cả Admin, kiểm tra dữ liệu tự động, xác nhận thông
-tin theo chi, nhắc ngày giỗ và in phả đồ khổ lớn 120×240 cm (hai lựa chọn
-"Xuất bản in gia phả" hàng ngang và "Xuất phả đồ trực quan" theo cành).
+Bản quyền © 2026 Hai Sway - GIA TỘC HỌ PHẠM - LIÊN MINH - VỤ BẢN - NAM ĐỊNH
+
+Ứng dụng web quản lý và tra cứu gia phả họ Phạm, nhánh cụ Phạm Viết Song,
+xã Liên Minh, huyện Vụ Bản, Nam Định. Bản này được hoàn thiện theo nhu cầu
+của dòng họ: cây gia phả 21 đời, gộp dải đời 6-14 thất truyền phả ký,
+xác nhận thông tin theo chi, đường kim vàng về cụ Tổ, mục mộ phần, lịch
+giỗ âm lịch và in phả đồ khổ lớn.
+
+Phát triển từ mã nguồn mở `gia-pha-tree` của Nguyễn Văn Hán (gia tộc họ
+Nguyễn, Ô Cách), chia sẻ miễn phí cho các dòng họ theo giấy phép
+PolyForm Noncommercial License 1.0.0.
 
 Bản này chỉ kèm dữ liệu giả họ "Mẫu" (44 người, 9 đời) để xem thử, có
 đủ các ca thường gặp: nhiều vợ, con nuôi, con nối theo mẹ, liệt sỹ, chưa
@@ -134,30 +140,21 @@ Xuất ảnh in khổ 120×240 nên làm trên máy tính. Trên điện thoại
 tính bảng (nhất là iPhone/iPad), ảnh khổ lớn có thể ra trắng hoặc thiếu
 nét; app sẽ hiện cảnh báo khi mở mục in trên các thiết bị này.
 
-## Giấy phép
+## Giấy phép và bản quyền
 
-PolyForm Noncommercial License 1.0.0 — xem file `LICENSE`. Miễn phí cho
-mục đích phi thương mại (dòng họ, gia đình, cộng đồng); không dùng để
-kinh doanh, bán lại hay thu phí dịch vụ trên bản này.
+Bản quyền © 2026 Hai Sway - GIA TỘC HỌ PHẠM - LIÊN MINH - VỤ BẢN - NAM ĐỊNH
 
-Bản quyền © 2026 NGUYỄN VĂN HÁN - GIA TỘC HỌ NGUYỄN - Ô CÁCH
+Phần hoàn thiện, thương hiệu và dữ liệu gia phả họ Phạm trong bản này
+thuộc về Hai Sway và gia tộc họ Phạm, Liên Minh, Vụ Bản, Nam Định.
 
-## Ủng hộ dự án
+Mã nguồn gốc `gia-pha-tree` © 2026 Nguyễn Văn Hán - Gia tộc họ Nguyễn -
+Ô Cách, được chia sẻ theo PolyForm Noncommercial License 1.0.0, xem file
+`LICENSE`. Miễn phí cho mục đích phi thương mại (dòng họ, gia đình, cộng
+đồng); không dùng để kinh doanh, bán lại hay thu phí dịch vụ trên bản này.
+Khi chia sẻ tiếp, giữ nguyên file `LICENSE` và dòng ghi nguồn tác giả gốc.
 
-App này miễn phí và sẽ luôn miễn phí cho mọi dòng họ. Tác giả là một người đi làm bình thường, dành nhiều tối và cuối tuần để làm ra nó, tác giả chỉ mong con cháu đời sau giữ được cội nguồn.
+## Lời cảm ơn
 
-Tác giả biết ai cũng có lúc khó khăn, chính tác giả cũng vậy. Nhưng tác giả tin cho đi rồi sẽ nhận lại, và gia phả là thứ dòng họ nào cũng nên có.
-
-Nếu app giúp dòng họ anh chị đỡ được công sức, anh chị có thể mời tác giả một ly cà phê. Khoản nào, dù nhỏ, cũng là động lực để tác giả tiếp tục sửa lỗi, thêm tính năng và hỗ trợ các 
-
-Vietcombank – 9973987261 – NGUYEN VAN HAN
-
-Không ủng hộ cũng không sao cả. Anh chị dùng app, giới thiệu cho dòng họ khác và báo lỗi giúp tác giả, như vậy là quý lắm rồi. Tác giả xin cảm ơn anh chị.
-
-## Hướng dẫn cài đặt giúp – gói 699k
-
-Không rành công nghệ mà muốn có người hướng dẫn cài đặt giúp và hướng dẫn
-trưởng họ sử dụng? Gói hướng dẫn cài đặt giúp: 699.000đ (chỉ gồm cài đặt;
-nhập liệu phả giấy tính riêng theo số người). Đăng ký tại form [Đăng ký cài đặt Gia phả dòng họ](https://forms.gle/jDpmctYAKMNSrrJ28).
-
-Nếu thấy hữu ích, hãy bấm Star cho repo.
+Cảm ơn Nguyễn Văn Hán đã chia sẻ mã nguồn miễn phí cho các dòng họ, và
+cảm ơn các cụ, bà con trong họ đã xác nhận thông tin để cây gia phả ngày
+càng đầy đủ, chính xác.
