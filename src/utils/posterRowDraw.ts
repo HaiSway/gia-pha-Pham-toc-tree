@@ -21,6 +21,7 @@ export function drawRowPoster(
   rootScrollImg?: unknown | null,
   martyrBadgeImg?: unknown | null,
   qrImg?: unknown | null,
+  sealImg?: unknown | null,
 ) {
   const isA0 = layout.paper === 'a0';
   const pageW = isA0 ? A0_MM.w : POSTER_MM.w;
@@ -113,7 +114,7 @@ export function drawRowPoster(
   ctx.textAlign = 'left';
 
   drawPosterLegendCard(ctx, isA0, martyrBadgeImg);
-  drawPosterCornerQR(ctx, isA0, qrImg);
+  drawPosterCornerQR(ctx, isA0, qrImg, sealImg);
 
   // Chân trang trong khung, phía trên viền hoa văn.
   const totalDisplay = layout.originalCount ?? members.length;
