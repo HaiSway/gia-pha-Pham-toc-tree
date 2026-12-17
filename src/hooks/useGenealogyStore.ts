@@ -528,7 +528,9 @@ export function useGenealogyStore() {
           console.error('Supabase members fetch error:', membersRes.error);
           setRealtimeStatus('error');
           showToast(
-            `Lỗi tải bảng members trên Supabase: ${membersRes.error.message}. Đang hiển thị dữ liệu CSV gốc.`,
+            role === 'viewer'
+              ? 'Chế độ Khách chưa được bật quyền đọc trên Supabase. Hãy chạy file supabase-mo-che-do-khach.txt hoặc đăng nhập bằng mật khẩu.'
+              : `Lỗi tải bảng members trên Supabase: ${membersRes.error.message}. Đang hiển thị dữ liệu CSV gốc.`,
             'error'
           );
         } else if (membersRes.data && membersRes.data.length > 0) {
@@ -1579,6 +1581,11 @@ export function useGenealogyStore() {
     },
     [role],
   );
+
+  const enterGuestViewer = useCallback(() => {
+    setRoleState('viewer');
+    showToast('Đang xem phả đồ chế độ Khách (chỉ đọc).', 'info');
+  }, [showToast]);
 
   const logout = useCallback(async () => {
     if (supabase) await supabase.auth.signOut();
@@ -3005,6 +3012,7 @@ export function useGenealogyStore() {
     toast,
     showToast,
     loginWithPassword,
+    enterGuestViewer,
     verifyAdminForEditTab,
     checkAdminPassword,
     logout,
