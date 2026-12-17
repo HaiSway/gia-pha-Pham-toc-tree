@@ -224,13 +224,14 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
     setDownloading(true);
     setDownloadMsg('');
     try {
-      // R8: số liệu sắp in phải khớp members tại lúc in; lệch thì chặn in.
+      // R8: số liệu sắp in phải khớp thành viên thật (bỏ 9 dòng chờ Đời 6–14).
       const scopeMembers = filterMembersForScope(members, scope);
-      const scopeStats = computeDataStats(scopeMembers);
+      const realScopeMembers = scopeMembers.filter((m) => !(m.doi >= 6 && m.doi <= 14));
+      const scopeStats = computeDataStats(realScopeMembers);
       const r8Issues = checkStatsConsistency(
-        members,
+        realScopeMembers,
         { total: scopeCount, alive: scopeStats.alive, dead: scopeStats.dead },
-        scopeMembers,
+        realScopeMembers,
       );
       if (r8Issues.length > 0) {
         setDownloadMsg(
@@ -291,11 +292,12 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
     }
     const finalScope: PrintScope = { kind: 'all' };
     const scopeMembers = filterMembersForScope(members, finalScope);
-    const scopeStats = computeDataStats(scopeMembers);
+    const realScopeMembers = scopeMembers.filter((m) => !(m.doi >= 6 && m.doi <= 14));
+    const scopeStats = computeDataStats(realScopeMembers);
     const r8Issues = checkStatsConsistency(
-      members,
-      { total: scopeMembers.length, alive: scopeStats.alive, dead: scopeStats.dead },
-      scopeMembers,
+      realScopeMembers,
+      { total: realScopeMembers.length, alive: scopeStats.alive, dead: scopeStats.dead },
+      realScopeMembers,
     );
     if (r8Issues.length > 0) {
       throw new Error(`Chặn in (R8): ${r8Issues.map((i) => i.message).join(' ')}`);
@@ -309,7 +311,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
       label: r.label,
       width: r.canvas.width,
       height: r.canvas.height,
-      peopleCount: scopeMembers.length,
+      peopleCount: realScopeMembers.length,
     }));
     const d = new Date();
     const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
@@ -442,7 +444,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
 
           {isAdmin && onEditorNameChange && (
             <FinalExportSection
-              members={members}
+              members={members.filter((m) => !(m.doi >= 6 && m.doi <= 14))}
               buttonLabel="Xuất bản cuối (JPEG nét cao đủ đời)"
               editorName={editorName}
               onEditorNameChange={onEditorNameChange}

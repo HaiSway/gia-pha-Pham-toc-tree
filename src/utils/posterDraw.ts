@@ -16,26 +16,69 @@ export interface PosterTextSettings { ten_ho?: string; cau_doi_trai?: string; ca
 export const DEFAULT_COUPLET_LEFT = 'Phúc Đức Tổ Tiên Gieo Trồng Từ Kiếp Trước';
 export const DEFAULT_COUPLET_RIGHT = 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau';
 // Ảnh nền trống chữ (017): app tự viết cuộn thư + câu đối đúng vị trí cuộn thư và cột câu đối.
+/** Vẽ chữ uốn cong theo vòng cung cuốn thư (tâm vòng tròn nằm dưới cuốn thư). */
+function drawArchedText(
+  ctx: Ctx,
+  text: string,
+  cx: number,
+  apexY: number,
+  radius: number,
+  letterSpacingMm: number,
+) {
+  const chars = Array.from(text);
+  if (!chars.length) return;
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  const totalW = widths.reduce((a, b) => a + b, 0) + letterSpacingMm * Math.max(0, chars.length - 1);
+  const centerY = apexY + radius;
+  let cursor = -totalW / 2;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const w = widths[i];
+    const angle = (cursor + w / 2) / radius;
+    ctx.save();
+    ctx.translate(cx, centerY);
+    ctx.rotate(angle);
+    ctx.translate(0, -radius);
+    ctx.fillStyle = '#450a0a';
+    ctx.fillText(ch, 0.75, 0.75);
+    ctx.fillStyle = '#fef08a';
+    ctx.fillText(ch, 0, 0);
+    ctx.restore();
+    cursor += w + letterSpacingMm;
+  }
+}
+
 export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSettings) {
   const root = [...members].sort((a, b) => a.doi - b.doi)[0];
   const surname = (text?.ten_ho?.trim() || (root?.ho_ten ?? '').trim().split(/\s+/)[0] || '').toUpperCase();
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#7f1d1d';
-  // Chữ chỉ trong phần giấy trơn giữa hai trục cuộn thư (POSTER_TITLE_ZONE,
-  // x 1110-1310, y 125-195mm): Barlow Semi Condensed hẹp nên cỡ ~22mm vẫn
-  // vừa bề rộng tối đa 190mm; họ dài thì tự co thêm, hai dòng cùng cỡ.
-  const titleFont = (s: number) => { ctx.font = `600 ${s}px "Barlow Semi Condensed", "Be Vietnam Pro", sans-serif`; };
-  const fitTitle = (t: string) => { let s = 28; titleFont(s); while (s > 10 && ctx.measureText(t).width > POSTER_TITLE_ZONE.maxTextW) { s -= 1; titleFont(s); } return s; };
-  const line1 = 'GIA PHẢ';
+  const titleFont = (s: number) => { ctx.font = `700 ${s}px "Barlow Semi Condensed", "Be Vietnam Pro", sans-serif`; };
+  const fitArc = (t: string, maxMm: number, maxW: number, spacing: number) => {
+    let s = maxMm;
+    titleFont(s);
+    while (s > 10) {
+      const w = Array.from(t).reduce((sum, ch) => sum + ctx.measureText(ch).width, 0) + spacing * Math.max(0, t.length - 1);
+      if (w <= maxW) break;
+      s -= 0.8;
+      titleFont(s);
+    }
+    return s;
+  };
+  const line1 = 'PHẢ ĐỒ';
   const line2 = surname ? `${surname} TỘC` : 'PHẠM TỘC';
-  const titleSize = Math.min(fitTitle(line1), fitTitle(line2), 28);
-  titleFont(titleSize);
-  const titleCx = (POSTER_TITLE_ZONE.x0 + POSTER_TITLE_ZONE.x1) / 2; // tâm lòng cuốn thư đỏ son
-  ctx.fillStyle = '#450a0a';
-  ctx.fillText(line1, titleCx + 0.8, POSTER_TITLE_ZONE.line1Y + 0.8);
-  ctx.fillText(line2, titleCx + 0.8, POSTER_TITLE_ZONE.line2Y + 0.8);
-  ctx.fillStyle = '#fef08a';
-  ctx.fillText(line1, titleCx, POSTER_TITLE_ZONE.line1Y);
-  ctx.fillText(line2, titleCx, POSTER_TITLE_ZONE.line2Y);
+  const titleCx = (POSTER_TITLE_ZONE.x0 + POSTER_TITLE_ZONE.x1) / 2; // tâm lòng cuốn thư đỏ son (1200mm)
+  // Hai vòng cung đồng tâm (tâm tại y = 384mm) ôm khít đường cong cuốn thư:
+  // "PHẢ ĐỒ" nhỏ hơn ở trên, "PHẠM TỘC" lớn trang trọng bên dưới.
+  const arcCenterY = 384;
+  const size1 = fitArc(line1, 18.5, POSTER_TITLE_ZONE.maxTextW * 0.78, 1.4);
+  titleFont(size1);
+  drawArchedText(ctx, line1, titleCx, POSTER_TITLE_ZONE.line1Y, arcCenterY - POSTER_TITLE_ZONE.line1Y, 1.4);
+
+  const size2 = fitArc(line2, 28, POSTER_TITLE_ZONE.maxTextW, 1.2);
+  titleFont(size2);
+  drawArchedText(ctx, line2, titleCx, POSTER_TITLE_ZONE.line2Y, arcCenterY - POSTER_TITLE_ZONE.line2Y, 1.2);
+
   // Câu đối dọc đỏ 2 bên: mỗi từ một dòng trong cột câu đối của khung.
   ctx.fillStyle = '#b91c1c';
   const coupletWords = (t: string) => t.trim().split(/\s+/).filter(Boolean);

@@ -29,7 +29,7 @@ export const POSTER_ZONES = {
 // mục 1): chữ tiêu đề chỉ nằm trong ô này, rộng tối đa 190mm, hai dòng
 // tâm y 145/180mm. posterDraw vẽ đúng hằng số này, script kiểm dùng chung.
 export const POSTER_TITLE_ZONE = {
-  x0: 1095, x1: 1305, y0: 94, y1: 174, maxTextW: 190, line1Y: 118, line2Y: 152,
+  x0: 1095, x1: 1305, y0: 90, y1: 162, maxTextW: 184, line1Y: 109, line2Y: 136,
 } as const;
 // Chữ câu đối dọc (CL 017 mục 2): rộng tối đa 62mm, tâm x 74 / 2400-74,
 // chữ nằm trong x 42-106 (phải 2294-2358) để nhãn Đời cách mép chữ ≥3mm.
