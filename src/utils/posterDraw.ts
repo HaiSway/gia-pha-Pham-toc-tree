@@ -670,9 +670,9 @@ export function drawPosterCornerQR(
   ctx.fillText('Kết nối các thế hệ – Gìn giữ cội nguồn', x + w / 2, y + hdrH * 0.75);
 
   // Khung ảnh QR lớn, khoảng trắng chuẩn dễ quét
-  const qrSize = isA0 ? 132 : 184;
+  const qrSize = isA0 ? 122 : 174;
   const qrX = x + (w - qrSize) / 2;
-  const qrY = y + hdrH + (isA0 ? 9 : 13);
+  const qrY = y + hdrH + (isA0 ? 8 : 12);
   ctx.fillStyle = '#ffffff';
   ctx.strokeStyle = '#b91c1c';
   ctx.lineWidth = isA0 ? 0.8 : 1.1;
@@ -682,20 +682,20 @@ export function drawPosterCornerQR(
   ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
 
   // Dòng dẫn & link website rõ ràng
-  const capY = qrY + qrSize + (isA0 ? 10 : 14);
+  const capY = qrY + qrSize + (isA0 ? 9.5 : 13.5);
   ctx.fillStyle = '#7f1d1d';
-  ctx.font = `700 ${isA0 ? 4.3 : 6.5}px "Be Vietnam Pro", sans-serif`;
+  ctx.font = `700 ${isA0 ? 4.3 : 6.4}px "Be Vietnam Pro", sans-serif`;
   ctx.fillText('QUÉT MÃ QR ĐỂ TRA CỨU GIA PHẢ', x + w / 2, capY);
-  const urlY = capY + (isA0 ? 6.5 : 9.5);
+  const urlY = capY + (isA0 ? 6.2 : 9.0);
   ctx.fillStyle = '#991b1b';
-  ctx.font = `700 ${isA0 ? 4.9 : 7.3}px "Be Vietnam Pro", sans-serif`;
+  ctx.font = `700 ${isA0 ? 4.8 : 7.2}px "Be Vietnam Pro", sans-serif`;
   ctx.fillText('gia-pha-pham-toc-tree.vercel.app', x + w / 2, urlY);
 
   // Ô thông tin truy cập bảo mật (KHÔNG in công khai mật khẩu trên bản in treo lâu dài)
-  const pwY = urlY + (isA0 ? 6 : 9);
-  const pwH = isA0 ? 22 : 30;
-  const pwX = x + (isA0 ? 10 : 16);
-  const pwW = w - (isA0 ? 20 : 32);
+  const pwY = urlY + (isA0 ? 5.5 : 8);
+  const pwH = isA0 ? 21 : 29;
+  const pwX = x + (isA0 ? 10 : 15);
+  const pwW = w - (isA0 ? 20 : 30);
   ctx.fillStyle = '#fef3c7';
   ctx.strokeStyle = '#b45309';
   ctx.lineWidth = isA0 ? 0.75 : 1.0;
@@ -703,26 +703,26 @@ export function drawPosterCornerQR(
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#7f1d1d';
-  ctx.font = `700 ${isA0 ? 4.2 : 6.1}px "Be Vietnam Pro", sans-serif`;
-  ctx.fillText('THÔNG TIN TRUY CẬP', x + w / 2, pwY + pwH * 0.34);
+  ctx.font = `700 ${isA0 ? 4.1 : 6.0}px "Be Vietnam Pro", sans-serif`;
+  ctx.fillText('XEM KHÔNG CẦN MẬT KHẨU (CHẾ ĐỘ KHÁCH)', x + w / 2, pwY + pwH * 0.34);
   ctx.fillStyle = '#29150c';
-  ctx.font = `600 ${isA0 ? 4.4 : 6.4}px "Be Vietnam Pro", sans-serif`;
-  ctx.fillText('Liên hệ Ban Quản trị Phả đồ họ Phạm', x + w / 2, pwY + pwH * 0.72);
+  ctx.font = `600 ${isA0 ? 4.1 : 6.0}px "Be Vietnam Pro", sans-serif`;
+  ctx.fillText('Tài khoản Thành viên: Liên hệ Ban Quản trị họ Phạm', x + w / 2, pwY + pwH * 0.73);
 
-  // 4 bước hướng dẫn sử dụng ngắn gọn, rõ ràng
+  // 4 bước hướng dẫn sử dụng ngắn gọn, rõ ràng (đồng bộ chế độ Khách + Thành viên)
   const padX = isA0 ? 10 : 15;
   const sx = x + padX;
   const maxW = w - padX * 2;
-  let sy = pwY + pwH + (isA0 ? 10 : 14);
-  const stepFont = isA0 ? 4.2 : 6.2;
-  const stepLine = isA0 ? 5.5 : 8.0;
+  let sy = pwY + pwH + (isA0 ? 9 : 13);
+  const stepFont = isA0 ? 4.0 : 5.9;
+  const stepLine = isA0 ? 5.15 : 7.5;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 
   ctx.fillStyle = '#991b1b';
-  ctx.font = `800 ${isA0 ? 4.7 : 7.0}px "Be Vietnam Pro", sans-serif`;
+  ctx.font = `800 ${isA0 ? 4.6 : 6.8}px "Be Vietnam Pro", sans-serif`;
   ctx.fillText('HƯỚNG DẪN SỬ DỤNG', sx, sy);
-  sy += stepLine + (isA0 ? 0.6 : 1.0);
+  sy += stepLine + (isA0 ? 0.5 : 0.8);
 
   const drawStep = (txt: string) => {
     ctx.font = `500 ${stepFont}px "Be Vietnam Pro", sans-serif`;
@@ -743,13 +743,13 @@ export function drawPosterCornerQR(
       ctx.fillText(line, sx, sy);
       sy += stepLine;
     }
-    sy += isA0 ? 0.8 : 1.4;
+    sy += isA0 ? 0.6 : 1.1;
   };
 
   drawStep('1. TRUY CẬP: Dùng Camera hoặc Zalo quét mã QR, chạm đường dẫn để mở phả đồ.');
-  drawStep('2. ĐĂNG NHẬP: Nhập mật khẩu thành viên theo hướng dẫn của Ban Quản trị.');
+  drawStep('2. XEM NHANH & ĐĂNG NHẬP: Chọn "Xem chế độ Khách" để xem ngay không cần mật khẩu; đăng nhập Thành viên để xác nhận hoặc bổ sung.');
   drawStep('3. TRA CỨU: Tìm họ tên (có thể gõ không dấu); xem ngày giỗ, ảnh mộ phần, Lịch giỗ & Xưng hô.');
-  drawStep('4. CHUNG TAY GÌN GIỮ: Đúng gửi xác nhận; thiếu hoặc sai gửi đề xuất để Ban Quản trị cập nhật.');
+  drawStep('4. CHUNG TAY GÌN GIỮ: Thông tin đúng gửi Xác nhận; thiếu hoặc sai gửi Đề xuất để Ban Quản trị cập nhật.');
 
   // Câu chốt trang trọng dưới cùng
   ctx.textAlign = 'center';

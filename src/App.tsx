@@ -785,16 +785,18 @@ export function App() {
               <span className="hidden sm:inline">Thống kê</span>
             </button>
 
-            {/* Print family tree as image (nhóm B) */}
-            <button
-              type="button"
-              onClick={() => setPrintModalOpen(true)}
-              className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-50 border border-white/15 text-xs font-semibold inline-flex items-center gap-1 transition cursor-pointer"
-              title="In ấn gia phả — xuất ảnh JPEG, lịch sử ấn bản, tra cứu phạm húy"
-            >
-              <Printer className="w-3.5 h-3.5 text-amber-300" />
-              <span className="hidden sm:inline">In ấn</span>
-            </button>
+            {/* Print family tree as image (nhóm B) — chỉ hiện với Thành viên & Admin */}
+            {(store.role === 'admin' || store.role === 'member') && (
+              <button
+                type="button"
+                onClick={() => setPrintModalOpen(true)}
+                className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-50 border border-white/15 text-xs font-semibold inline-flex items-center gap-1 transition cursor-pointer"
+                title="In ấn gia phả — xuất ảnh JPEG, lịch sử ấn bản, tra cứu phạm húy"
+              >
+                <Printer className="w-3.5 h-3.5 text-amber-300" />
+                <span className="hidden sm:inline">In ấn</span>
+              </button>
+            )}
 
             {/* Automatic Kinship Calculator */}
             <button
@@ -1406,7 +1408,7 @@ export function App() {
       />
 
       <PrintModal
-        open={printModalOpen}
+        open={printModalOpen && (store.role === 'admin' || store.role === 'member')}
         members={store.members}
         settings={store.settings}
         avatarUrls={store.avatarUrls}
