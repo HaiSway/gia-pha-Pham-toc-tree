@@ -1084,6 +1084,7 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
     const loadedBe = await document.fonts.load(`700 40px "Be Vietnam Pro"`);
     // Tiêu đề cuộn thư vẽ Barlow Semi Condensed (posterDraw) nên nạp luôn.
     const loadedTitle = await document.fonts.load(`600 40px "Barlow Semi Condensed"`);
+    await document.fonts.load(`700 40px "Charm"`).catch(() => {});
     if (
       loaded.length === 0 || loadedBe.length === 0 || loadedTitle.length === 0 ||
       !document.fonts.check(`${fontSpec.weight} 40px "${fontSpec.family}"`) ||
@@ -1165,6 +1166,7 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
     const loadedBe = await document.fonts.load(`700 40px "Be Vietnam Pro"`);
     // Tiêu đề cuộn thư vẽ Barlow Semi Condensed (posterDraw) nên nạp luôn.
     const loadedTitle = await document.fonts.load(`600 40px "Barlow Semi Condensed"`);
+    await document.fonts.load(`700 40px "Charm"`).catch(() => {});
     if (
       loaded.length === 0 || loadedBe.length === 0 || loadedTitle.length === 0 ||
       !document.fonts.check(`${fontSpec.weight} 40px "${fontSpec.family}"`) ||

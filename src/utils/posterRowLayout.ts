@@ -895,6 +895,33 @@ function layoutOnce(members: Member[], o: RowLayoutOptions): RowLayout {
   if (rootBox && gapBox) {
     const rootCx = rootBox.x + rootBox.w / 2;
     gapBox.x = rootCx - gapBox.w / 2;
+    // Cân giữa đều toàn bộ khối nhánh từ Đời 15 trở xuống vào tâm vùng in
+    const lowerBoxes = boxes.filter((b) => b.doi > gapBox.doi);
+    if (lowerBoxes.length > 0) {
+      const lowMin = Math.min(...lowerBoxes.map((b) => b.x));
+      const lowMax = Math.max(...lowerBoxes.map((b) => b.x + b.w));
+      const targetCx = zone.x + zone.w / 2;
+      const rawDx = targetCx - (lowMin + lowMax) / 2;
+      const dx = Math.max(zone.x - lowMin, Math.min(zone.x + zone.w - lowMax, rawDx));
+      if (Math.abs(dx) > 0.5) {
+        const lowerIds = new Set(lowerBoxes.map((b) => b.id));
+        for (const b of lowerBoxes) b.x += dx;
+        for (const ln of lines) {
+          if (lowerIds.has(ln.parentId)) {
+            ln.parentDropX += dx;
+            ln.childDropXs = ln.childDropXs.map((x) => x + dx);
+            ln.busX0 += dx;
+            ln.busX1 += dx;
+            for (const seg of ln.segments) {
+              seg.x1 += dx;
+              seg.x2 += dx;
+            }
+          } else if (ln.parentId === GAP_6_14_ID) {
+            ln.childDropXs = ln.childDropXs.map((x) => x + dx);
+          }
+        }
+      }
+    }
     for (const ln of lines) {
       if (ln.childIds.includes(GAP_6_14_ID)) {
         const idx = ln.childIds.indexOf(GAP_6_14_ID);

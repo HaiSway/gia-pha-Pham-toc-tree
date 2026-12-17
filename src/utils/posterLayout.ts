@@ -343,8 +343,9 @@ export function stdBoxWidth5(members: Member[], o?: PosterLayoutOptions): number
 /** Bề rộng ô một người: đời 5+ dùng ô chuẩn; đời 1–4 rộng theo nội dung. */
 export function boxWidthMm(m: Member, wives: Member[], stdW: number, o?: PosterLayoutOptions): number {
   if (m.id === GAP_6_14_ID) {
-    const fm = o?.paper === 'a0' ? 4.6 : 6.4;
-    return Math.ceil((textWidthMm(m.ho_ten, fm, { ...o, font: 'bevn' }) + 32) * 2) / 2;
+    const isA0 = o?.paper === 'a0';
+    const fm = isA0 ? 4.8 : 6.8;
+    return Math.ceil((textWidthMm(m.ho_ten, fm, { ...o, font: 'bevn' }) + (isA0 ? 28 : 44)) * 2) / 2;
   }
   if (m.doi === 1) {
     return o?.paper === 'a0' ? 168 : 232; // Đúng tỉ lệ cuốn thư đỏ có hoa sen trên (1200×848)
@@ -379,7 +380,7 @@ export function martyrBadgeHeightMm(m: Member, paper?: '120x240' | 'a0'): number
 
 export function boxHeightMm(m: Member, wives: Member[], w: number, o?: PosterLayoutOptions): number {
   if (m.doi === 1) return o?.paper === 'a0' ? 119 : 164; // Chiều cao cuốn thư đỏ Cụ Tổ
-  if (m.id === GAP_6_14_ID) return o?.paper === 'a0' ? 14 : 18;
+  if (m.id === GAP_6_14_ID) return o?.paper === 'a0' ? 17 : 24;
   return (
     cardHeaderHeightMm(m.doi, false, o?.paper) +
     linesHeightMm(personTextLines(m, wives, w - 2 * (o?.padMm ?? PAD_MM), o)) +
@@ -906,6 +907,30 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
   if (rootBox && gapBox) {
     const rootCx = rootBox.x + rootBox.w / 2;
     gapBox.x = rootCx - gapBox.w / 2;
+    // Cân giữa đều toàn bộ khối nhánh từ Đời 15 trở xuống vào tâm vùng in
+    const lowerBoxes = boxes.filter((b) => b.doi > gapBox.doi);
+    if (lowerBoxes.length > 0) {
+      const lowMin = Math.min(...lowerBoxes.map((b) => b.x));
+      const lowMax = Math.max(...lowerBoxes.map((b) => b.x + b.w));
+      const targetCx = zone.x + zone.w / 2;
+      const rawDx = targetCx - (lowMin + lowMax) / 2;
+      const dx = Math.max(zone.x - lowMin, Math.min(zone.x + zone.w - lowMax, rawDx));
+      if (Math.abs(dx) > 0.5) {
+        const lowerIds = new Set(lowerBoxes.map((b) => b.id));
+        for (const b of lowerBoxes) b.x += dx;
+        for (const bg of badges) {
+          if (lowerIds.has(bg.boxId)) bg.cx += dx;
+        }
+        for (const ln of lines) {
+          if (lowerIds.has(ln.parentId)) {
+            for (const seg of ln.segments) {
+              seg.x1 += dx;
+              seg.x2 += dx;
+            }
+          }
+        }
+      }
+    }
     for (const ln of lines) {
       if (ln.childIds.includes(GAP_6_14_ID)) {
         const parentBox = boxes.find((b) => b.id === ln.parentId);

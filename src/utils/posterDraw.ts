@@ -79,14 +79,75 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
   titleFont(size2);
   drawArchedText(ctx, line2, titleCx, POSTER_TITLE_ZONE.line2Y, arcCenterY - POSTER_TITLE_ZONE.line2Y, 1.2);
 
-  // Câu đối dọc đỏ 2 bên: mỗi từ một dòng trong cột câu đối của khung.
-  ctx.fillStyle = '#b91c1c';
+  // Câu đối thư pháp dọc 2 bên kèm khung viền cổ điển + hoa văn đầu/cuối giống ảnh mẫu.
+  const drawCoupletFrame = (cx: number, topY: number, botY: number, halfW: number) => {
+    const x0 = cx - halfW;
+    const w = halfW * 2;
+    const h = botY - topY;
+    ctx.save();
+    // Nền giấy sáng nhẹ bên trong khung câu đối
+    ctx.fillStyle = 'rgba(255, 251, 235, 0.55)';
+    ctx.fillRect(x0, topY, w, h);
+    // Viền kép vàng đồng cổ điển
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x0, topY, w, h);
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 0.65;
+    ctx.strokeRect(x0 + 2.4, topY + 2.4, w - 4.8, h - 4.8);
+
+    // Hoa văn đầu & đuôi câu đối (mây sen đối xứng)
+    const drawFinial = (fy: number, dir: 1 | -1) => {
+      ctx.save();
+      ctx.translate(cx, fy);
+      ctx.scale(1, dir);
+      ctx.strokeStyle = '#b45309';
+      ctx.fillStyle = '#d97706';
+      ctx.lineWidth = 1.1;
+      // Nụ hoa sen chính giữa
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.quadraticCurveTo(8, -9, 0, -2);
+      ctx.quadraticCurveTo(-8, -9, 0, -18);
+      ctx.fillStyle = 'rgba(217, 119, 6, 0.22)';
+      ctx.fill();
+      ctx.stroke();
+      // Hai cánh mây uốn lượn hai bên
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(side * 4, -5);
+        ctx.bezierCurveTo(side * 12, -16, side * 24, -12, side * 22, -2);
+        ctx.bezierCurveTo(side * 20, 2, side * 14, -1, side * 15, -5);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(side * 6, -12);
+        ctx.quadraticCurveTo(side * 15, -22, side * 10, -26);
+        ctx.stroke();
+      }
+      // Hạt châu nhỏ đỉnh hoa văn
+      ctx.beginPath();
+      ctx.arc(0, -24, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#b45309';
+      ctx.fill();
+      ctx.restore();
+    };
+    drawFinial(topY - 2, 1);
+    drawFinial(botY + 2, -1);
+    ctx.restore();
+  };
+
   const coupletWords = (t: string) => t.trim().split(/\s+/).filter(Boolean);
+  const toTitleCase = (w: string) => w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w;
+  const coupletFontStr = (size: number) => `700 ${size}px "Charm", "Noto Serif", Georgia, serif`;
   const coupletSize = (words: string[]) => {
-    if (!words.length) return 40;
-    const step = Math.min(72, 600 / words.length);
+    if (!words.length) return 38;
+    const step = Math.min(68, 580 / words.length);
     let size = Math.min(40, step * 0.72);
-    do { ctx.font = `600 ${size}px "Barlow Semi Condensed", "Be Vietnam Pro", sans-serif`; if (Math.max(...words.map((w) => ctx.measureText(w.toUpperCase()).width)) <= POSTER_COUPLET_ZONE.maxTextW) break; size -= 2; } while (size > 18);
+    do {
+      ctx.font = coupletFontStr(size);
+      if (Math.max(...words.map((w) => ctx.measureText(toTitleCase(w)).width)) <= POSTER_COUPLET_ZONE.maxTextW) break;
+      size -= 1.5;
+    } while (size > 18);
     return size;
   };
   const leftWords = coupletWords(text?.cau_doi_trai?.trim() || DEFAULT_COUPLET_LEFT);
@@ -94,10 +155,16 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
   const sharedSize = Math.min(coupletSize(leftWords), coupletSize(rightWords));
   const couplet = (words: string[], cx: number) => {
     if (!words.length) return;
-    const top = 300, bottom = 900, step = Math.min(72, (bottom - top) / words.length);
-    ctx.font = `600 ${sharedSize}px "Barlow Semi Condensed", "Be Vietnam Pro", sans-serif`;
+    const frameTop = 285, frameBot = 915;
+    drawCoupletFrame(cx, frameTop, frameBot, 31);
+    const top = frameTop + 34, bottom = frameBot - 34;
+    const step = Math.min(66, (bottom - top) / words.length);
+    ctx.font = coupletFontStr(sharedSize);
+    ctx.fillStyle = '#29150c';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     const y0 = (top + bottom) / 2 - ((words.length - 1) * step) / 2;
-    words.forEach((w, i) => ctx.fillText(w.toUpperCase(), cx, y0 + i * step));
+    words.forEach((w, i) => ctx.fillText(toTitleCase(w), cx, y0 + i * step));
   };
   couplet(leftWords, POSTER_COUPLET_ZONE.leftCx);
   couplet(rightWords, POSTER_COUPLET_ZONE.rightCx);
@@ -174,7 +241,7 @@ export function drawAppStyleCard(
   };
   const isGapBanner = box.id === GAP_6_14_ID;
   const isEarly = box.doi >= 2 && box.doi <= 5;
-  const radius = isGapBanner ? (isA0 ? 2.0 : 2.8) : (isA0 ? 1.4 : 2.0);
+  const radius = isGapBanner ? (isA0 ? 4.0 : 5.6) : (isA0 ? 1.4 : 2.0);
   const drawRoundRect = (x: number, y: number, w: number, h: number, r: number) => {
     ctx.beginPath();
     if (typeof ctx.roundRect === 'function') {
@@ -185,24 +252,60 @@ export function drawAppStyleCard(
   };
 
   if (isGapBanner) {
-    ctx.fillStyle = '#7f1d1d';
-    ctx.strokeStyle = '#f59e0b';
-    ctx.lineWidth = isA0 ? 1.1 : 1.4;
+    // Băng Đời 6 – Đời 14 đồng bộ hệt giao diện app: nền chuyển sắc đỏ gụ sang trọng,
+    // viền vàng kim bo tròn, dòng 1 "ĐỜI 6 – ĐỜI 14" chữ vàng, dòng 2 chữ trắng đậm.
+    ctx.save();
+    ctx.shadowColor = 'rgba(69, 10, 10, 0.25)';
+    ctx.shadowBlur = isA0 ? 2.2 : 3.2;
+    ctx.shadowOffsetY = isA0 ? 0.8 : 1.2;
+    const grad = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y);
+    grad.addColorStop(0, '#450a0a');
+    grad.addColorStop(0.5, '#7f1d1d');
+    grad.addColorStop(1, '#450a0a');
+    ctx.fillStyle = grad;
     drawRoundRect(box.x, box.y, box.w, box.h, radius);
     ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = isA0 ? 1.0 : 1.45;
+    drawRoundRect(box.x, box.y, box.w, box.h, radius);
     ctx.stroke();
-    const totalH = box.textLines.reduce((sum, l) => sum + l.fontMm * 1.25 + l.gapBeforeMm, 0);
-    let cursor = box.y + Math.max(1.5, (box.h - totalH) / 2);
+
+    const cx = box.x + box.w / 2;
+    const maxW = box.w - (isA0 ? 12 : 20);
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    for (const line of box.textLines) {
-      cursor += line.gapBeforeMm;
-      mmFont(fontSpec.weight, line.fontMm);
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillText(line.text, box.x + box.w / 2, cursor + line.fontMm * fontSpec.capHeightEm + line.fontMm * 0.12);
-      cursor += line.fontMm * 1.25;
+    ctx.textBaseline = 'middle';
+
+    // Dòng 1: ĐỜI 6 – ĐỜI 14 (vàng kim, giãn chữ nhẹ như trong app)
+    const topLabel = 'ĐỜI 6 – ĐỜI 14';
+    const topSize = isA0 ? 3.4 : 4.8;
+    const tracking = isA0 ? 0.55 : 0.85;
+    mmFont(700, topSize, 'Be Vietnam Pro');
+    ctx.fillStyle = '#fbbf24';
+    const topChars = Array.from(topLabel);
+    const topWidths = topChars.map((ch) => ctx.measureText(ch).width);
+    const topTotalW = topWidths.reduce((a, b) => a + b, 0) + tracking * Math.max(0, topChars.length - 1);
+    let tx = cx - topTotalW / 2;
+    const topY = box.y + box.h * 0.31;
+    for (let i = 0; i < topChars.length; i++) {
+      ctx.fillText(topChars[i], tx + topWidths[i] / 2, topY);
+      tx += topWidths[i] + tracking;
     }
+
+    // Dòng 2: 9 ĐỜI THẤT TRUYỀN PHẢ KÝ – ĐANG TIẾP TỤC TRA CỨU (trắng đậm, tự co vừa khung)
+    const mainLabel = '9 ĐỜI THẤT TRUYỀN PHẢ KÝ – ĐANG TIẾP TỤC TRA CỨU';
+    let mainSize = isA0 ? 4.8 : 6.8;
+    mmFont(800, mainSize, 'Be Vietnam Pro');
+    while (mainSize > 3.0 && ctx.measureText(mainLabel).width > maxW) {
+      mainSize -= 0.2;
+      mmFont(800, mainSize, 'Be Vietnam Pro');
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(mainLabel, cx, box.y + box.h * 0.68);
+
     ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
     return;
   }
 
@@ -347,11 +450,11 @@ export function drawPosterLegendCard(
   isA0: boolean,
   martyrBadgeImg?: unknown | null,
 ) {
-  const x = isA0 ? 36 : 148;
-  const y = isA0 ? 48 : 282;
-  const w = isA0 ? 280 : 312;
-  const h = isA0 ? 290 : 315;
-  const r = isA0 ? 4.0 : 5.0;
+  const x = isA0 ? 34 : 148;
+  const y = isA0 ? 48 : 268;
+  const w = isA0 ? 316 : 516;
+  const h = isA0 ? 312 : 412;
+  const r = isA0 ? 4.5 : 6.0;
 
   const roundRect = (rx: number, ry: number, rw: number, rh: number, rr: number) => {
     ctx.beginPath();
@@ -364,15 +467,15 @@ export function drawPosterLegendCard(
   roundRect(x, y, w, h, r);
   ctx.fill();
   ctx.strokeStyle = '#991b1b';
-  ctx.lineWidth = isA0 ? 1.2 : 1.5;
+  ctx.lineWidth = isA0 ? 1.3 : 1.8;
   ctx.stroke();
   ctx.strokeStyle = '#d97706';
-  ctx.lineWidth = isA0 ? 0.5 : 0.6;
-  roundRect(x + 2.2, y + 2.2, w - 4.4, h - 4.4, Math.max(1, r - 1.5));
+  ctx.lineWidth = isA0 ? 0.55 : 0.75;
+  roundRect(x + 2.5, y + 2.5, w - 5, h - 5, Math.max(1, r - 1.5));
   ctx.stroke();
 
   // Dải tiêu đề đỏ trên cùng
-  const hdrH = isA0 ? 20 : 23;
+  const hdrH = isA0 ? 22 : 34;
   ctx.save();
   roundRect(x, y, w, h, r);
   ctx.clip();
@@ -383,19 +486,19 @@ export function drawPosterLegendCard(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fef08a';
-  ctx.font = `700 ${isA0 ? 6.2 : 7.0}px "Noto Serif", Georgia, serif`;
-  ctx.fillText('QUY ƯỚC & CÁCH XEM PHẢ ĐỒ', x + w / 2, y + hdrH * 0.36);
+  ctx.font = `700 ${isA0 ? 7.2 : 11.2}px "Noto Serif", Georgia, serif`;
+  ctx.fillText('QUY ƯỚC & CÁCH XEM PHẢ ĐỒ', x + w / 2, y + hdrH * 0.37);
   ctx.fillStyle = '#fde68a';
-  ctx.font = `600 ${isA0 ? 4.1 : 4.6}px "Be Vietnam Pro", sans-serif`;
-  ctx.fillText('Kính trình các cụ cao niên & con cháu họ Phạm', x + w / 2, y + hdrH * 0.74);
+  ctx.font = `600 ${isA0 ? 4.6 : 6.8}px "Be Vietnam Pro", sans-serif`;
+  ctx.fillText('Kính trình các cụ cao niên & con cháu họ Phạm', x + w / 2, y + hdrH * 0.75);
 
-  const padX = isA0 ? 8.5 : 10;
+  const padX = isA0 ? 9 : 14;
   const innerW = w - padX * 2;
   const textX = x + padX;
-  let cy = y + hdrH + (isA0 ? 7.5 : 8.5);
-  const secFont = isA0 ? 4.8 : 5.3;
-  const bodyFont = isA0 ? 4.15 : 4.55;
-  const lineStep = isA0 ? 5.65 : 6.15;
+  let cy = y + hdrH + (isA0 ? 8.5 : 12.5);
+  const secFont = isA0 ? 5.4 : 8.2;
+  const bodyFont = isA0 ? 4.65 : 6.85;
+  const lineStep = isA0 ? 6.1 : 9.0;
 
   const drawWrapped = (txt: string, startX: number, maxW: number, fontStr: string, color: string) => {
     ctx.font = fontStr;
@@ -425,7 +528,7 @@ export function drawPosterLegendCard(
   ctx.fillStyle = '#991b1b';
   ctx.font = `800 ${secFont}px "Be Vietnam Pro", sans-serif`;
   ctx.fillText('I. Quy ước màu sắc & ký hiệu', textX, cy);
-  cy += lineStep + 0.8;
+  cy += lineStep + (isA0 ? 0.6 : 1.0);
 
   const swatches: { kind: 'box' | 'star' | 'm' | 'martyr'; color: string; bold: string; desc: string }[] = [
     { kind: 'box', color: '#b91c1c', bold: 'Khung Đỏ — Nam giới (Suất đinh):', desc: 'Các cụ ông, anh em trai họ Phạm nối dõi tông đường.' },
@@ -436,30 +539,30 @@ export function drawPosterLegendCard(
     { kind: 'martyr', color: '#b91c1c', bold: 'Quân hiệu QĐNDVN — Liệt sỹ:', desc: 'Tri ân các bậc anh hùng liệt sỹ hy sinh vì nước.' },
   ];
 
-  const iconW = isA0 ? 5.2 : 5.8;
+  const iconW = isA0 ? 5.8 : 8.4;
   for (const sw of swatches) {
-    const iy = cy - (isA0 ? 3.5 : 3.9);
+    const iy = cy - (isA0 ? 4.0 : 5.8);
     if (sw.kind === 'box') {
       ctx.fillStyle = sw.color;
-      roundRect(textX, iy, iconW - 1, iconW - 1, 0.8);
+      roundRect(textX, iy, iconW - 1.1, iconW - 1.1, 1.0);
       ctx.fill();
     } else if (sw.kind === 'star') {
       ctx.fillStyle = sw.color;
-      ctx.font = `800 ${isA0 ? 4.8 : 5.3}px "Be Vietnam Pro", sans-serif`;
+      ctx.font = `800 ${isA0 ? 5.4 : 7.8}px "Be Vietnam Pro", sans-serif`;
       ctx.fillText('★', textX + 0.3, cy);
     } else if (sw.kind === 'm') {
       ctx.fillStyle = '#fef3c7';
       ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = 0.4;
-      roundRect(textX, iy, iconW - 0.8, iconW - 0.8, 0.8);
+      ctx.lineWidth = isA0 ? 0.45 : 0.65;
+      roundRect(textX, iy, iconW - 0.9, iconW - 0.9, 1.0);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#92400e';
-      ctx.font = `800 ${isA0 ? 3.2 : 3.6}px "Be Vietnam Pro", sans-serif`;
-      ctx.fillText('M', textX + (isA0 ? 0.7 : 0.8), cy - 0.3);
+      ctx.font = `800 ${isA0 ? 3.6 : 5.3}px "Be Vietnam Pro", sans-serif`;
+      ctx.fillText('M', textX + (isA0 ? 0.8 : 1.2), cy - (isA0 ? 0.4 : 0.6));
     } else if (sw.kind === 'martyr') {
       if (martyrBadgeImg) {
-        ctx.drawImage(martyrBadgeImg, textX - 0.3, iy - 0.4, iconW + 0.2, (iconW + 0.2) * (228 / 256));
+        ctx.drawImage(martyrBadgeImg, textX - 0.3, iy - 0.5, iconW + 0.3, (iconW + 0.3) * (228 / 256));
       } else {
         ctx.fillStyle = '#b91c1c';
         ctx.fillText('✪', textX + 0.2, cy);
@@ -467,20 +570,20 @@ export function drawPosterLegendCard(
     }
     drawWrapped(
       `${sw.bold} ${sw.desc}`,
-      textX + iconW + 1.5,
-      innerW - iconW - 1.5,
+      textX + iconW + (isA0 ? 1.8 : 2.6),
+      innerW - iconW - (isA0 ? 1.8 : 2.6),
       `500 ${bodyFont}px "Be Vietnam Pro", sans-serif`,
       '#292524',
     );
-    cy += 0.6;
+    cy += isA0 ? 0.5 : 0.8;
   }
 
-  cy += 1.5;
+  cy += isA0 ? 1.4 : 2.2;
   // Mục II
   ctx.fillStyle = '#991b1b';
   ctx.font = `800 ${secFont}px "Be Vietnam Pro", sans-serif`;
   ctx.fillText('II. Nguyên tắc ghi con gái họ Phạm & họ Ngoại', textX, cy);
-  cy += lineStep + 0.5;
+  cy += lineStep + (isA0 ? 0.4 : 0.8);
   drawWrapped(
     '• Con gái họ Phạm ghi đầy đủ tên tuổi và các người con (cháu ngoại) ngay dưới nhánh mình để con cháu luôn nhớ cội nguồn, biết rõ họ Ngoại là họ Phạm.',
     textX, innerW, `500 ${bodyFont}px "Be Vietnam Pro", sans-serif`, '#292524',
@@ -490,12 +593,12 @@ export function drawPosterLegendCard(
     textX, innerW, `500 ${bodyFont}px "Be Vietnam Pro", sans-serif`, '#292524',
   );
 
-  cy += 1.5;
+  cy += isA0 ? 1.4 : 2.2;
   // Mục III
   ctx.fillStyle = '#991b1b';
   ctx.font = `800 ${secFont}px "Be Vietnam Pro", sans-serif`;
   ctx.fillText('III. Thê phụ & các đời thất truyền', textX, cy);
-  cy += lineStep + 0.5;
+  cy += lineStep + (isA0 ? 0.4 : 0.8);
   drawWrapped(
     '• Các đời nam giới nếu rõ danh tính cụ bà / người vợ đều kính ghi dưới tên chồng cùng năm sinh, năm mất.',
     textX, innerW, `500 ${bodyFont}px "Be Vietnam Pro", sans-serif`, '#292524',
@@ -508,8 +611,8 @@ export function drawPosterLegendCard(
   // Lời dặn cuối khung
   ctx.textAlign = 'center';
   ctx.fillStyle = '#991b1b';
-  ctx.font = `700 ${isA0 ? 4.2 : 4.6}px "Noto Serif", Georgia, serif`;
-  ctx.fillText('“Cây có cội, nước có nguồn — Muôn đời giữ gìn gia phong họ Phạm”', x + w / 2, y + h - (isA0 ? 6.5 : 7.5));
+  ctx.font = `700 ${isA0 ? 4.6 : 7.0}px "Noto Serif", Georgia, serif`;
+  ctx.fillText('“Cây có cội, nước có nguồn — Muôn đời giữ gìn gia phong họ Phạm”', x + w / 2, y + h - (isA0 ? 7.0 : 10.5));
   ctx.textAlign = 'left';
 }
 
@@ -519,11 +622,11 @@ export function drawPosterCornerQR(
   qrImg?: unknown | null,
 ) {
   if (!qrImg) return;
-  const x = isA0 ? 980 : 2060;
-  const y = isA0 ? 48 : 282;
-  const w = isA0 ? 186 : 210;
-  const h = isA0 ? 276 : 310;
-  const r = isA0 ? 4.0 : 5.0;
+  const w = isA0 ? 216 : 336;
+  const h = isA0 ? 312 : 412;
+  const x = isA0 ? (1170 - w) : (2265 - w);
+  const y = isA0 ? 48 : 268;
+  const r = isA0 ? 4.5 : 6.0;
 
   const roundRect = (rx: number, ry: number, rw: number, rh: number, rr: number) => {
     ctx.beginPath();
@@ -536,15 +639,15 @@ export function drawPosterCornerQR(
   roundRect(x, y, w, h, r);
   ctx.fill();
   ctx.strokeStyle = '#991b1b';
-  ctx.lineWidth = isA0 ? 1.2 : 1.5;
+  ctx.lineWidth = isA0 ? 1.3 : 1.8;
   ctx.stroke();
   ctx.strokeStyle = '#d97706';
-  ctx.lineWidth = isA0 ? 0.5 : 0.6;
-  roundRect(x + 2.2, y + 2.2, w - 4.4, h - 4.4, Math.max(1, r - 1.5));
+  ctx.lineWidth = isA0 ? 0.55 : 0.75;
+  roundRect(x + 2.5, y + 2.5, w - 5, h - 5, Math.max(1, r - 1.5));
   ctx.stroke();
 
   // Dải tiêu đề đỏ trên cùng
-  const hdrH = isA0 ? 20 : 23;
+  const hdrH = isA0 ? 22 : 34;
   ctx.save();
   roundRect(x, y, w, h, r);
   ctx.clip();
@@ -555,61 +658,61 @@ export function drawPosterCornerQR(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#fef08a';
-  ctx.font = `700 ${isA0 ? 6.8 : 7.8}px "Noto Serif", Georgia, serif`;
-  ctx.fillText('PHẢ ĐỒ TRỰC TUYẾN', x + w / 2, y + hdrH * 0.36);
+  ctx.font = `700 ${isA0 ? 7.6 : 11.6}px "Noto Serif", Georgia, serif`;
+  ctx.fillText('PHẢ ĐỒ TRỰC TUYẾN', x + w / 2, y + hdrH * 0.37);
   ctx.fillStyle = '#fde68a';
-  ctx.font = `600 ${isA0 ? 4.3 : 4.9}px "Be Vietnam Pro", sans-serif`;
-  ctx.fillText('Quét mã QR để xem trên điện thoại', x + w / 2, y + hdrH * 0.74);
+  ctx.font = `600 ${isA0 ? 4.8 : 7.0}px "Be Vietnam Pro", sans-serif`;
+  ctx.fillText('Quét mã QR để xem trên điện thoại', x + w / 2, y + hdrH * 0.75);
 
   // Khung ảnh QR ở giữa
-  const qrSize = isA0 ? 132 : 148;
+  const qrSize = isA0 ? 148 : 192;
   const qrX = x + (w - qrSize) / 2;
-  const qrY = y + hdrH + (isA0 ? 7 : 8);
+  const qrY = y + hdrH + (isA0 ? 8 : 12);
   ctx.fillStyle = '#fffdf7';
   ctx.strokeStyle = '#b91c1c';
-  ctx.lineWidth = isA0 ? 0.7 : 0.85;
-  roundRect(qrX - 3, qrY - 3, qrSize + 6, qrSize + 6, isA0 ? 2.5 : 3.2);
+  ctx.lineWidth = isA0 ? 0.8 : 1.1;
+  roundRect(qrX - 3.5, qrY - 3.5, qrSize + 7, qrSize + 7, isA0 ? 3 : 4);
   ctx.fill();
   ctx.stroke();
   ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
 
   // Link ngắn dưới QR
-  const urlY = qrY + qrSize + (isA0 ? 9 : 10.5);
+  const urlY = qrY + qrSize + (isA0 ? 10 : 14);
   ctx.fillStyle = '#991b1b';
-  ctx.font = `700 ${isA0 ? 4.5 : 5.1}px "Be Vietnam Pro", sans-serif`;
+  ctx.font = `700 ${isA0 ? 5.2 : 7.6}px "Be Vietnam Pro", sans-serif`;
   ctx.fillText('gia-pha-pham-toc-tree.vercel.app', x + w / 2, urlY);
 
   // Ô mật khẩu thành viên công khai
-  const pwY = urlY + (isA0 ? 5.5 : 6.5);
-  const pwH = isA0 ? 25 : 28;
-  const pwX = x + (isA0 ? 10 : 12);
-  const pwW = w - (isA0 ? 20 : 24);
+  const pwY = urlY + (isA0 ? 6.5 : 9);
+  const pwH = isA0 ? 29 : 42;
+  const pwX = x + (isA0 ? 12 : 18);
+  const pwW = w - (isA0 ? 24 : 36);
   ctx.fillStyle = '#fef3c7';
   ctx.strokeStyle = '#b45309';
-  ctx.lineWidth = isA0 ? 0.7 : 0.85;
-  roundRect(pwX, pwY, pwW, pwH, isA0 ? 2.5 : 3);
+  ctx.lineWidth = isA0 ? 0.8 : 1.1;
+  roundRect(pwX, pwY, pwW, pwH, isA0 ? 3 : 4);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = '#7f1d1d';
-  ctx.font = `700 ${isA0 ? 4.4 : 5.0}px "Be Vietnam Pro", sans-serif`;
+  ctx.font = `700 ${isA0 ? 4.9 : 7.2}px "Be Vietnam Pro", sans-serif`;
   ctx.fillText('MẬT KHẨU THÀNH VIÊN (CÔNG KHAI)', x + w / 2, pwY + pwH * 0.30);
   ctx.fillStyle = '#b91c1c';
-  ctx.font = `800 ${isA0 ? 8.0 : 9.0}px "Be Vietnam Pro", sans-serif`;
+  ctx.font = `800 ${isA0 ? 9.2 : 13.5}px "Be Vietnam Pro", sans-serif`;
   ctx.fillText('phamtoc', x + w / 2, pwY + pwH * 0.72);
 
-  // 3 bước hướng dẫn ngắn gọn
-  const stepFont = isA0 ? 4.3 : 4.9;
-  const stepGap = isA0 ? 7.8 : 8.8;
-  let sy = pwY + pwH + (isA0 ? 9 : 10.5);
+  // 3 bước hướng dẫn rõ ràng
+  const stepFont = isA0 ? 4.9 : 7.1;
+  const stepGap = isA0 ? 9.0 : 12.6;
+  let sy = pwY + pwH + (isA0 ? 11 : 16);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#292524';
   ctx.font = `600 ${stepFont}px "Be Vietnam Pro", sans-serif`;
-  const sx = x + (isA0 ? 9 : 10);
+  const sx = x + (isA0 ? 11 : 16);
   for (const step of [
-    '1. Mở Camera hoặc Zalo → quét mã QR trên.',
+    '1. Mở Camera / Zalo → quét mã QR trên.',
     '2. Chạm link hiện ra để vào Phả đồ họ Phạm.',
-    '3. Cần xem/sửa chi tiết: Đăng nhập → phamtoc',
+    '3. Đăng nhập thành viên → gõ: phamtoc',
   ]) {
     ctx.fillText(step, sx, sy);
     sy += stepGap;
