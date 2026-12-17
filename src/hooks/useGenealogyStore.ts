@@ -496,6 +496,11 @@ export function useGenealogyStore() {
   // Supabase Initial Fetch + Real-time Subscriptions
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return;
+    // Chưa đăng nhập (guest) thì RLS chặn đọc — chờ đăng nhập xong mới tải ngay lập tức
+    if (role === 'guest') {
+      setLoading(false);
+      return;
+    }
 
     let cancelled = false;
     let upgradeChannel: ReturnType<typeof supabase.channel> | null = null;
@@ -702,7 +707,7 @@ export function useGenealogyStore() {
       sb.removeChannel(channel);
       if (upgradeChannel) sb.removeChannel(upgradeChannel);
     };
-  }, [bundledMembers, showToast]);
+  }, [bundledMembers, role, showToast]);
 
   const pushUndo = useCallback((label: string, snapshot: Member[]) => {
     setUndoStack((prev) => [

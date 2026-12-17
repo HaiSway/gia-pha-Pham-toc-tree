@@ -305,7 +305,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
       calligraphyRight,
     }).then((r) => ({
       canvas: r.canvas,
-      fileName: 'pha-do-truc-quan-120x240.png',
+      fileName: 'pha-do-truc-quan-pham-toc-120x240.jpg',
       label: r.label,
       width: r.canvas.width,
       height: r.canvas.height,
@@ -431,7 +431,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
               className="mt-3 px-4 py-2 rounded-xl bg-red-800 hover:bg-red-900 disabled:opacity-50 text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
             >
               <Download className="w-4 h-4" />
-              {downloading ? 'Đang vẽ ảnh…' : `Tải ảnh PNG — ${choiceInfo.fileName}`}
+              {downloading ? 'Đang vẽ ảnh JPEG…' : `Tải ảnh JPEG nét cao (~8–12 MB) — ${choiceInfo.fileName}`}
             </button>
             {downloadMsg && (
               <div className="text-sm text-stone-700 mt-2">{downloadMsg}</div>
@@ -443,7 +443,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
           {isAdmin && onEditorNameChange && (
             <FinalExportSection
               members={members}
-              buttonLabel="Xuất bản cuối (PNG đủ đời)"
+              buttonLabel="Xuất bản cuối (JPEG nét cao đủ đời)"
               editorName={editorName}
               onEditorNameChange={onEditorNameChange}
               onProceed={handleFinalExport}

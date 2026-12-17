@@ -63,9 +63,9 @@ export function App() {
     // lần trên mỗi máy. Ghi "đã xem" ngay lúc mở, không đợi bấm Đóng, vì trên
     // Android bấm nút Quay lại / tắt app giữa chừng thì hộp chưa kịp ghi và lần
     // đăng nhập sau lại hiện. Mở lại bằng nút "Hướng dẫn" trên thanh đầu.
+    // Không tự bật hộp hướng dẫn che cây khi vừa đăng nhập (bà con có thể bấm nút Hướng dẫn khi cần)
     if (store.role === 'member' && !guideSeen()) {
       markGuideSeen();
-      setGuideOpen(true);
     }
   }, [store.role]);
 
@@ -1349,7 +1349,7 @@ export function App() {
           );
         }}
         showToast={store.showToast}
-        onClose={() => setSelectedMemberId(null)}
+        onClose={() => { setSelectedMemberId(null); setSearchQuery(''); }}
         onNavigateToMember={(m) => jumpAndFocusMember(m, true)}
         onFocusSubtree={(id) => setFocusedRootId(id)}
         onOpenProposalModal={(member, mode = 'edit') =>

@@ -53,9 +53,14 @@ export function ConfirmationProgressModal({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const counts = useMemo(() => confirmationCounts(members), [members]);
-  const progress = useMemo(() => branchProgress(members), [members]);
-  const byGeneration = useMemo(() => progressByGeneration(members), [members]);
+  // Ẩn Đời 6–14 (9 đời thất truyền phả ký) khỏi bảng tiến độ xác nhận để khớp với cây hiển thị
+  const activeMembers = useMemo(
+    () => members.filter((m) => !(m.doi >= 6 && m.doi <= 14)),
+    [members],
+  );
+  const counts = useMemo(() => confirmationCounts(activeMembers), [activeMembers]);
+  const progress = useMemo(() => branchProgress(activeMembers), [activeMembers]);
+  const byGeneration = useMemo(() => progressByGeneration(activeMembers), [activeMembers]);
   const disputes = useMemo(() => allDisputes(pendingRequests), [pendingRequests]);
   const waitingList = useMemo(
     () => members.filter((m) => m.xac_nhan === 'cho_duyet'),

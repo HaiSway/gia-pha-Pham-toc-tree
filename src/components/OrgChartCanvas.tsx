@@ -200,29 +200,29 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
     (customLayout = layout) => {
       const el = containerRef.current;
       const vw = el?.clientWidth || viewportSize.width;
+      const vh = el?.clientHeight || viewportSize.height;
       if (customLayout.cards.length === 0) return;
 
-      // Center horizontally: fit full bounds when the visible tree fits in viewport
-      // so left/right branches (e.g. Đời 4) are never clipped; otherwise center on root.
+      // Tự căn vừa cả chiều ngang LẪN chiều dọc để Đời 1–4 và Mở hết không bị cắt ở mép dưới
       const rootCard = customLayout.cards[0];
       const baseScale = savedScale(vw) ?? (vw < 640 ? 0.9 : 1.0);
       const boundsW = Math.max(customLayout.bounds.width, rootCard.width);
+      const boundsH = Math.max(customLayout.bounds.height, rootCard.height);
       const margin = 24;
-      const fitScale = boundsW > 0 ? Math.min(baseScale, (vw - margin * 2) / boundsW) : baseScale;
-      const targetScale = boundsW * baseScale <= vw - margin * 2
-        ? baseScale
-        : fitScale >= 0.65
-          ? fitScale
-          : baseScale;
+      const nextY = 72;
+      const bottomMargin = 36;
+      const fitScaleW = boundsW > 0 ? (vw - margin * 2) / boundsW : baseScale;
+      const fitScaleH = boundsH > 0 ? (vh - nextY - bottomMargin) / boundsH : baseScale;
+      const fitBoth = Math.min(baseScale, fitScaleW, fitScaleH);
+      const targetScale = Math.max(0.25, Math.min(baseScale, fitBoth));
       const rootCenterX = rootCard.x + rootCard.width / 2;
       const boundsCenterX = customLayout.bounds.width / 2;
       const nextX = boundsW * targetScale <= vw - margin * 2
         ? vw / 2 - boundsCenterX * targetScale
         : vw / 2 - rootCenterX * targetScale;
-      const nextY = 76; // below the 64px heritage header strip
       setTransform({ x: nextX, y: nextY, scale: targetScale });
     },
-    [layout, viewportSize.width]
+    [layout, viewportSize.width, viewportSize.height]
   );
 
   // Sau Đời 1–4/Mở hết/Thu gọn (hoặc đổi gốc nhánh): layout mới xong mới
