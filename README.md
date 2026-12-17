@@ -1,160 +1,71 @@
 # Gia Phả Phạm Tộc — Liên Minh, Vụ Bản, Nam Định
 
-Bản quyền © 2026 Hai Sway - GIA TỘC HỌ PHẠM - LIÊN MINH - VỤ BẢN - NAM ĐỊNH
+**Bản quyền © 2026 Hai Sway — Gia Tộc Họ Phạm, Liên Minh, Vụ Bản, Nam Định.**
 
-Ứng dụng web quản lý và tra cứu gia phả họ Phạm, nhánh cụ Phạm Viết Song,
-xã Liên Minh, huyện Vụ Bản, Nam Định. Bản này được hoàn thiện theo nhu cầu
-của dòng họ: cây gia phả 21 đời, gộp dải đời 6-14 thất truyền phả ký,
-xác nhận thông tin theo chi, đường kim vàng về cụ Tổ, mục mộ phần, lịch
-giỗ âm lịch và in phả đồ khổ lớn.
+Ứng dụng web quản lý, số hóa, tra cứu và in ấn phả đồ khổ lớn dành riêng cho **Gia tộc Họ Phạm** (nhánh cụ Phạm Viết Song, xã Liên Minh, huyện Vụ Bản, tỉnh Nam Định).
 
-Phát triển từ mã nguồn mở `gia-pha-tree` của Nguyễn Văn Hán (gia tộc họ
-Nguyễn, Ô Cách), chia sẻ miễn phí cho các dòng họ theo giấy phép
-PolyForm Noncommercial License 1.0.0.
+---
 
-Bản này chỉ kèm dữ liệu giả họ "Mẫu" (44 người, 9 đời) để xem thử, có
-đủ các ca thường gặp: nhiều vợ, con nuôi, con nối theo mẹ, liệt sỹ, chưa
-rõ còn sống hay đã mất, người ngoài họ lấy vào và nhánh đứt. Không giới
-hạn số đời trên cây web. Lưu ý: bản in khổ 120×240 được thiết kế cho
-khoảng 9 đời; họ nhiều đời hơn app sẽ báo không vừa khổ thay vì in chữ
-quá nhỏ.
+## Tâm huyết & dấu ấn hoàn thiện của bản Phạm Tộc
 
-## Ảnh chụp màn hình (dữ liệu giả họ Mẫu)
+Bản **Gia Phả Phạm Tộc** là kết quả của nhiều ngày miệt mài đối chiếu tư liệu cổ (Gia phả giấy năm 2012, bảng phả đồ khung kính cũ, ghi chép và xác minh thực tế từ các cụ cao niên cùng bà con trong họ), kết hợp tư duy thiết kế trải nghiệm, thẩm mỹ truyền thống và tinh chỉnh kỹ thuật chuyên sâu của **Hai Sway** để biến một công cụ gia phả tổng quát thành một ấn phẩm số và ấn phẩm in chuẩn mực, trang nghiêm, dễ dùng cho cả người lớn tuổi lẫn thế hệ trẻ:
 
-Cây gia phả mở hết 9 đời:
+- **Kiến trúc phả đồ 21 đời đặc thù**: Hiển thị trọn vẹn 21 đời từ Cụ Tổ **Phạm Văn Hùng** (Đời 1) đến Đời 21; tự động gộp trang trọng **9 Đời Thất Truyền Phả Ký (Đời 6–14)** thành một dải băng căn giữa thẳng hàng dưới Cụ Tổ, giữ nguyên số đời thật (Đời 15–21) cho hậu duệ và ẩn các thẻ giữ chỗ khỏi mọi bảng thống kê, tiến độ xác nhận và tra cứu xưng hô.
+- **Ba chế độ in ấn khổ lớn chuyên biệt (JPEG nét cao)**:
+  - Bản in **120×240 cm hàng ngang** và **120×240 cm trực quan** với cuốn thư **`GIA PHẢ PHẠM TỘC`**, thẻ bo tròn hiện đại đồng nhất giao diện web.
+  - Bản in **Khổ A0 ô đứng ngắt tiếng (từ Đời 15+)** thiết kế riêng cho chiều sâu 21 đời.
+  - Tích hợp sẵn **Bảng Quy ước lập & Cách xem Phả đồ** (góc trên trái, văn phong tôn nghiêm, rõ ràng để các cụ dễ đọc) và **Mã QR gắn logo họ Phạm** (góc trên phải, quét bằng điện thoại để vào thẳng gia phả số).
+- **Kính cẩn tri ân các bậc Anh hùng Liệt sỹ**: Thiết kế riêng biểu tượng **Quân hiệu QĐNDVN** gắn trang trọng trên cây gia phả, thẻ chi tiết, thanh chú giải ký hiệu và cả 3 bản in khổ lớn.
+- **Nâng cấp trải nghiệm & độ tin cậy thực chiến**:
+  - Khắc phục hoàn toàn lỗi trắng cây sau khi đăng nhập, tách rõ trạng thái **Real-time / Cloud / Local**, không để chớp dữ liệu mẫu.
+  - Sửa lỗi thuật toán quy đổi âm lịch năm nhuận 2023 (nhuận tháng 2) ở cả giao diện lẫn lịch nhắc giỗ máy chủ.
+  - Hoàn thiện bộ lọc **1 đời (Đời 1–5 & Đời 15–21)**, hiệu ứng **Đường kim vàng về Cụ Tổ**, mục **Mộ phần** (Ảnh mộ, Ảnh bia mộ, Link Google Maps), **Tiến độ xác nhận + Copy link từng chi**, **Đổi mật khẩu ngay trong app**, chống trùng mã khi gửi liên tiếp nhiều đề xuất thêm người mới và tối ưu thao tác trên điện thoại/máy tính bảng.
 
-![Cây gia phả họ Mẫu](docs/cay-gia-pha-mau.png)
+---
 
-Chi tiết một người (ca nhiều vợ):
+## Nền tảng & ghi nhận nguồn gốc
 
-![Chi tiết người họ Mẫu](docs/chi-tiet-nguoi-mau.png)
+Ứng dụng được phát triển mở rộng từ mã nguồn mở **`gia-pha-tree`** của tác giả **Nguyễn Văn Hán** (Gia tộc họ Nguyễn, Ô Cách), chia sẻ miễn phí cho các dòng họ theo giấy phép **PolyForm Noncommercial License 1.0.0**.
 
-Bản in gia phả hàng ngang khổ 120×240 cm (họ Mẫu ít người nên cây nằm
-giữa khổ; họ đông người cây sẽ trải rộng hơn):
+Bản mã nguồn trong kho lưu trữ này **không chứa dữ liệu thật của dòng họ Phạm** (dữ liệu thật được bảo vệ riêng trên hệ thống Supabase có phân quyền đăng nhập); tệp `data/gia-pha-mau.csv` (44 người họ "Mẫu", 9 đời) chỉ giữ lại để phục vụ bộ kiểm tra tự động khi đóng gói.
 
-![Bản in gia phả họ Mẫu](docs/ban-in-gia-pha-mau.png)
+---
 
-## Cần chuẩn bị
+## Cài đặt & triển khai nhanh
 
-- Tài khoản [Supabase](https://supabase.com) (gói Free đủ dùng cho một họ).
-- Tài khoản [Vercel](https://vercel.com) để triển khai web (gói Free).
-- [Node.js](https://nodejs.org) 18 trở lên nếu chạy thử trên máy.
+### Chuẩn bị
+- Tài khoản [Supabase](https://supabase.com) (gói Free, nên chọn máy chủ Singapore).
+- Tài khoản [Vercel](https://vercel.com) (gói Free).
+- [Node.js](https://nodejs.org) 18 trở lên (nếu chạy kiểm tra trên máy cá nhân).
 
-## Cài đặt từng bước
+### Các bước triển khai
+1. **Khởi tạo cơ sở dữ liệu Supabase**: Mở **SQL Editor → New query**, dán toàn bộ nội dung `supabase/schema.sql` và chạy để tạo bảng, kho ảnh `gia-pha-media` và phân quyền RLS (chưa đăng nhập không đọc/ghi được; Thành viên chỉ đọc + gửi đề xuất/xác nhận; chỉ Admin ghi dữ liệu chính).
+2. **Tạo tài khoản đăng nhập**: Trong **Authentication → Sign In / Providers**, tắt *"Confirm email"* và tắt *"Allow new users to sign up"*. Trong **Authentication → Users**, tạo 2 tài khoản (Admin và Thành viên dùng chung) và gán `app_metadata.role` tương ứng (`admin` / `member`).
+3. **Cấu hình biến môi trường trên Vercel** (`Settings → Environment Variables`, chọn Production):
+   ```env
+   VITE_SUPABASE_URL=
+   VITE_SUPABASE_ANON_KEY=
+   VITE_ADMIN_EMAIL=
+   VITE_MEMBER_EMAIL=
+   ```
+   - Để bật nút **Đổi mật khẩu** ngay trong app (và keep-alive bằng khóa máy chủ), thêm 2 biến phía server *(không có tiền tố `VITE_`)*:
+     ```env
+     SUPABASE_URL=
+     SUPABASE_SERVICE_ROLE_KEY=
+     ```
+   - Để bật **nhắc giỗ tự động qua email** (tùy chọn), thêm `RESEND_API_KEY`, `REMINDER_FROM_EMAIL`, `CRON_SECRET`.
+4. **Triển khai**: Kết nối repo với Vercel và bấm **Deploy** (`npm run build`). Dữ liệu thật của dòng họ được nhập trực tiếp qua giao diện Admin (CSV 23 cột UTF-8 BOM hoặc Excel mẫu, có màn hình So sánh trước khi lưu).
 
-### 1. Lấy mã nguồn
+---
 
-Đăng nhập GitHub, bấm Fork ở góc trên phải để có bản riêng (cần bản này để Vercel tự cập nhật). Không dùng GitHub thì bấm Code > Download ZIP.
+## Bản quyền & giấy phép
 
-### 2. Tạo project Supabase
-
-Tạo project mới của riêng dòng họ bạn, chọn vùng gần Việt Nam
-(Singapore). Đặt mật khẩu database và lưu lại cẩn thận.
-
-### 3. Chạy file SQL
-
-Mở **SQL Editor → New query**, dán toàn bộ nội dung `supabase/schema.sql`
-và chạy. File này tạo đủ bảng, bucket ảnh `gia-pha-media`, hàm lưu chỉ
-Admin và bật RLS: chưa đăng nhập (anon) không đọc, không ghi được gì;
-Thành viên chỉ đọc + gửi đề xuất; chỉ Admin ghi dữ liệu chính.
-
-### 4. Tạo tài khoản đăng nhập
-
-Trong **Authentication → Sign In / Providers**, tắt "Confirm email" và tắt
-"Allow new users to sign up". Trong **Authentication → Users**, tạo hai
-tài khoản với email do bạn tự chọn (email chỉ là tên tài khoản ẩn, người
-dùng không phải gõ; có thể là địa chỉ tự đặt, không cần hộp thư thật):
-
-- một email cho tài khoản Admin
-- một email cho tài khoản Thành viên dùng chung
-
-Ghi lại hai email này để điền ở bước 5. Hai email sẽ nằm trong mã chạy
-trên trình duyệt (ai mở trang cũng xem được), vì vậy đừng dùng email cá
-nhân nếu không muốn lộ. Tự đặt mật khẩu của riêng bạn (tối thiểu 6 ký tự). Bản này không có mật
-khẩu mặc định ở bất kỳ đâu. Gán vai trò bằng `app_metadata.role`
-(`admin` / `member`) cho từng tài khoản trong Authentication → Users.
-
-### 5. Điền biến môi trường
-
-Sao chép `.env.example` thành `.env` và điền URL + anon/publishable key
-của project Supabase của bạn (Settings → API Keys), cùng hai email đã tạo
-ở bước 4:
-
-```
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
-VITE_ADMIN_EMAIL=
-VITE_MEMBER_EMAIL=
-```
-
-Thiếu `VITE_ADMIN_EMAIL` hoặc `VITE_MEMBER_EMAIL` thì app báo "Chưa cấu
-hình" và không đăng nhập được.
-
-### 6. Chạy thử và deploy Vercel
-
-```bash
-npm install
-npm run dev      # xem thử trên máy
-npm run build    # bản triển khai
-```
-
-Deploy lên Vercel: import thư mục này thành project mới, đặt bốn biến môi
-trường `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_ADMIN_EMAIL`,
-`VITE_MEMBER_EMAIL` ở mục Environment Variables (Production), rồi Deploy.
-
-Supabase gói Free tự tạm dừng project sau khoảng 7 ngày không có truy
-cập. App có sẵn lịch chạy hằng ngày `/api/keep-alive` (khai báo trong
-`vercel.json`) đọc nhẹ database để giữ project hoạt động, không phụ thuộc
-nhắc giỗ hay email. Lịch này dùng các biến Supabase ở trên, không cần cấu
-hình thêm; nếu đặt `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` thì nó
-dùng khóa server. Nhắc giỗ qua email là tùy chọn: đặt
-thêm biến phía server `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
-`RESEND_API_KEY`, `REMINDER_FROM_EMAIL`, `CRON_SECRET` trên Vercel
-(tuyệt đối không tiền tố `VITE_`, không đưa vào code/repo).
-
-### 7. Nạp dữ liệu mẫu, rồi nhập họ của bạn
-
-- Đăng nhập Admin, dùng nút nạp dữ liệu mẫu để xem thử họ "Mẫu"
-  (`data/gia-pha-mau.csv`, 23 cột).
-- Khi dùng thật: xóa dữ liệu mẫu, chuẩn bị file CSV của dòng họ bạn theo
-  đúng 23 cột của file mẫu, kiểm tra bằng
-  `node scripts/validate-csv.mjs <file.csv>`, rồi đăng nhập Admin và nhập
-  qua giao diện (có màn hình So sánh trước khi lưu).
-- Ảnh kèm theo là bản không chữ; thay bằng ảnh của dòng họ bạn trong
-  `public/images/`, `public/icon-192.png`, `public/icon-512.png`.
-
-## Đăng nhập
-
-Màn hình đầu chỉ có ô mật khẩu Thành viên và nút đăng nhập Admin riêng.
-Quyền sửa lấy từ vai trò trong phiên đăng nhập. Admin đổi mật khẩu bằng
-nút "Đổi mật khẩu" trong app; quên mật khẩu thì đặt lại trong Supabase
-Dashboard (Authentication → Users).
-
-Tài khoản Thành viên là tài khoản dùng chung cho cả họ, nên app không biết
-chắc ai đang bấm: người có mật khẩu Thành viên có thể gõ tên người khác khi
-xác nhận hay đề xuất sửa. Bù lại, mọi thay đổi đều ghi vào nhật ký (tên đã
-gõ, thời gian, giá trị cũ và mới) và Admin hoàn tác được. Chỉ chia mật khẩu
-Thành viên trong con cháu trong họ, và đổi mật khẩu khi nghi bị lộ.
-
-Xuất ảnh in khổ 120×240 nên làm trên máy tính. Trên điện thoại hoặc máy
-tính bảng (nhất là iPhone/iPad), ảnh khổ lớn có thể ra trắng hoặc thiếu
-nét; app sẽ hiện cảnh báo khi mở mục in trên các thiết bị này.
-
-## Giấy phép và bản quyền
-
-Bản quyền © 2026 Hai Sway - GIA TỘC HỌ PHẠM - LIÊN MINH - VỤ BẢN - NAM ĐỊNH
-
-Phần hoàn thiện, thương hiệu và dữ liệu gia phả họ Phạm trong bản này
-thuộc về Hai Sway và gia tộc họ Phạm, Liên Minh, Vụ Bản, Nam Định.
-
-Mã nguồn gốc `gia-pha-tree` © 2026 Nguyễn Văn Hán - Gia tộc họ Nguyễn -
-Ô Cách, được chia sẻ theo PolyForm Noncommercial License 1.0.0, xem file
-`LICENSE`. Miễn phí cho mục đích phi thương mại (dòng họ, gia đình, cộng
-đồng); không dùng để kinh doanh, bán lại hay thu phí dịch vụ trên bản này.
-Khi chia sẻ tiếp, giữ nguyên file `LICENSE` và dòng ghi nguồn tác giả gốc.
+- **Bản quyền phần thiết kế, hoàn thiện, quy ước phả đồ, bộ nhận diện và dữ liệu họ Phạm**:
+  **© 2026 Hai Sway — Gia Tộc Họ Phạm, Liên Minh, Vụ Bản, Nam Định.**
+  Toàn bộ phần tư duy thiết kế giao diện/bản in khổ lớn, quy ước trình bày phả đồ 21 đời, cải tiến kỹ thuật và dữ liệu gia phả họ Phạm thuộc quyền sở hữu của Hai Sway và Gia tộc họ Phạm.
+- **Bản quyền mã nguồn nền tảng**:
+  Mã nguồn gốc `gia-pha-tree` **© 2026 Nguyễn Văn Hán — Gia tộc họ Nguyễn, Ô Cách**, phát hành theo giấy phép **PolyForm Noncommercial License 1.0.0** (xem chi tiết tại tệp `LICENSE`). Chỉ sử dụng cho mục đích phi thương mại (dòng họ, gia đình, cộng đồng); không kinh doanh, bán lại hoặc thu phí dịch vụ. Khi chia sẻ tiếp, vui lòng giữ nguyên tệp `LICENSE` và phần ghi nhận tác giả.
 
 ## Lời cảm ơn
 
-Cảm ơn Nguyễn Văn Hán đã chia sẻ mã nguồn miễn phí cho các dòng họ, và
-cảm ơn các cụ, bà con trong họ đã xác nhận thông tin để cây gia phả ngày
-càng đầy đủ, chính xác.
+Xin trân trọng cảm ơn các cụ cao niên, các bác, các cô chú và toàn thể con cháu **Gia tộc Họ Phạm (Liên Minh, Vụ Bản, Nam Định)** đã tận tình cung cấp tư liệu, rà soát và xác nhận từng nhánh họ để phả đồ ngày càng trang trọng, đầy đủ và chuẩn xác. Xin cảm ơn anh **Nguyễn Văn Hán** đã chia sẻ nền tảng mã nguồn mở miễn phí đầy ý nghĩa cho cộng đồng các dòng họ Việt Nam.
