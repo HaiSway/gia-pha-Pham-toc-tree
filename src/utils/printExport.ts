@@ -1248,12 +1248,13 @@ export async function renderA0VerticalCanvas(members: Member[], opts?: PosterOpt
     img.onerror = () => resolve(null);
     img.src = src;
   });
-  const [rootScrollImg, martyrBadgeImg, qrImg] = await Promise.all([
+  const [a0FrameImg, rootScrollImg, martyrBadgeImg, qrImg] = await Promise.all([
+    loadImg('/images/print-frame-a0.webp'),
     loadImg('/images/a0-root-scroll.png'),
     loadImg('/images/quan-hieu-qdndvn.png'),
     loadImg('/images/qr-app-logo.png'),
   ]);
-  drawRowPoster(ctx, layout, measured.collapsed.members, null, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg);
+  drawRowPoster(ctx, layout, measured.collapsed.members, a0FrameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg);
   return { canvas, label: 'Khổ A0 ô đứng ngắt tiếng (gộp Đời 6–14)' };
 }
 

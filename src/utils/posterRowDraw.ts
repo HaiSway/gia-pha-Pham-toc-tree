@@ -32,13 +32,17 @@ export function drawRowPoster(
     ctx.font = `${weight} ${mm}px "${family}", "Be Vietnam Pro", sans-serif`;
   };
   if (isA0) {
-    // Khung kép cổ điển trang trọng cho khổ A0 ngang
-    ctx.strokeStyle = '#991b1b';
-    ctx.lineWidth = 2.4;
-    ctx.strokeRect(5, 5, pageW - 10, pageH - 10);
-    ctx.strokeStyle = '#b45309';
-    ctx.lineWidth = 0.8;
-    ctx.strokeRect(8.5, 8.5, pageW - 17, pageH - 17);
+    // Phông nền lụa cổ đồng bộ 3 mẫu in (viền hồi văn + hoa văn chìm) cho khổ A0 ngang
+    if (frameImg) {
+      ctx.drawImage(frameImg, 0, 0, pageW, pageH);
+    } else {
+      ctx.strokeStyle = '#991b1b';
+      ctx.lineWidth = 2.4;
+      ctx.strokeRect(5, 5, pageW - 10, pageH - 10);
+      ctx.strokeStyle = '#b45309';
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(8.5, 8.5, pageW - 17, pageH - 17);
+    }
     const root = [...members].sort((a, b) => a.doi - b.doi)[0];
     const surname = (text?.ten_ho?.trim() || (root?.ho_ten ?? '').trim().split(/\s+/)[0] || '').toUpperCase();
     ctx.textAlign = 'center';

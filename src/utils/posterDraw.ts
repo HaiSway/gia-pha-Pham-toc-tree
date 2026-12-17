@@ -29,7 +29,11 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
   const line2 = surname ? `${surname} TỘC` : 'PHẠM TỘC';
   const titleSize = Math.min(fitTitle(line1), fitTitle(line2), 28);
   titleFont(titleSize);
-  const titleCx = (POSTER_TITLE_ZONE.x0 + POSTER_TITLE_ZONE.x1) / 2; // tâm ô giấy, lệch tâm khổ 10mm
+  const titleCx = (POSTER_TITLE_ZONE.x0 + POSTER_TITLE_ZONE.x1) / 2; // tâm lòng cuốn thư đỏ son
+  ctx.fillStyle = '#450a0a';
+  ctx.fillText(line1, titleCx + 0.8, POSTER_TITLE_ZONE.line1Y + 0.8);
+  ctx.fillText(line2, titleCx + 0.8, POSTER_TITLE_ZONE.line2Y + 0.8);
+  ctx.fillStyle = '#fef08a';
   ctx.fillText(line1, titleCx, POSTER_TITLE_ZONE.line1Y);
   ctx.fillText(line2, titleCx, POSTER_TITLE_ZONE.line2Y);
   // Câu đối dọc đỏ 2 bên: mỗi từ một dòng trong cột câu đối của khung.
