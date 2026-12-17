@@ -246,7 +246,7 @@ export function MemberDetailDrawer({
     <div className="fixed inset-0 sm:top-[64px] z-40" onClick={onClose}>
       <div className="absolute inset-0 bg-black/40" />
       <div
-        className="absolute right-0 top-0 h-dvh w-full max-w-md bg-white shadow-2xl flex flex-col overflow-hidden"
+        className="absolute right-0 inset-y-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Lệnh 027: khung 3 phần. Đầu (tên) và chân (xác nhận + nút) cố định, chỉ phần giữa cuộn. */}
@@ -301,7 +301,7 @@ export function MemberDetailDrawer({
           </div>
         </div>
 
-        <div data-vung="giua" className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+        <div data-vung="giua" className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
         <div className="p-5 space-y-5 text-sm">
           {memberPendingList.length > 0 && (
             <div className="rounded-xl border border-amber-300 bg-amber-50 p-3">
@@ -712,7 +712,7 @@ export function MemberDetailDrawer({
         </div>
         <div
           data-vung="chan"
-          className="shrink-0 border-t border-stone-200 bg-white px-3 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-2 max-h-[45dvh] overflow-y-auto overscroll-contain shadow-[0_-4px_10px_rgba(0,0,0,0.06)]"
+          className="shrink-0 border-t border-stone-200 bg-white px-3 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-2 max-h-[45dvh] overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch] shadow-[0_-4px_10px_rgba(0,0,0,0.06)]"
         >
           {onConfirmMember && (
             <div

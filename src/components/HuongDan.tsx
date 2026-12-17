@@ -1,6 +1,6 @@
 // Lệnh 013 bản 2 (mục 5.8): nút "?" tại chỗ + hướng dẫn lần đầu cho Thành viên.
 // Mở bằng một chạm, đóng bằng chạm ra ngoài. Chữ lấy từ src/content/huongDan.ts.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HelpCircle, X } from 'lucide-react';
 import { AI_DIEN_PHAN_NAO, HUONG_DAN_LAN_DAU, TRO_GIUP, type TroGiupKey } from '../content/huongDan';
@@ -23,8 +23,15 @@ export function markGuideSeen(): void {
   }
 }
 
-const Overlay: React.FC<{ onClose: () => void; children: React.ReactNode; label: string }> = ({ onClose, children, label }) =>
-  createPortal(
+const Overlay: React.FC<{ onClose: () => void; children: React.ReactNode; label: string }> = ({ onClose, children, label }) => {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return createPortal(
     <div
       className="fixed inset-0 z-[300] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
@@ -40,6 +47,7 @@ const Overlay: React.FC<{ onClose: () => void; children: React.ReactNode; label:
     </div>,
     document.body
   );
+};
 
 /** Nút "?" nhỏ: một chạm mở 1–3 dòng giải thích. */
 export const HelpButton: React.FC<{ topic: TroGiupKey; className?: string }> = ({ topic, className = '' }) => {

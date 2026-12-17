@@ -22,16 +22,20 @@ export function ConfirmationListModal({ open, members, onOpenMember, onClose, on
   const [filter, setFilter] = useState<'da' | 'chua'>('da');
   const [query, setQuery] = useState('');
 
-  const confirmed = useMemo(
-    () =>
-      members
-        .filter((m) => m.xac_nhan === 'da_xac_nhan')
-        .sort((a, b) => String(b.xac_nhan_luc ?? '').localeCompare(String(a.xac_nhan_luc ?? '')) || a.doi - b.doi),
+  const realMembers = useMemo(
+    () => members.filter((m) => !(m.doi >= 6 && m.doi <= 14)),
     [members],
   );
+  const confirmed = useMemo(
+    () =>
+      realMembers
+        .filter((m) => m.xac_nhan === 'da_xac_nhan')
+        .sort((a, b) => String(b.xac_nhan_luc ?? '').localeCompare(String(a.xac_nhan_luc ?? '')) || a.doi - b.doi),
+    [realMembers],
+  );
   const notConfirmed = useMemo(
-    () => members.filter((m) => m.xac_nhan !== 'da_xac_nhan').sort((a, b) => a.doi - b.doi || (a.thu_tu ?? 0) - (b.thu_tu ?? 0)),
-    [members],
+    () => realMembers.filter((m) => m.xac_nhan !== 'da_xac_nhan').sort((a, b) => a.doi - b.doi || (a.thu_tu ?? 0) - (b.thu_tu ?? 0)),
+    [realMembers],
   );
   if (!open) return null;
 
@@ -49,7 +53,7 @@ export function ConfirmationListModal({ open, members, onOpenMember, onClose, on
         <div className="sticky top-0 z-10 bg-white flex items-center justify-between px-4 py-3 border-b border-stone-200">
           <h2 className="flex items-center gap-2 font-extrabold text-lg text-red-900">
             <ShieldCheck className="w-5 h-5 text-emerald-700" />
-            Xác nhận: {confirmed.length} / {members.length}
+            Xác nhận: {confirmed.length} / {realMembers.length}
           </h2>
           <button
             type="button"

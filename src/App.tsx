@@ -334,10 +334,12 @@ export function App() {
         onFocus={() => {
           setSearchDropdownOpen(true);
           setDisplayGuideOpen(false);
+          if (selectedMemberId) setSelectedMemberId(null);
         }}
         onChange={(e) => {
           setSearchQuery(e.target.value);
           setSearchDropdownOpen(true);
+          if (selectedMemberId) setSelectedMemberId(null);
         }}
         placeholder="Tìm họ tên, năm sinh, ngày giỗ..."
         className={
@@ -418,17 +420,20 @@ export function App() {
     return Array.from(set).sort((a, b) => a - b);
   }, [store.members]);
 
-  // Summary counts shown in the header
+  // Summary counts shown in the header (ẩn 9 thẻ giả Đời 6–14 thất truyền để khớp 231 người thật)
   const summaryCounts = useMemo(() => {
+    let total = 0;
     let alive = 0;
     let deceased = 0;
     let martyrs = 0;
     for (const m of store.members) {
+      if (m.doi >= 6 && m.doi <= 14) continue;
+      total += 1;
       if (m.trang_thai === 'da_mat') deceased += 1;
       else alive += 1;
       if (isMartyrMember(m)) martyrs += 1;
     }
-    return { alive, deceased, martyrs };
+    return { total, alive, deceased, martyrs };
   }, [store.members]);
 
   // Mục 4 xuất bản cuối (PNG/CSV): ghi lý do vào nhật ký + bảng exports.
@@ -608,7 +613,7 @@ export function App() {
               </div>
               {!headerCollapsed && (
                 <p className="text-[11px] text-amber-200/80 truncate">
-                  Tổng {store.members.length} người • {generationsList.length} đời • Còn sống{' '}
+                  Tổng {summaryCounts.total} người • {generationsList.length} đời • Còn sống{' '}
                   {summaryCounts.alive} • Đã mất {summaryCounts.deceased} • Liệt sỹ{' '}
                   {summaryCounts.martyrs}
                 </p>

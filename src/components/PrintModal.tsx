@@ -128,7 +128,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
   }, [open, scopeKind, branchRootId, branchRoots]);
 
   const scopeCount = useMemo(
-    () => (open ? countScopeMembers(members, scope) : 0),
+    () => (open ? countScopeMembers(members.filter((m) => !(m.doi >= 6 && m.doi <= 14)), scope) : 0),
     [open, members, scope],
   );
   const planInfo = useMemo(
@@ -186,7 +186,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
       canvas: r.canvas,
       width: r.canvas.width,
       height: r.canvas.height,
-      peopleCount: filterMembersForScope(members, scope).length,
+      peopleCount: filterMembersForScope(members, scope).filter((m) => !(m.doi >= 6 && m.doi <= 14)).length,
     }))
       .then((res) => {
         if (cancelled || token !== renderToken.current) return;
@@ -253,7 +253,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
         label: r.label,
         width: r.canvas.width,
         height: r.canvas.height,
-        peopleCount: scopeMembers.length,
+        peopleCount: scopeMembers.filter((m) => !(m.doi >= 6 && m.doi <= 14)).length,
       }));
       const sizeBytes = await downloadCanvasJpeg(res.canvas, res.fileName);
       const sizeMb = (sizeBytes / (1024 * 1024)).toFixed(1);
