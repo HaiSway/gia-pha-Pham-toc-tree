@@ -433,14 +433,10 @@ export function MemberDetailDrawer({
               <InfoItem label="Vai trò" value={VAI_TRO_LABELS[member.vai_tro]} />
               {/* Lệnh 025: SĐT, địa chỉ chỉ hiện với người còn sống. */}
               {showsContactInfo(member) && (
-                role === 'viewer' ? (
-                  <InfoItem label="Liên hệ" value="Chỉ hiện khi đăng nhập Thành viên" />
-                ) : (
-                  <>
-                    <InfoItem label="Địa chỉ" value={member.dia_chi || '—'} />
-                    <InfoItem label="Số điện thoại" value={member.so_dien_thoai || '—'} />
-                  </>
-                )
+                <>
+                  <InfoItem label="Địa chỉ" value={member.dia_chi || '—'} />
+                  <InfoItem label="Số điện thoại" value={member.so_dien_thoai || '—'} />
+                </>
               )}
               {/* Lệnh 025: nhà chồng chỉ với con gái; 5 mục nghề nghiệp/học vị đã bỏ khỏi màn hình. */}
               {showsHusbandInfo(member) && (
@@ -819,23 +815,16 @@ export function MemberDetailDrawer({
           )}
 
           {/* Đang gõ tên xác nhận: ẩn hàng nút cho gọn, chừa chỗ cho bàn phím. */}
-          {role === 'viewer' && (
-            <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
-              Chế độ Khách (chỉ xem). Bấm nút <strong>Khách</strong> ở góc trên để đăng nhập Thành viên nếu muốn xác nhận hoặc đề xuất sửa.
-            </p>
-          )}
           {!askName && (
           <div className="flex flex-wrap gap-1.5">
-            {role !== 'viewer' && (
-              <button
-                type="button"
-                className="px-2.5 py-1.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-sm font-bold flex items-center gap-1 cursor-pointer"
-                onClick={() => onOpenProposalModal(member, 'edit')}
-              >
-                <Pencil className="w-3.5 h-3.5" /> Đề xuất sửa
-              </button>
-            )}
-            {role !== 'viewer' && member.vai_tro !== 'vo_dau' && (
+            <button
+              type="button"
+              className="px-2.5 py-1.5 rounded-xl bg-red-800 hover:bg-red-900 text-white text-sm font-bold flex items-center gap-1 cursor-pointer"
+              onClick={() => onOpenProposalModal(member, 'edit')}
+            >
+              <Pencil className="w-3.5 h-3.5" /> Đề xuất sửa
+            </button>
+            {member.vai_tro !== 'vo_dau' && (
               <button
                 type="button"
                 className="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-sm font-bold flex items-center gap-1 cursor-pointer"
@@ -844,7 +833,7 @@ export function MemberDetailDrawer({
                 <UserPlus className="w-3.5 h-3.5" /> Thêm con
               </button>
             )}
-            {role !== 'viewer' && member.vai_tro === 'xuat_dinh' && (
+            {member.vai_tro === 'xuat_dinh' && (
               <button
                 type="button"
                 className="px-2.5 py-1.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-sm font-bold flex items-center gap-1 cursor-pointer"

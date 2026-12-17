@@ -152,7 +152,7 @@ export interface PendingRequest {
   created_at: string;
 }
 
-export type UserRole = 'guest' | 'viewer' | 'member' | 'admin';
+export type UserRole = 'guest' | 'member' | 'admin';
 
 export interface AppSettings {
   id: string;
