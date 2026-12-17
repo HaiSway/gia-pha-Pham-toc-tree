@@ -82,6 +82,14 @@ export function SymbolLegend() {
           {item.label}
         </span>
       ))}
+      <span className="inline-flex items-center gap-1">
+        <img
+          src="/images/quan-hieu-qdndvn.webp"
+          alt="Quân hiệu QĐNDVN"
+          className="w-4 h-4 object-contain"
+        />
+        Liệt sỹ
+      </span>
     </div>
   );
 }

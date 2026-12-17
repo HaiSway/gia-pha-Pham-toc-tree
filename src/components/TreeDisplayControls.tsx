@@ -58,8 +58,10 @@ export const TreeDisplayControls: React.FC<TreeDisplayControlsProps> = ({
   // Đủ mọi đời 1..max (tối thiểu 1–9): không phụ thuộc danh sách truyền vào
   // có bị thiếu đời nào không. Hiện nút bấm từng đời thay ô xổ xuống —
   // danh sách xổ trên điện thoại/tablet bị cắt, người dùng không thấy đủ các đời.
-  const maxDoi = Math.max(9, ...(actions?.generations ?? []));
-  const generations = Array.from({ length: maxDoi }, (_, i) => i + 1);
+  const generations =
+    actions?.generations && actions.generations.length > 0
+      ? actions.generations
+      : [1, 2, 3, 4, 5, 15, 16, 17, 18, 19, 20, 21];
 
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">

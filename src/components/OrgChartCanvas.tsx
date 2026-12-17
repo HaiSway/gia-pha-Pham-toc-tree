@@ -118,6 +118,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
   // Thao tác mở/thu vừa bấm (highlight nút) + cờ căn lại khung nhìn sau khi
   // layout mới tính xong (tránh căn theo layout cũ trong closure).
   const [displayMode, setDisplayMode] = useState<TreeDisplayMode>('default');
+  const [singleDoi, setSingleDoi] = useState<number | null>(null);
   const pendingCenterRef = useRef(false);
 
   // Re-initialize default collapse if focusedRootId changes
@@ -204,6 +205,25 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
       if (customLayout.cards.length === 0) return;
 
       // Tự căn vừa cả chiều ngang LẪN chiều dọc để Đời 1–4 và Mở hết không bị cắt ở mép dưới
+      const focusCards =
+        displayMode === 'single' && singleDoi !== null
+          ? customLayout.cards.filter((c) => c.member.doi === singleDoi)
+          : [];
+      if (focusCards.length > 0) {
+        const minX = Math.min(...focusCards.map((c) => c.x));
+        const maxX = Math.max(...focusCards.map((c) => c.x + c.width));
+        const minY = Math.min(...focusCards.map((c) => c.y));
+        const maxY = Math.max(...focusCards.map((c) => c.y + c.height));
+        const fw = Math.max(1, maxX - minX);
+        const fh = Math.max(1, maxY - minY);
+        const s = Math.max(0.3, Math.min(1.0, (vw - 48) / fw, (vh - 120) / fh));
+        setTransform({
+          x: vw / 2 - ((minX + maxX) / 2) * s,
+          y: Math.max(76, vh / 2 - ((minY + maxY) / 2) * s),
+          scale: s,
+        });
+        return;
+      }
       const rootCard = customLayout.cards[0];
       const baseScale = savedScale(vw) ?? (vw < 640 ? 0.9 : 1.0);
       const boundsW = Math.max(customLayout.bounds.width, rootCard.width);
@@ -222,7 +242,7 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
         : vw / 2 - rootCenterX * targetScale;
       setTransform({ x: nextX, y: nextY, scale: targetScale });
     },
-    [layout, viewportSize.width, viewportSize.height]
+    [layout, viewportSize.width, viewportSize.height, displayMode, singleDoi]
   );
 
   // Sau Đời 1–4/Mở hết/Thu gọn (hoặc đổi gốc nhánh): layout mới xong mới
@@ -496,18 +516,65 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
     setCollapsedIds(next);
   }, [focusedRootMember, displayMembers]);
 
-  // App (header màn rộng / nút xổ xuống điện thoại) gọi 3 thao tác này;
-  // trạng thái thu/mở cây vẫn một nguồn duy nhất ở đây.
+  const { availableGenerations, generationCounts } = useMemo(() => {
+    const counts: Record<number, number> = {};
+    for (const m of members) {
+      if (m.doi >= 6 && m.doi <= 14) continue; // Ẩn 9 đời thất truyền
+      counts[m.doi] = (counts[m.doi] || 0) + 1;
+    }
+    const gens = Object.keys(counts)
+      .map(Number)
+      .sort((a, b) => a - b);
+    return { availableGenerations: gens, generationCounts: counts };
+  }, [members]);
+
+  const showSingleGeneration = useCallback((doi: number) => {
+    setSingleDoi(doi);
+    setDisplayMode('single');
+    setCollapsedIds(new Set());
+    pendingCenterRef.current = true;
+  }, []);
+
+  const expandDefaultClean = useCallback(() => {
+    setSingleDoi(null);
+    expandDefaultDoi1To4();
+  }, [expandDefaultDoi1To4]);
+
+  const expandAllClean = useCallback(() => {
+    setSingleDoi(null);
+    expandAllGenerations();
+  }, [expandAllGenerations]);
+
+  const collapseTopClean = useCallback(() => {
+    setSingleDoi(null);
+    collapseToTop();
+  }, [collapseToTop]);
+
+  // Đăng ký đầy đủ nút Đời 1–4 / Mở hết / 1 đời / Thu gọn lên header
   useEffect(() => {
     if (!onRegisterTreeControls) return;
     onRegisterTreeControls({
-      expandDefault: expandDefaultDoi1To4,
-      expandAll: expandAllGenerations,
-      collapseTop: collapseToTop,
+      expandDefault: expandDefaultClean,
+      expandAll: expandAllClean,
+      collapseTop: collapseTopClean,
+      showSingleGeneration,
+      generations: availableGenerations,
+      generationCounts,
+      singleDoi,
       activeMode: displayMode,
     });
     return () => onRegisterTreeControls(null);
-  }, [onRegisterTreeControls, expandDefaultDoi1To4, expandAllGenerations, collapseToTop, displayMode]);
+  }, [
+    onRegisterTreeControls,
+    expandDefaultClean,
+    expandAllClean,
+    collapseTopClean,
+    showSingleGeneration,
+    availableGenerations,
+    generationCounts,
+    singleDoi,
+    displayMode,
+  ]);
 
   // Viewport culling virtualization for 380–2.000+ cards
   const visibleCards = useMemo(() => {
@@ -877,12 +944,13 @@ export const OrgChartCanvas: React.FC<OrgChartCanvasProps> = ({
                 card.wives.some((w) => w.id === highlightedMemberId)
               }
               isDimmed={
-                matchingFilterIds !== null &&
+                (displayMode === 'single' && singleDoi !== null && card.member.doi !== singleDoi) ||
+                (matchingFilterIds !== null &&
                 ![
                   card.member.id,
                   ...(card.mergedDaughters ?? []).map((d) => d.id),
                   ...card.wives.map((w) => w.id),
-                ].some((id) => matchingFilterIds.has(id))
+                ].some((id) => matchingFilterIds.has(id)))
               }
               onDuongTo={duongTo.ids.has(card.member.id)}
               onHoverPath={onHoverPath}

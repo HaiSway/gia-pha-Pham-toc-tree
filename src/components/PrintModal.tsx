@@ -64,7 +64,7 @@ const PRINT_CHOICES: { id: PrintChoice; title: string; desc: string; fileName: s
   {
     id: 'a0-vertical',
     title: 'Khổ A0 ô đứng ngắt tiếng',
-    desc: 'Khổ A0 (118,9×84,1 cm) – Cụ Tổ trong cuốn thư, 5 đời trên ngang, gộp Đời 6–14, ô đứng từ Đời 6+',
+    desc: 'Khổ A0 (118,9×84,1 cm) – Cụ Tổ trong cuốn thư, 5 đời trên ngang, gộp Đời 6–14, ô đứng từ Đời 15+',
     fileName: 'pha-do-a0-pham-toc.jpg',
   },
 ];

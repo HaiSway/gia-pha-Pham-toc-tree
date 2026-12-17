@@ -317,7 +317,7 @@ function normalizeConfirmationRow(row: any): MemberConfirmation {
   };
 }
 
-export type RealtimeStatus = 'connecting' | 'connected' | 'local' | 'error';
+export type RealtimeStatus = 'connecting' | 'connected' | 'synced' | 'local' | 'error';
 
 export function useGenealogyStore() {
   const bundledMembers = useMemo(() => parseMembersCsv(rawBundledCsv), []);
@@ -534,6 +534,7 @@ export function useGenealogyStore() {
         } else if (membersRes.data && membersRes.data.length > 0) {
           setMembers(membersRes.data.map(normalizeMemberRow));
           setSupabaseNeedsSeed(false);
+          setRealtimeStatus((prev) => (prev === 'connected' ? 'connected' : 'synced'));
         } else {
           // Table exists on Supabase but hasn't been seeded yet
           setMembers(bundledMembers);
@@ -697,7 +698,7 @@ export function useGenealogyStore() {
         if (status === 'SUBSCRIBED') {
           setRealtimeStatus('connected');
         } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          setRealtimeStatus('error');
+          setRealtimeStatus((prev) => (prev === 'synced' ? 'synced' : 'error'));
         }
       });
 

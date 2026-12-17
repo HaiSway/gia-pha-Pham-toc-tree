@@ -37,8 +37,9 @@ export const KinshipModal: React.FC<KinshipModalProps> = ({
     if (!idB && members.length > 1) setIdB(members[Math.min(10, members.length - 1)].id);
   }, [open, members, idA, idB]);
 
+  const realMembers = useMemo(() => members.filter((m) => !(m.doi >= 6 && m.doi <= 14)), [members]);
   const sortedMembers = useMemo(
-    () => [...members].sort((a, b) => a.doi - b.doi || a.ho_ten.localeCompare(b.ho_ten, 'vi')),
+    () => [...realMembers].sort((a, b) => a.doi - b.doi || a.ho_ten.localeCompare(b.ho_ten, 'vi')),
     [members]
   );
 

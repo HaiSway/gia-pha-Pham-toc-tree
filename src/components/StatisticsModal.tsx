@@ -28,6 +28,7 @@ export function StatisticsModal({ open, onClose, members }: Props) {
     let deceased = 0;
     const martyrs: Member[] = [];
     for (const m of members) {
+      if (m.doi >= 6 && m.doi <= 14) continue;
       total++;
       if (m.trang_thai === 'con_song') alive++;
       else deceased++;

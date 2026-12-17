@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, Users, Calendar, MapPin, Phone, ShieldCheck, Cake, Heart, Info, AlertTriangle, Clock, GitBranch, Pencil, UserPlus, HeartHandshake } from 'lucide-react';
 import type { Member, MemberChange, MemberMedia, MemberStory, PendingRequest, UserRole } from '../types/genealogy';
 import { MemberMediaSections } from './MemberMediaSections';
@@ -8,7 +8,7 @@ import { VAI_TRO_LABELS, TRANG_THAI_LABELS, XAC_NHAN_LABELS, showsHusbandInfo, s
 import { confirmerLabel, untickNote } from '../utils/confirmation';
 import { canRemindGio } from '../utils/gioReminder';
 import { confirmationStatusBadgeClass } from './ConfirmationPage';
-import { chiNam, computeEldestSonIds, getFamilyRelations, getPersonSymbols } from '../utils/genealogyRules';
+import { chiNam, computeEldestSonIds, getFamilyRelations, getPersonSymbols, isMartyrMember } from '../utils/genealogyRules';
 import { SymbolBadges } from './SymbolBadges';
 import { MemberHistorySection } from './ChangeHistory';
 import type { MemberChangesResult } from '../hooks/useGenealogyStore';
@@ -105,6 +105,17 @@ export function MemberDetailDrawer({
   onToggleGioSelected,
 }: Props) {
   const [avatarZoom, setAvatarZoom] = useState(false);
+  useEffect(() => {
+    if (!member) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (avatarZoom) setAvatarZoom(false);
+        else onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [member, avatarZoom, onClose]);
   const [assigningChildId, setAssigningChildId] = useState<string | null>(null);
   const [assignMotherError, setAssignMotherError] = useState('');
   const [motherDraft, setMotherDraft] = useState<Record<string, boolean>>({});
@@ -304,12 +315,21 @@ export function MemberDetailDrawer({
             </div>
           )}
 
-          {symbolNotes.length > 0 && (
+          {(symbolNotes.length > 0 || isMartyrMember(member)) && (
             <div className="rounded-xl border border-stone-200 bg-stone-50 p-3">
               <div className="flex items-center gap-2 font-bold text-stone-900">
                 Ký hiệu <SymbolBadges symbols={symbols} />
+                {isMartyrMember(member) && (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-red-50 border border-red-200 text-red-800 text-xs font-bold">
+                    <img src="/images/quan-hieu-qdndvn.webp" alt="Quân hiệu QĐNDVN" className="w-4 h-4 object-contain" />
+                    Liệt sỹ
+                  </span>
+                )}
               </div>
               <ul className="mt-1 space-y-0.5 text-stone-700">
+                {isMartyrMember(member) && (
+                  <li>• Quân hiệu QĐNDVN — Liệt sỹ (anh hùng hy sinh vì nước)</li>
+                )}
                 {symbolNotes.map((n) => (
                   <li key={n}>• {n}</li>
                 ))}
@@ -760,7 +780,7 @@ export function MemberDetailDrawer({
                     autoFocus
                     value={confirmName}
                     onChange={(e) => setConfirmName(e.target.value)}
-                    placeholder={askName === 'revoke' ? (editorName || 'Tên Admin') : 'Gõ tên bạn, VD: Mẫu Văn An'}
+                    placeholder={askName === 'revoke' ? (editorName || 'Tên Admin') : 'Gõ tên bạn, VD: Phạm Văn An'}
                     aria-label={askName === 'revoke' ? 'Tên Admin' : 'Tên người xác nhận'}
                     className="flex-1 min-w-[180px] px-3 py-2 rounded-lg border-2 border-amber-400 bg-white text-base"
                   />

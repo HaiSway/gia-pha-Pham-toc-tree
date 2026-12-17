@@ -577,23 +577,31 @@ export function App() {
                   className={`hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
                     store.realtimeStatus === 'connected'
                       ? 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40'
-                      : store.realtimeStatus === 'local'
-                        ? 'bg-amber-950/70 text-amber-200 border-amber-400/40'
-                        : 'bg-stone-800 text-stone-300 border-stone-600'
+                      : store.realtimeStatus === 'synced'
+                        ? 'bg-sky-950/70 text-sky-200 border-sky-400/50'
+                        : store.realtimeStatus === 'local'
+                          ? 'bg-amber-950/70 text-amber-200 border-amber-400/40'
+                          : 'bg-stone-800 text-stone-300 border-stone-600'
                   }`}
                   title={
                     store.realtimeStatus === 'connected'
                       ? 'Đã kết nối đồng bộ tức thì Supabase Real-time'
-                      : 'Chế độ Offline/Local (Điền VITE_SUPABASE_URL & KEY vào .env để đồng bộ đám mây)'
+                      : store.realtimeStatus === 'synced'
+                        ? 'Đã kết nối và tải dữ liệu từ đám mây Supabase'
+                        : 'Chế độ Offline/Local'
                   }
                 >
                   {store.realtimeStatus === 'connected' ? (
                     <>
-                      <Wifi className="w-3 h-3 text-emerald-400" /> Real-time
+                      <Wifi className="w-3 h-3 text-emerald-400" /> Real-time ({store.members.filter((m) => !(m.doi >= 6 && m.doi <= 14)).length})
+                    </>
+                  ) : store.realtimeStatus === 'synced' ? (
+                    <>
+                      <Wifi className="w-3 h-3 text-sky-300" /> Cloud ({store.members.filter((m) => !(m.doi >= 6 && m.doi <= 14)).length})
                     </>
                   ) : (
                     <>
-                      <WifiOff className="w-3 h-3 text-amber-300" /> Local ({store.members.length})
+                      <WifiOff className="w-3 h-3 text-amber-300" /> Local ({store.members.filter((m) => !(m.doi >= 6 && m.doi <= 14)).length})
                     </>
                   )}
                 </span>
@@ -673,7 +681,7 @@ export function App() {
               title="Danh sách đã xác nhận / chưa xác nhận"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              Xác nhận: {store.members.filter((m) => m.xac_nhan === 'da_xac_nhan').length} / {store.members.length}
+              Xác nhận: {store.members.filter((m) => !(m.doi >= 6 && m.doi <= 14) && m.xac_nhan === 'da_xac_nhan').length} / {store.members.filter((m) => !(m.doi >= 6 && m.doi <= 14)).length}
             </button>
           )}
 
@@ -799,7 +807,7 @@ export function App() {
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>
-                Xác nhận: {store.members.filter((m) => m.xac_nhan === 'da_xac_nhan').length} / {store.members.length}
+                Xác nhận: {store.members.filter((m) => !(m.doi >= 6 && m.doi <= 14) && m.xac_nhan === 'da_xac_nhan').length} / {store.members.filter((m) => !(m.doi >= 6 && m.doi <= 14)).length}
               </span>
             </button>
 
