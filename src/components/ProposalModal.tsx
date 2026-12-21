@@ -65,6 +65,7 @@ const EDITABLE_PROFILE_FIELDS: CsvColumnKey[] = [
   'ngay_mat',
   'ngay_gio_am',
   'thong_tin_chong',
+  'nghe_nghiep',
   // Lệnh 024 (15/12): form đề xuất bỏ Nghề nghiệp, Nơi công tác, Học vị,
   // Học hàm, Giải thưởng — liên hệ chỉ còn SĐT và địa chỉ. Dữ liệu cũ của
   // các ô này vẫn giữ nguyên (không bị xoá khi gửi đề xuất); Admin vẫn sửa

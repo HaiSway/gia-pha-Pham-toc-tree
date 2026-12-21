@@ -4,7 +4,7 @@ import type { Member, MemberChange, MemberMedia, MemberStory, PendingRequest, Us
 import { MemberMediaSections } from './MemberMediaSections';
 import { MoPhanSection } from './MoPhanSection';
 import { HelpButton } from './HuongDan';
-import { VAI_TRO_LABELS, TRANG_THAI_LABELS, XAC_NHAN_LABELS, showsHusbandInfo, showsContactInfo } from '../types/genealogy';
+import { VAI_TRO_LABELS, getVaiTroDisplayLabel, TRANG_THAI_LABELS, XAC_NHAN_LABELS, showsHusbandInfo, showsContactInfo } from '../types/genealogy';
 import { confirmerLabel, untickNote } from '../utils/confirmation';
 import { canRemindGio } from '../utils/gioReminder';
 import { confirmationStatusBadgeClass } from './ConfirmationPage';
@@ -423,30 +423,31 @@ export function MemberDetailDrawer({
             </h3>
             <div className="space-y-1.5">
               {member.biet_danh ? <InfoItem label="Biệt danh" value={member.biet_danh} /> : null}
-              <InfoItem label="Năm sinh" value={chiNam(member.nam_sinh) || '—'} />
-              <InfoItem label="Năm mất" value={chiNam(member.ngay_mat) || '—'} />
+              <InfoItem label="Năm sinh" value={chiNam(member.nam_sinh) || '-'} />
+              <InfoItem label="Năm mất" value={chiNam(member.ngay_mat) || '-'} />
               <InfoItem
                 label="Ngày giỗ"
-                value={member.ngay_gio_am ? `${member.ngay_gio_am} (Âm lịch)` : '—'}
+                value={member.ngay_gio_am ? `${member.ngay_gio_am} (Âm lịch)` : '-'}
               />
               <InfoItem label="Trạng thái" value={TRANG_THAI_LABELS[member.trang_thai]} />
-              <InfoItem label="Vai trò" value={VAI_TRO_LABELS[member.vai_tro]} />
+              <InfoItem label="Vai trò" value={getVaiTroDisplayLabel(member, allMembers)} />
+              <InfoItem label="Nghề nghiệp" value={member.nghe_nghiep || '-'} />
               {/* Lệnh 025: SĐT, địa chỉ chỉ hiện với người còn sống. */}
               {showsContactInfo(member) && (
                 role === 'viewer' ? (
                   <InfoItem label="Liên hệ" value="Chỉ hiện khi đăng nhập Thành viên" />
                 ) : (
                   <>
-                    <InfoItem label="Địa chỉ" value={member.dia_chi || '—'} />
-                    <InfoItem label="Số điện thoại" value={member.so_dien_thoai || '—'} />
+                    <InfoItem label="Địa chỉ" value={member.dia_chi || '-'} />
+                    <InfoItem label="Số điện thoại" value={member.so_dien_thoai || '-'} />
                   </>
                 )
               )}
               {/* Lệnh 025: nhà chồng chỉ với con gái; 5 mục nghề nghiệp/học vị đã bỏ khỏi màn hình. */}
               {showsHusbandInfo(member) && (
-                <InfoItem label="Thông tin nhà chồng" value={member.thong_tin_chong || '—'} />
+                <InfoItem label="Chồng (Con rể)" value={member.thong_tin_chong || '-'} />
               )}
-              <InfoItem label="Ghi chú" value={member.ghi_chu || '—'} />
+              <InfoItem label="Ghi chú" value={member.ghi_chu || '-'} />
             </div>
           </section>
 

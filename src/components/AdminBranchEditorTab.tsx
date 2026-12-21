@@ -89,6 +89,7 @@ const EXCEL_EDIT_COLUMNS: CsvColumnKey[] = [
   'ngay_mat',
   'ngay_gio_am',
   'thong_tin_chong',
+  'nghe_nghiep',
   // Lệnh 025: bỏ 5 cột nghề nghiệp/học vị (dữ liệu cũ giữ nguyên).
   'so_dien_thoai',
   'dia_chi',

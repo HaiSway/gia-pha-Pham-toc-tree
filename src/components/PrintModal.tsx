@@ -46,25 +46,31 @@ interface PrintEdition {
 }
 
 // Phần in đúng 2 lựa chọn (lệnh CL 012 + bổ sung):
-// khổ 120×240 đủ đời. Lựa chọn 1 (hàng ngang) được chọn sẵn khi mở hộp in.
-type PrintChoice = 'hard' | 'poster' | 'a0-vertical';
+// khổ 240×120 đủ đời. Lựa chọn 1 (hàng ngang) được chọn sẵn khi mở hộp in.
+type PrintChoice = 'hard' | 'hard-white' | 'poster' | 'a0-vertical';
 const PRINT_CHOICES: { id: PrintChoice; title: string; desc: string; fileName: string }[] = [
   {
     id: 'hard',
-    title: 'Xuất bản in gia phả',
-    desc: 'Hàng ngang mỗi đời một hàng, line đỏ/xanh không chồng — in cứng treo nhà thờ họ, khổ 120×240',
-    fileName: 'ban-in-gia-pha-pham-toc-120x240.jpg',
+    title: 'Xuất bản in gia phả (240×120)',
+    desc: 'Hàng ngang mỗi đời một hàng, line đỏ/xanh không chồng - in cứng treo nhà thờ họ, khổ 240cm x 120cm',
+    fileName: 'ban-in-gia-pha-pham-toc-240x120.jpg',
+  },
+  {
+    id: 'hard-white',
+    title: 'Bản in 240×120 (Nền trắng)',
+    desc: 'Khổ 240cm x 120cm trên nền trắng sạch, bỏ hoa văn nền - thuận tiện chỉnh sửa hoặc ghép phông nền về sau',
+    fileName: 'ban-in-gia-pha-pham-toc-240x120-nen-trang.jpg',
   },
   {
     id: 'poster',
-    title: 'Xuất phả đồ trực quan',
-    desc: 'Xếp theo cành, cha nằm giữa trên các con — xem trực quan, khổ 120×240',
-    fileName: 'pha-do-truc-quan-pham-toc-120x240.jpg',
+    title: 'Xuất phả đồ trực quan (240×120)',
+    desc: 'Xếp theo cành, cha nằm giữa trên các con - xem trực quan, khổ 240cm x 120cm',
+    fileName: 'pha-do-truc-quan-pham-toc-240x120.jpg',
   },
   {
     id: 'a0-vertical',
     title: 'Khổ A0 ô đứng ngắt tiếng',
-    desc: 'Khổ A0 (118,9×84,1 cm) – Cụ Tổ trong cuốn thư, 5 đời trên ngang, gộp Đời 6–14, ô đứng từ Đời 15+',
+    desc: 'Khổ A0 (118,9×84,1 cm) - Cụ Tổ trong cuốn thư, 5 đời trên ngang, gộp Đời 6-14, ô đứng từ Đời 15+',
     fileName: 'pha-do-a0-pham-toc.jpg',
   },
 ];
@@ -134,7 +140,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
   const planInfo = useMemo(
     () =>
       open
-        ? printChoice === 'hard'
+        ? (printChoice === 'hard' || printChoice === 'hard-white')
           ? hardPrintPlanInfo(members)
           : printChoice === 'a0-vertical'
             ? a0VerticalPlanInfo(members)
@@ -155,7 +161,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
       .order('created_at', { ascending: false })
       .limit(20);
     if (error) {
-      setEditionsNote('Chưa đọc được lịch sử ấn bản (bảng print_editions có thể chưa có — cần chạy migration).');
+      setEditionsNote('Chưa đọc được lịch sử ấn bản (bảng print_editions có thể chưa có - cần chạy migration).');
       return;
     }
     setEditions((data ?? []) as PrintEdition[]);
@@ -174,14 +180,14 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
     setPreviewState({ kind: 'loading' });
     let cancelled = false;
     const renderer =
-      printChoice === 'hard'
+      printChoice === 'hard' || printChoice === 'hard-white'
         ? renderHardPrintCanvas
         : printChoice === 'a0-vertical'
           ? renderA0VerticalCanvas
           : renderPosterCanvas;
     renderer(
       filterMembersForScope(members, scope),
-      { targetWidth: 1200, calligraphyLeft, calligraphyRight , ten_ho: settings?.ten_ho, cau_doi_trai: settings?.cau_doi_trai, cau_doi_phai: settings?.cau_doi_phai },
+      { targetWidth: 1200, calligraphyLeft, calligraphyRight, ten_ho: settings?.ten_ho, cau_doi_trai: settings?.cau_doi_trai, cau_doi_phai: settings?.cau_doi_phai, whiteBackground: printChoice === 'hard-white' },
     ).then((r) => ({
       canvas: r.canvas,
       width: r.canvas.width,
@@ -224,7 +230,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
     setDownloading(true);
     setDownloadMsg('');
     try {
-      // R8: số liệu sắp in phải khớp thành viên thật (bỏ 9 dòng chờ Đời 6–14).
+      // R8: số liệu sắp in phải khớp thành viên thật (bỏ 9 dòng chờ Đời 6-14).
       const scopeMembers = filterMembersForScope(members, scope);
       const realScopeMembers = scopeMembers.filter((m) => !(m.doi >= 6 && m.doi <= 14));
       const scopeStats = computeDataStats(realScopeMembers);
@@ -240,14 +246,14 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
         return;
       }
       const renderer =
-        printChoice === 'hard'
+        printChoice === 'hard' || printChoice === 'hard-white'
           ? renderHardPrintCanvas
           : printChoice === 'a0-vertical'
             ? renderA0VerticalCanvas
             : renderPosterCanvas;
       const res = await renderer(
         scopeMembers,
-        { calligraphyLeft, calligraphyRight , ten_ho: settings?.ten_ho, cau_doi_trai: settings?.cau_doi_trai, cau_doi_phai: settings?.cau_doi_phai },
+        { calligraphyLeft, calligraphyRight, ten_ho: settings?.ten_ho, cau_doi_trai: settings?.cau_doi_trai, cau_doi_phai: settings?.cau_doi_phai, whiteBackground: printChoice === 'hard-white' },
       ).then((r) => ({
         canvas: r.canvas,
         fileName: choiceInfo.fileName,
@@ -307,7 +313,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
       calligraphyRight,
     }).then((r) => ({
       canvas: r.canvas,
-      fileName: 'pha-do-truc-quan-pham-toc-120x240.jpg',
+      fileName: 'pha-do-truc-quan-pham-toc-240x120.jpg',
       label: r.label,
       width: r.canvas.width,
       height: r.canvas.height,
@@ -324,7 +330,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
     if (supabase) {
       const { error } = await supabase.from('print_editions').insert({
         scope_kind: 'all',
-        scope_label: `Bản cuối — ${res.label}`,
+        scope_label: `Bản cuối - ${res.label}`,
         people_count: res.peopleCount,
         file_name: fileName,
       });
@@ -363,14 +369,14 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
         </div>
 
         <div className="p-5 space-y-6">
-          {/* B1 — Chọn phạm vi + xem trước + tải ảnh */}
+          {/* B1 - Chọn phạm vi + xem trước + tải ảnh */}
           <section>
             <h3 className="font-bold text-stone-800 mb-2 flex items-center gap-2">
-              <ImageIcon className="w-4 h-4 text-red-800" /> 1. Xuất ảnh JPEG nét cao in phả đồ (120×240 & A0)
+              <ImageIcon className="w-4 h-4 text-red-800" /> 1. Xuất ảnh JPEG nét cao in phả đồ (240×120 & A0)
             </h3>
             <p className="text-sm text-stone-600 mb-3">
-              Ảnh khổ lớn (120×240 hoặc A0), chồng đỏ, vợ đen, con gái xanh,
-              có sẵn mã QR &amp; Quân hiệu Liệt sỹ. Chọn một trong ba bản dưới đây để mang ra tiệm in.
+              Ảnh khổ lớn (240×120 hoặc A0), chồng đỏ, vợ đen, con gái xanh,
+              có sẵn mã QR &amp; Quân hiệu Liệt sỹ. Chọn một trong bốn bản dưới đây để mang ra tiệm in.
             </p>
             {onMobile && (
               <div
@@ -380,7 +386,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
                 <b>Lưu ý khi xuất trên điện thoại:</b> {MOBILE_EXPORT_WARNING}
               </div>
             )}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
               {PRINT_CHOICES.map((opt) => (
                 <button
                   key={opt.id}
@@ -401,12 +407,12 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
             <div className="text-sm text-stone-700 mb-2">
               Đang chọn: <b>{choiceInfo.title}</b> —{' '}
               {printChoice === 'a0-vertical'
-                ? 'khổ A0 (118,9×84,1 cm) gộp Đời 6–14'
-                : 'khổ 120×240 gộp Đời 6–14'}{' '}
-              — <b>{scopeCount} người</b>
+                ? 'khổ A0 (118,9×84,1 cm) gộp Đời 6-14'
+                : 'khổ 240×120 gộp Đời 6-14'}{' '}
+              - <b>{scopeCount} người</b>
             </div>
             <div className="text-xs text-stone-500 mb-2">{planInfo}</div>
-            <div className="rounded-xl border border-stone-200 bg-[#f7ead0] overflow-auto max-h-[46vh]">
+            <div className="rounded-xl border border-stone-200 bg-stone-100 overflow-auto max-h-[46vh]">
               {previewState.kind === 'loading' && (
                 <div className="p-8 text-center text-sm text-stone-600">
                   Đang vẽ ảnh xem trước…
@@ -422,7 +428,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
             </div>
             {previewState.kind === 'ready' && (
               <div className="text-xs text-stone-500 mt-1">
-                Xem trước {previewState.width}×{previewState.height}px — ảnh tải về có độ phân
+                Xem trước {previewState.width}×{previewState.height}px - ảnh tải về có độ phân
                 giải cao hơn (tối đa ~16.384px chiều dài).
               </div>
             )}
@@ -433,7 +439,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
               className="mt-3 px-4 py-2 rounded-xl bg-red-800 hover:bg-red-900 disabled:opacity-50 text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
             >
               <Download className="w-4 h-4" />
-              {downloading ? 'Đang vẽ ảnh JPEG…' : `Tải ảnh JPEG nét cao (~8–12 MB) — ${choiceInfo.fileName}`}
+              {downloading ? 'Đang vẽ ảnh JPEG…' : `Tải ảnh JPEG nét cao (~8–12 MB) - ${choiceInfo.fileName}`}
             </button>
             {downloadMsg && (
               <div className="text-sm text-stone-700 mt-2">{downloadMsg}</div>
@@ -452,7 +458,7 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
             />
           )}
 
-          {/* B2 — Lịch sử ấn bản */}
+          {/* B2 - Lịch sử ấn bản */}
           <section>
             <h3 className="font-bold text-stone-800 mb-2 flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-red-800" /> 2. Lịch sử ấn bản (chu kỳ 5–10 năm)
@@ -490,13 +496,13 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
             )}
           </section>
 
-          {/* B3 — Tra cứu phạm húy */}
+          {/* B3 - Tra cứu phạm húy */}
           <section>
             <h3 className="font-bold text-stone-800 mb-2 flex items-center gap-2">
               <Search className="w-4 h-4 text-red-800" /> 3. Tra cứu phạm húy (đặt tên cho con)
             </h3>
             <p className="text-sm text-stone-600 mb-2">
-              Nhập tên định đặt cho con — app kiểm tra tên gọi có trùng với bề trên nào
+              Nhập tên định đặt cho con - app kiểm tra tên gọi có trùng với bề trên nào
               không (so không dấu). Trùng tên bề trên thì nên tránh theo tục lệ.
             </p>
             <div className="flex gap-2">
@@ -521,12 +527,12 @@ export function PrintModal({ open, onClose, members, settings, avatarUrls, isAdm
               <div className="mt-3">
                 {tabooResults.length === 0 ? (
                   <div className="text-sm text-emerald-700 font-semibold">
-                    Không trùng tên gọi với ai trong họ — tên “{tabooSearched}” dùng được.
+                    Không trùng tên gọi với ai trong họ - tên “{tabooSearched}” dùng được.
                   </div>
                 ) : (
                   <div>
                     <div className="text-sm text-red-700 font-semibold mb-1">
-                      Trùng tên gọi với {tabooResults.length} người — nên tránh:
+                      Trùng tên gọi với {tabooResults.length} người - nên tránh:
                     </div>
                     <ul className="text-sm space-y-1">
                       {tabooResults.map(({ member, givenName }) => (

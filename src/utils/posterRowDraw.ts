@@ -22,12 +22,13 @@ export function drawRowPoster(
   martyrBadgeImg?: unknown | null,
   qrImg?: unknown | null,
   sealImg?: unknown | null,
+  whiteBackground = false,
 ) {
   const isA0 = layout.paper === 'a0';
   const pageW = isA0 ? A0_MM.w : POSTER_MM.w;
   const pageH = isA0 ? A0_MM.h : POSTER_MM.h;
   const fontSpec = POSTER_FONTS[layout.font];
-  ctx.fillStyle = '#f7ead0';
+  ctx.fillStyle = whiteBackground ? '#ffffff' : '#f7ead0';
   ctx.fillRect(0, 0, pageW, pageH);
   const mmFont = (weight: number, mm: number, family = fontSpec.family) => {
     ctx.font = `${weight} ${mm}px "${family}", "Be Vietnam Pro", sans-serif`;
@@ -58,6 +59,24 @@ export function drawRowPoster(
     ctx.beginPath();
     ctx.moveTo(pageW / 2 - 140, 40);
     ctx.lineTo(pageW / 2 + 140, 40);
+    ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  } else if (whiteBackground) {
+    // Bản 240x120 nền trắng sạch để dễ chỉnh sửa / ghép phông nền về sau
+    const root = [...members].sort((a, b) => a.doi - b.doi)[0];
+    const surname = (text?.ten_ho?.trim() || (root?.ho_ten ?? '').trim().split(/\s+/)[0] || '').toUpperCase();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const titleStr = surname ? `PHẢ ĐỒ ${surname} TỘC` : 'PHẢ ĐỒ DÒNG TỘC';
+    ctx.fillStyle = '#991b1b';
+    mmFont(800, 32, 'Be Vietnam Pro');
+    ctx.fillText(titleStr, pageW / 2, 74);
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pageW / 2 - 220, 98);
+    ctx.lineTo(pageW / 2 + 220, 98);
     ctx.stroke();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
@@ -124,7 +143,7 @@ export function drawRowPoster(
   ctx.fillText(
     isA0
       ? `Khổ A0 (118,9×84,1 cm) • ${totalDisplay} người • Đỏ: Suất đinh • Xanh: Con gái • Đen: Vợ/Dâu • In ngày ${dateStr}`
-      : `Khổ 120×240 cm • ${totalDisplay} người • In ngày ${dateStr}`,
+      : `Khổ 240×120 cm • ${totalDisplay} người • In ngày ${dateStr}`,
     pageW / 2,
     isA0 ? pageH - 13 : POSTER_MM.h - 38,
   );

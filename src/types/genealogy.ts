@@ -216,7 +216,7 @@ export interface UndoAction {
  * nữa. Dữ liệu cũ vẫn giữ trong DB, file sao lưu và CSV (không đổi cấu trúc).
  */
 export const HIDDEN_PROFILE_FIELDS: readonly CsvColumnKey[] = [
-  'nghe_nghiep', 'noi_cong_tac', 'hoc_vi', 'hoc_ham', 'giai_thuong',
+  'noi_cong_tac', 'hoc_vi', 'hoc_ham', 'giai_thuong',
 ];
 export const isHiddenProfileField = (col: string) =>
   (HIDDEN_PROFILE_FIELDS as readonly string[]).includes(col);
@@ -241,7 +241,7 @@ export const FIELD_LABELS: Record<CsvColumnKey, string> = {
   nam_sinh: 'Năm sinh',
   ngay_mat: 'Năm mất',
   ngay_gio_am: 'Ngày giỗ Âm lịch (DD/MM)',
-  thong_tin_chong: 'Thông tin nhà chồng (với con gái)',
+  thong_tin_chong: 'Chồng (Con rể)',
   nghe_nghiep: 'Nghề nghiệp',
   noi_cong_tac: 'Nơi công tác',
   hoc_vi: 'Học vị',
@@ -262,6 +262,24 @@ export const VAI_TRO_LABELS: Record<VaiTro, string> = {
   vo_dau: 'Vợ / Con dâu',
   con_gai: 'Con gái',
 };
+
+/** Cháu ngoại (con của con gái trong họ, kể cả nam giới) hiển thị là "Cháu Ngoại dòng Họ". */
+export function getVaiTroDisplayLabel(
+  m: Pick<Member, 'vai_tro' | 'id_bo' | 'id_me'>,
+  allMembers?: Pick<Member, 'id' | 'vai_tro'>[],
+): string {
+  if (m.vai_tro === 'vo_dau') return VAI_TRO_LABELS.vo_dau;
+  if (allMembers && allMembers.length > 0) {
+    const byId = new Map(allMembers.map((x) => [x.id, x]));
+    const pBo = m.id_bo ? byId.get(m.id_bo) : undefined;
+    const pMe = m.id_me ? byId.get(m.id_me) : undefined;
+    if (pBo?.vai_tro === 'con_gai' || pMe?.vai_tro === 'con_gai') {
+      return 'Cháu Ngoại dòng Họ';
+    }
+  }
+  return VAI_TRO_LABELS[m.vai_tro];
+}
+
 
 export const TRANG_THAI_LABELS: Record<TrangThai, string> = {
   con_song: 'Còn sống',

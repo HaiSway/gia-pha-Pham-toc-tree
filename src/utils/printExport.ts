@@ -111,8 +111,8 @@ export function getScopeLabel(scope: PrintScope, members: Member[]): string {
   if (scope.kind === 'recent3') return `3 đời gần (Đời ${maxDoi - 2}–${maxDoi})`;
   if (scope.kind === 'recent5') return `5 đời gần (Đời ${maxDoi - 4}–${maxDoi})`;
   if (scope.kind === 'all') return `Đủ ${maxDoi} đời (Đời 1–${maxDoi})`;
-  if (scope.kind === 'poster') return 'Khổ lớn 120×240 mẫu (đủ đời)';
-  if (scope.kind === 'oneGen') return `Chỉ Đời ${scope.doi ?? ''} (khổ 120×240)`;
+  if (scope.kind === 'poster') return 'Khổ lớn 240×120 mẫu (đủ đời)';
+  if (scope.kind === 'oneGen') return `Chỉ Đời ${scope.doi ?? ''} (khổ 240×120)`;
   const root = members.find((m) => m.id === scope.branchRootId);
   return root ? `Chi ${normalizeHoTen(root.ho_ten)} (Đời ${root.doi})` : 'Theo chi';
 }
@@ -1018,7 +1018,7 @@ export function downloadCanvasPng(canvas: HTMLCanvasElement, fileName: string) {
   }, 'image/png');
 }
 
-// --- Bản in khổ lớn 120×240 (lệnh CL 011 lần 3) ---------------------------
+// --- Bản in khổ lớn 240×120 (lệnh CL 011 lần 3) ---------------------------
 // Xếp cây theo cành bằng contour trong posterLayout.ts (đơn vị mm), vẽ ở
 // 4px/mm = PNG 9600×4800. Font chữ trong ô chọn theo bảng 5 phương án
 // (mục 5.3 nhận xét lần 2): dòng VỪA đầu tiên; dữ liệu mẫu hiện tại
@@ -1029,6 +1029,7 @@ export interface PosterOptions {
   calligraphyRight?: string;
   targetWidth?: number;
   ten_ho?: string; cau_doi_trai?: string; cau_doi_phai?: string;
+  whiteBackground?: boolean;
 }
 
 /** Chọn phương án xếp vừa đầu tiên theo thứ tự mục 5.3; không vừa thì ném lỗi rõ số liệu. */
@@ -1039,7 +1040,7 @@ export function choosePosterOptions(members: Member[]): PosterLayoutOptions {
     const detail = m.alternatives
       .map((a) => `${a.label}: cần ${a.needWcm.toFixed(1)}cm/${a.haveWcm.toFixed(1)}cm`)
       .join('; ');
-    throw new Error(`Phả đồ không vừa khổ 120×240 ở cỡ chữ tối thiểu (${detail}).`);
+    throw new Error(`Phả đồ không vừa khổ 240×120 ở cỡ chữ tối thiểu (${detail}).`);
   }
   const extra: PosterLayoutOptions =
     row.key === 'cond-compact'
@@ -1061,7 +1062,7 @@ export function posterPlanInfo(members: Member[]): string {
   const m = measurePoster(members);
   const row = m.alternatives.find((a) => a.key === m.chosenKey);
   const cm = (v: number) => v.toFixed(1).replace('.', ',');
-  if (!row) return 'Xuất phả đồ trực quan • Chữ: không có phương án vừa khổ 120×240 ở cỡ chữ tối thiểu';
+  if (!row) return 'Xuất phả đồ trực quan • Chữ: không có phương án vừa khổ 240×120 ở cỡ chữ tối thiểu';
   const family = POSTER_FONTS[row.font].family;
   return `Xuất phả đồ trực quan • Chữ: ${family} • cây rộng ${cm(row.needWcm)}/${cm(row.haveWcm)} cm • cao dư ${cm(row.spareHcm)} cm`;
 }
@@ -1124,7 +1125,7 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
     loadImg('/images/seal-hai-sway.png'),
   ]);
   drawPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg, sealImg);
-  return { canvas, label: 'Khổ lớn 120×240 (xếp theo cành, lệnh 011)' };
+  return { canvas, label: 'Khổ lớn 240×120 (xếp theo cành, lệnh 011)' };
 }
 
 // --- "Xuất bản in gia phả" hàng ngang nhà thờ họ (lệnh CL 012) -------------
@@ -1137,7 +1138,7 @@ export function chooseRowOptions(members: Member[]): RowLayoutOptions {
     const detail = m.rows
       .map((r) => `${r.label}: ngang ${r.needWcm.toFixed(1)}/${r.haveWcm.toFixed(1)}cm, cao ${r.needHcm.toFixed(1)}/${r.haveHcm.toFixed(1)}cm`)
       .join('; ');
-    throw new Error(`Xuất bản in gia phả không vừa khổ 120×240 (${detail}).`);
+    throw new Error(`Xuất bản in gia phả không vừa khổ 240×120 (${detail}).`);
   }
   return m.chosen;
 }
@@ -1147,7 +1148,7 @@ export function hardPrintPlanInfo(members: Member[]): string {
   const m = measureRowPoster(members);
   const row = m.rows.find((r) => r.key === m.chosenKey);
   const cm = (v: number) => v.toFixed(1).replace('.', ',');
-  if (!row) return 'Xuất bản in gia phả • không có phương án vừa khổ 120×240';
+  if (!row) return 'Xuất bản in gia phả • không có phương án vừa khổ 240×120';
   const family = POSTER_FONTS[row.font].family;
   return `Xuất bản in gia phả • Chữ: ${family} • chữ nhỏ nhất: tên cao ${cm(row.minMainCap)}mm, dòng phụ cao ${cm(row.minSubCap)}mm • ${row.crossings} chỗ cắt line (khác màu)`;
 }
@@ -1183,14 +1184,17 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
   canvas.height = Math.ceil(H * scale);
   const ctx = canvas.getContext('2d')!;
   ctx.scale(scale * PX, scale * PX); // từ đây vẽ theo mm
-  ctx.fillStyle = COLORS.parchment;
+  const isWhiteBg = Boolean(opts?.whiteBackground);
+  ctx.fillStyle = isWhiteBg ? '#ffffff' : COLORS.parchment;
   ctx.fillRect(0, 0, POSTER_MM.w, POSTER_MM.h);
-  const frameImg = await new Promise<HTMLImageElement | null>((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = '/images/print-frame.webp';
-  });
+  const frameImg = isWhiteBg
+    ? null
+    : await new Promise<HTMLImageElement | null>((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = '/images/print-frame.webp';
+      });
   if (frameImg) ctx.drawImage(frameImg, 0, 0, POSTER_MM.w, POSTER_MM.h);
   const loadImg = (src: string) => new Promise<HTMLImageElement | null>((resolve) => {
     const img = new Image();
@@ -1204,8 +1208,8 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
     loadImg('/images/qr-app-logo.png'),
     loadImg('/images/seal-hai-sway.png'),
   ]);
-  drawRowPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg, sealImg);
-  return { canvas, label: 'Xuất bản in gia phả (hàng ngang, khổ 120×240)' };
+  drawRowPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg, sealImg, isWhiteBg);
+  return { canvas, label: isWhiteBg ? 'Xuất bản in gia phả 240×120 (nền trắng)' : 'Xuất bản in gia phả (hàng ngang, khổ 240×120)' };
 }
 
 export function a0VerticalPlanInfo(members: Member[]): string {

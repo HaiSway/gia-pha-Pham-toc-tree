@@ -1019,7 +1019,7 @@ export function drawPoster(
   ctx.fillStyle = '#57534e';
   ctx.textAlign = 'center';
   ctx.fillText(
-    `Khổ 120×240 cm • ${layout.originalCount ?? members.length} người • In ngày ${dateStr}`,
+    `Khổ 240×120 cm • ${layout.originalCount ?? members.length} người • In ngày ${dateStr}`,
     POSTER_MM.w / 2,
     POSTER_MM.h - 38, // trên viền hoa văn, dưới vùng cây
   );
