@@ -209,7 +209,7 @@ export function drawRootScrollBox(
   ctx.fillText('THỦY TỔ', cx + 0.45, cy - box.h * 0.17 + 0.45);
   ctx.fillStyle = '#fde68a';
   ctx.fillText('THỦY TỔ', cx, cy - box.h * 0.17);
-  // Dòng 2: CỤ PHẠM VĂN HÙNG — kéo cao thanh thoát 1,32× chuẩn chữ đại tự cuốn thư
+  // Dòng 2: CỤ PHẠM VĂN HÙNG - kéo cao thanh thoát 1,32× chuẩn chữ đại tự cuốn thư
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(1, 1.32);
@@ -252,8 +252,8 @@ export function drawAppStyleCard(
   };
 
   if (isGapBanner) {
-    // Băng Đời 6 – Đời 14 đồng bộ hệt giao diện app: nền chuyển sắc đỏ gụ sang trọng,
-    // viền vàng kim bo tròn, dòng 1 "ĐỜI 6 – ĐỜI 14" chữ vàng, dòng 2 chữ trắng đậm.
+    // Băng Đời 6 - Đời 14 đồng bộ hệt giao diện app: nền chuyển sắc đỏ gụ sang trọng,
+    // viền vàng kim bo tròn, dòng 1 "ĐỜI 6 - ĐỜI 14" chữ vàng, dòng 2 chữ trắng đậm.
     ctx.save();
     ctx.shadowColor = 'rgba(69, 10, 10, 0.25)';
     ctx.shadowBlur = isA0 ? 2.2 : 3.2;
@@ -277,8 +277,8 @@ export function drawAppStyleCard(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    // Dòng 1: ĐỜI 6 – ĐỜI 14 (vàng kim, giãn chữ nhẹ như trong app)
-    const topLabel = 'ĐỜI 6 – ĐỜI 14';
+    // Dòng 1: ĐỜI 6 - ĐỜI 14 (vàng kim, giãn chữ nhẹ như trong app)
+    const topLabel = 'ĐỜI 6 - ĐỜI 14';
     const topSize = isA0 ? 3.4 : 4.8;
     const tracking = isA0 ? 0.55 : 0.85;
     mmFont(700, topSize, 'Be Vietnam Pro');
@@ -293,8 +293,8 @@ export function drawAppStyleCard(
       tx += topWidths[i] + tracking;
     }
 
-    // Dòng 2: 9 ĐỜI THẤT TRUYỀN PHẢ KÝ – ĐANG TIẾP TỤC TRA CỨU (trắng đậm, tự co vừa khung)
-    const mainLabel = '9 ĐỜI THẤT TRUYỀN PHẢ KÝ – ĐANG TIẾP TỤC TRA CỨU';
+    // Dòng 2: 9 ĐỜI THẤT TRUYỀN PHẢ KÝ - ĐANG TIẾP TỤC TRA CỨU (trắng đậm, tự co vừa khung)
+    const mainLabel = '9 ĐỜI THẤT TRUYỀN PHẢ KÝ - ĐANG TIẾP TỤC TRA CỨU';
     let mainSize = isA0 ? 4.8 : 6.8;
     mmFont(800, mainSize, 'Be Vietnam Pro');
     while (mainSize > 3.0 && ctx.measureText(mainLabel).width > maxW) {
@@ -451,7 +451,7 @@ export function drawPosterLegendCard(
   martyrBadgeImg?: unknown | null,
 ) {
   const x = isA0 ? 32 : 148;
-  const y = isA0 ? 48 : 264;
+  const y = isA0 ? 34 : 244; // Đẩy 2 khung trái phải lên 2cm (20mm khổ 240x120cm; 14mm khổ A0)
   const w = isA0 ? 330 : 528;
   const h = isA0 ? 360 : 478;
   const r = isA0 ? 4.5 : 6.0;
@@ -737,7 +737,7 @@ export function drawPosterCornerQR(
   const w = isA0 ? 236 : 362;
   const h = isA0 ? 360 : 478;
   const x = isA0 ? (1172 - w) : (2265 - w);
-  const y = isA0 ? 48 : 264;
+  const y = isA0 ? 34 : 244; // Đẩy 2 khung trái phải lên 2cm (20mm khổ 240x120cm; 14mm khổ A0)
   const r = isA0 ? 4.5 : 6.0;
 
   const roundRect = (rx: number, ry: number, rw: number, rh: number, rr: number) => {

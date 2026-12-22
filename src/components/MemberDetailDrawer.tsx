@@ -290,7 +290,7 @@ export function MemberDetailDrawer({
                 <p className="text-base text-white/90 italic truncate-vn">Thường gọi: {member.biet_danh}</p>
               ) : null}
               <p className="text-base text-white/85">
-                {VAI_TRO_LABELS[member.vai_tro]} • Đời {member.doi} •{' '}
+                {getVaiTroDisplayLabel(member, allMembers)} • Đời {member.doi} •{' '}
                 {TRANG_THAI_LABELS[member.trang_thai]}
               </p>
               <p className="text-base text-white/85">

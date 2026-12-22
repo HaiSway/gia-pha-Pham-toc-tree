@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   Bell,
+  BookOpen,
   Calendar,
   ChevronDown,
   ChevronUp,
@@ -35,6 +36,7 @@ import {
 } from './components/AuthAndBackupModal';
 import { KinshipModal } from './components/KinshipModal';
 import { LunarCalendarModal } from './components/LunarCalendarModal';
+import { HeritageModal } from './components/HeritageModal';
 import { MemberDetailDrawer } from './components/MemberDetailDrawer';
 import { ChangeHistoryModal, formatChangeTime } from './components/ChangeHistory';
 // Lệnh 032: giữ bảng "Tiến độ xác nhận" của bản họ Nguyễn Ô Cách (anh Hán chọn giữ).
@@ -125,6 +127,7 @@ export function App() {
   const [backupModalOpen, setBackupModalOpen] = useState(false);
   const [confirmationProgressOpen, setConfirmationProgressOpen] = useState(false);
   const [lunarModalOpen, setLunarModalOpen] = useState(false);
+  const [heritageModalOpen, setHeritageModalOpen] = useState(false);
   const [statsModalOpen, setStatsModalOpen] = useState(false);
   const [printModalOpen, setPrintModalOpen] = useState(false);
   const [kinshipModalOpen, setKinshipModalOpen] = useState(false);
@@ -719,6 +722,18 @@ export function App() {
           {headerCollapsed && (
             <button
               type="button"
+              onClick={() => setHeritageModalOpen(true)}
+              className="order-2 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-amber-50 border border-white/15 text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer"
+              title="Sử liệu, Bia Tiến sĩ và Địa chí cổ"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-amber-200" />
+              Sử liệu
+            </button>
+          )}
+
+          {headerCollapsed && (
+            <button
+              type="button"
               onClick={() => setGuideOpen(true)}
               className="order-2 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-amber-50 border border-white/15 text-xs font-bold inline-flex items-center gap-1 transition cursor-pointer"
               title="Hướng dẫn dùng app"
@@ -761,6 +776,17 @@ export function App() {
                   {filteredMembers.length}
                 </span>
               )}
+            </button>
+
+            {/* Sử liệu & Địa chí cổ */}
+            <button
+              type="button"
+              onClick={() => setHeritageModalOpen(true)}
+              className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-50 border border-white/15 text-xs font-semibold inline-flex items-center gap-1 transition cursor-pointer"
+              title="Sử liệu, Bia Tiến sĩ Văn Miếu và Địa chí cổ"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-amber-300" />
+              <span className="hidden sm:inline">Sử liệu</span>
             </button>
 
             {/* Lunar Death Anniversary Calendar */}
@@ -1387,6 +1413,10 @@ export function App() {
       />
 
       {/* Modals */}
+      <HeritageModal
+        open={heritageModalOpen}
+        onClose={() => setHeritageModalOpen(false)}
+      />
       <LunarCalendarModal
         open={lunarModalOpen}
         members={store.members}

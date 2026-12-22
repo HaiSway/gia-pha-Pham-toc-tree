@@ -431,7 +431,7 @@ export function isMartyrMember(m: Pick<Member, 'giai_thuong' | 'ghi_chu'>): bool
   if (award.includes('LIỆT SỸ') || award.includes('LIỆT SĨ')) return true;
   const note = (m.ghi_chu ?? '').toLocaleUpperCase('vi-VN');
   if (!note.includes('LIỆT SỸ') && !note.includes('LIỆT SĨ')) return false;
-  if (/CON\s+(TRAI|GÁI)?\s*LÀ\s+LIỆT\s+S[ĨỸ]/.test(note)) return false;
+  if (/CON\s+(?:TRAI|GÁI|CẢ|THỨ)?[^.;()]*LÀ\s+LIỆT\s+S[ĨỸ]/.test(note)) return false;
   return true;
 }
 

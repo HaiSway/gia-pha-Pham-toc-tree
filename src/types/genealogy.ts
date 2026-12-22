@@ -42,7 +42,7 @@ export const XAC_NHAN_LABELS: Record<XacNhanStatus, string> = {
   chua: 'Chưa xác nhận',
   cho_duyet: 'Chờ Admin duyệt xác nhận',
   da_xac_nhan: 'Đã xác nhận',
-  tranh_chap: 'Tranh chấp — chờ Admin phân xử',
+  tranh_chap: 'Tranh chấp - chờ Admin phân xử',
 };
 export type GioiTinh = 'Nam' | 'Nu';
 export type TrangThai = 'con_song' | 'da_mat';
@@ -69,7 +69,7 @@ export interface Member {
   so_dien_thoai: string;
   dia_chi: string;
   ghi_chu: string;
-  /** Chưa xác minh (hiện dấu "?" — mặc định cho đời 1–3, Admin tắt khi đã xác nhận). */
+  /** Chưa xác minh (hiện dấu "?" - mặc định cho đời 1–3, Admin tắt khi đã xác nhận). */
   chua_xac_minh: boolean;
   /** Mã mẹ (id_me): vợ của bố, hoặc mẹ con_gai trong trường hợp nối theo mẹ. Trống = chưa gán/chưa rõ. */
   id_me: string;
@@ -129,7 +129,7 @@ export type RequestType = 'CAP_NHAT_MOI' | 'THEM_NGUOI';
 export const REQUEST_TYPE_LABELS: Record<string, string> = {
   CAP_NHAT_MOI: 'Cập nhật thông tin',
   THEM_NGUOI: 'Thêm người mới',
-  xac_nhan: 'Xác nhận cả họ — đề xuất sửa',
+  xac_nhan: 'Xác nhận cả họ - đề xuất sửa',
   gan_me: 'Đề xuất chọn con của mẹ',
 };
 
@@ -179,7 +179,7 @@ export interface MemberMedia {
   url: string;
   caption: string;
   created_at: string;
-  /** Lệnh 031: thành viên đề xuất xóa ảnh (ảnh mộ, ảnh đại diện) — tên người đề xuất, rỗng = không chờ xóa. */
+  /** Lệnh 031: thành viên đề xuất xóa ảnh (ảnh mộ, ảnh đại diện) - tên người đề xuất, rỗng = không chờ xóa. */
   xoa_de_xuat_boi?: string;
   /** Lệnh 031: lúc gửi đề xuất xóa. */
   xoa_de_xuat_luc?: string;
@@ -264,19 +264,35 @@ export const VAI_TRO_LABELS: Record<VaiTro, string> = {
 };
 
 /** Cháu ngoại (con của con gái trong họ, kể cả nam giới) hiển thị là "Cháu Ngoại dòng Họ". */
+export function isChauNgoaiMember(
+  m: Pick<Member, 'vai_tro' | 'id_bo' | 'id_me'>,
+  allMembers?: Pick<Member, 'id' | 'vai_tro' | 'id_bo' | 'id_me'>[],
+): boolean {
+  if (m.vai_tro === 'vo_dau' || !allMembers || allMembers.length === 0) return false;
+  const byId = new Map(allMembers.map((x) => [x.id, x]));
+  const visited = new Set<string>();
+  const queue: string[] = [];
+  if (m.id_bo) queue.push(m.id_bo);
+  if (m.id_me) queue.push(m.id_me);
+  while (queue.length > 0) {
+    const pid = queue.shift()!;
+    if (visited.has(pid)) continue;
+    visited.add(pid);
+    const parent = byId.get(pid);
+    if (!parent) continue;
+    if (parent.vai_tro === 'con_gai') return true;
+    if (parent.id_bo) queue.push(parent.id_bo);
+    if (parent.id_me) queue.push(parent.id_me);
+  }
+  return false;
+}
+
 export function getVaiTroDisplayLabel(
   m: Pick<Member, 'vai_tro' | 'id_bo' | 'id_me'>,
-  allMembers?: Pick<Member, 'id' | 'vai_tro'>[],
+  allMembers?: Pick<Member, 'id' | 'vai_tro' | 'id_bo' | 'id_me'>[],
 ): string {
   if (m.vai_tro === 'vo_dau') return VAI_TRO_LABELS.vo_dau;
-  if (allMembers && allMembers.length > 0) {
-    const byId = new Map(allMembers.map((x) => [x.id, x]));
-    const pBo = m.id_bo ? byId.get(m.id_bo) : undefined;
-    const pMe = m.id_me ? byId.get(m.id_me) : undefined;
-    if (pBo?.vai_tro === 'con_gai' || pMe?.vai_tro === 'con_gai') {
-      return 'Cháu Ngoại dòng Họ';
-    }
-  }
+  if (isChauNgoaiMember(m, allMembers)) return 'Cháu Ngoại dòng Họ';
   return VAI_TRO_LABELS[m.vai_tro];
 }
 
@@ -340,7 +356,7 @@ export interface MemberChange {
 export interface MemberConfirmation {
   id: string;
   member_id: string;
-  /** Tên người xác nhận TỰ KHAI — là gợi ý, không phải bằng chứng. */
+  /** Tên người xác nhận TỰ KHAI - là gợi ý, không phải bằng chứng. */
   by_name: string;
   /** Quan hệ tự khai với người được xác nhận. */
   relation: string;
