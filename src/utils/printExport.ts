@@ -1118,13 +1118,14 @@ export async function renderPosterCanvas(members: Member[], opts?: PosterOptions
     img.onerror = () => resolve(null);
     img.src = src;
   });
-  const [rootScrollImg, martyrBadgeImg, qrImg, sealImg] = await Promise.all([
+  const [rootScrollImg, martyrBadgeImg, qrImg, sealImg, driveQrImg] = await Promise.all([
     loadImg('/images/a0-root-scroll.png'),
     loadImg('/images/quan-hieu-qdndvn.png'),
     loadImg('/images/qr-app-logo.png'),
     loadImg('/images/seal-hai-sway.png'),
+    loadImg('/images/qr-drive-tailieu.png'),
   ]);
-  drawPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg, sealImg);
+  drawPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg, sealImg, driveQrImg);
   return { canvas, label: 'Khổ lớn 240×120 (xếp theo cành, lệnh 011)' };
 }
 
@@ -1202,13 +1203,14 @@ export async function renderHardPrintCanvas(members: Member[], opts?: PosterOpti
     img.onerror = () => resolve(null);
     img.src = src;
   });
-  const [rootScrollImg, martyrBadgeImg, qrImg, sealImg] = await Promise.all([
+  const [rootScrollImg, martyrBadgeImg, qrImg, sealImg, driveQrImg] = await Promise.all([
     loadImg('/images/a0-root-scroll.png'),
     loadImg('/images/quan-hieu-qdndvn.png'),
     loadImg('/images/qr-app-logo.png'),
     loadImg('/images/seal-hai-sway.png'),
+    loadImg('/images/qr-drive-tailieu.png'),
   ]);
-  drawRowPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg, sealImg, isWhiteBg);
+  drawRowPoster(ctx, layout, collapsed.members, frameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg, sealImg, isWhiteBg, driveQrImg);
   return { canvas, label: isWhiteBg ? 'Xuất bản in gia phả 240×120 (nền trắng)' : 'Xuất bản in gia phả (hàng ngang, khổ 240×120)' };
 }
 
@@ -1256,14 +1258,15 @@ export async function renderA0VerticalCanvas(members: Member[], opts?: PosterOpt
     img.onerror = () => resolve(null);
     img.src = src;
   });
-  const [a0FrameImg, rootScrollImg, martyrBadgeImg, qrImg, sealImg] = await Promise.all([
+  const [a0FrameImg, rootScrollImg, martyrBadgeImg, qrImg, sealImg, driveQrImg] = await Promise.all([
     loadImg('/images/print-frame-a0.webp'),
     loadImg('/images/a0-root-scroll.png'),
     loadImg('/images/quan-hieu-qdndvn.png'),
     loadImg('/images/qr-app-logo.png'),
     loadImg('/images/seal-hai-sway.png'),
+    loadImg('/images/qr-drive-tailieu.png'),
   ]);
-  drawRowPoster(ctx, layout, measured.collapsed.members, a0FrameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg, sealImg);
+  drawRowPoster(ctx, layout, measured.collapsed.members, a0FrameImg, new Date().toLocaleDateString('vi-VN'), opts, rootScrollImg, martyrBadgeImg, qrImg, sealImg, false, driveQrImg);
   return { canvas, label: 'Khổ A0 ô đứng ngắt tiếng (gộp Đời 6–14)' };
 }
 

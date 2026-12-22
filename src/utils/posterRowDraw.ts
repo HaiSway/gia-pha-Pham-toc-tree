@@ -23,6 +23,7 @@ export function drawRowPoster(
   qrImg?: unknown | null,
   sealImg?: unknown | null,
   whiteBackground = false,
+  driveQrImg?: unknown | null,
 ) {
   const isA0 = layout.paper === 'a0';
   const pageW = isA0 ? A0_MM.w : POSTER_MM.w;
@@ -115,7 +116,7 @@ export function drawRowPoster(
   ctx.textAlign = 'center';
   for (const label of layout.labels) {
     const labelStr = label.text ?? String(label.doi);
-    const isRange = labelStr.includes('–');
+    const isRange = labelStr.includes('-') || labelStr.includes('–');
     ctx.fillStyle = '#b91c1c';
     ctx.beginPath();
     if (isRange) {
@@ -132,7 +133,7 @@ export function drawRowPoster(
   }
   ctx.textAlign = 'left';
 
-  drawPosterLegendCard(ctx, isA0, martyrBadgeImg);
+  drawPosterLegendCard(ctx, isA0, martyrBadgeImg, driveQrImg);
   drawPosterCornerQR(ctx, isA0, qrImg, sealImg);
 
   // Chân trang trong khung, phía trên viền hoa văn.
@@ -145,7 +146,7 @@ export function drawRowPoster(
       ? `Khổ A0 (118,9×84,1 cm) • ${totalDisplay} người • Đỏ: Suất đinh • Xanh: Con gái • Đen: Vợ/Dâu • In ngày ${dateStr}`
       : `Khổ 240×120 cm • ${totalDisplay} người • In ngày ${dateStr}`,
     pageW / 2,
-    isA0 ? pageH - 13 : POSTER_MM.h - 38,
+    isA0 ? pageH - 18 : POSTER_MM.h - 10,
   );
   ctx.textAlign = 'left';
 }
