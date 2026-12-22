@@ -13,8 +13,8 @@ type Ctx = any;
 // Tiêu đề trên dải chiếu thư đỏ của ảnh nền không chữ: vẽ chữ vàng
 // "GIA PHẢ DÒNG TỘC HỌ <họ của Cụ Tổ>" để bản chia sẻ không trống tên họ.
 export interface PosterTextSettings { ten_ho?: string; cau_doi_trai?: string; cau_doi_phai?: string }
-export const DEFAULT_COUPLET_LEFT = 'Phúc Đức Tổ Tiên Gieo Trồng Từ Kiếp Trước';
-export const DEFAULT_COUPLET_RIGHT = 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau';
+export const DEFAULT_COUPLET_LEFT = 'Muôn Thuở Công Thành Danh Hiển Đạt';
+export const DEFAULT_COUPLET_RIGHT = 'Nghìn Thu Đức Sáng Họ Phồn Vinh';
 // Ảnh nền trống chữ (017): app tự viết cuộn thư + câu đối đúng vị trí cuộn thư và cột câu đối.
 /** Vẽ chữ uốn cong theo vòng cung cuốn thư (tâm vòng tròn nằm dưới cuốn thư). */
 function drawArchedText(
@@ -79,60 +79,104 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
   titleFont(size2);
   drawArchedText(ctx, line2, titleCx, POSTER_TITLE_ZONE.line2Y, arcCenterY - POSTER_TITLE_ZONE.line2Y, 1.2);
 
-  // Câu đối thư pháp dọc 2 bên kèm khung viền cổ điển + hoa văn đầu/cuối giống ảnh mẫu.
+  // Câu đối thư pháp dọc 2 bên kèm khung liễn cổ điển trang trọng (viền đỏ son - vàng kim + họa tiết hồi văn góc + đài sen).
   const drawCoupletFrame = (cx: number, topY: number, botY: number, halfW: number) => {
     const x0 = cx - halfW;
     const w = halfW * 2;
     const h = botY - topY;
     ctx.save();
-    // Nền giấy sáng nhẹ bên trong khung câu đối
-    ctx.fillStyle = 'rgba(255, 251, 235, 0.55)';
+    // Đổ bóng mềm tạo chiều sâu cho khung liễn
+    ctx.shadowColor = 'rgba(69, 10, 10, 0.18)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 2;
+    // Nền giấy lụa vàng kem cổ điển
+    const bgGrad = ctx.createLinearGradient(x0, topY, x0 + w, botY);
+    bgGrad.addColorStop(0, 'rgba(255, 251, 235, 0.90)');
+    bgGrad.addColorStop(0.5, 'rgba(254, 243, 199, 0.78)');
+    bgGrad.addColorStop(1, 'rgba(255, 251, 235, 0.90)');
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(x0, topY, w, h);
-    // Viền kép vàng đồng cổ điển
-    ctx.strokeStyle = '#b45309';
-    ctx.lineWidth = 1.2;
+    ctx.shadowColor = 'transparent';
+
+    // Viền 3 lớp trang trọng: ngoài đỏ son, giữa vàng kim, trong nâu đồng
+    ctx.strokeStyle = '#7f1d1d';
+    ctx.lineWidth = 2.0;
     ctx.strokeRect(x0, topY, w, h);
     ctx.strokeStyle = '#d97706';
-    ctx.lineWidth = 0.65;
-    ctx.strokeRect(x0 + 2.4, topY + 2.4, w - 4.8, h - 4.8);
+    ctx.lineWidth = 0.9;
+    ctx.strokeRect(x0 + 2.6, topY + 2.6, w - 5.2, h - 5.2);
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 0.55;
+    ctx.strokeRect(x0 + 4.8, topY + 4.8, w - 9.6, h - 9.6);
 
-    // Hoa văn đầu & đuôi câu đối (mây sen đối xứng)
+    // Họa tiết góc hồi văn (4 góc đối xứng)
+    const drawCorner = (gx: number, gy: number, sx: number, sy: number) => {
+      ctx.save();
+      ctx.translate(gx, gy);
+      ctx.scale(sx, sy);
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, 11);
+      ctx.lineTo(0, 0);
+      ctx.lineTo(11, 0);
+      ctx.moveTo(3.5, 8.5);
+      ctx.lineTo(3.5, 3.5);
+      ctx.lineTo(8.5, 3.5);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawCorner(x0 + 5.2, topY + 5.2, 1, 1);
+    drawCorner(x0 + w - 5.2, topY + 5.2, -1, 1);
+    drawCorner(x0 + 5.2, botY - 5.2, 1, -1);
+    drawCorner(x0 + w - 5.2, botY - 5.2, -1, -1);
+
+    // Thanh trục liễn gỗ son viền vàng ở đầu & cuối khung
+    for (const barY of [topY - 3.6, botY + 0.6]) {
+      ctx.fillStyle = '#7f1d1d';
+      ctx.fillRect(x0 - 4, barY, w + 8, 3.0);
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 0.65;
+      ctx.strokeRect(x0 - 4, barY, w + 8, 3.0);
+    }
+
+    // Hoa văn đầu & đuôi câu đối (đài sen mây đối xứng sắc nét)
     const drawFinial = (fy: number, dir: 1 | -1) => {
       ctx.save();
       ctx.translate(cx, fy);
       ctx.scale(1, dir);
-      ctx.strokeStyle = '#b45309';
-      ctx.fillStyle = '#d97706';
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = '#7f1d1d';
+      ctx.lineWidth = 1.25;
       // Nụ hoa sen chính giữa
       ctx.beginPath();
-      ctx.moveTo(0, -18);
-      ctx.quadraticCurveTo(8, -9, 0, -2);
-      ctx.quadraticCurveTo(-8, -9, 0, -18);
-      ctx.fillStyle = 'rgba(217, 119, 6, 0.22)';
+      ctx.moveTo(0, -20);
+      ctx.quadraticCurveTo(9, -10, 0, -2);
+      ctx.quadraticCurveTo(-9, -10, 0, -20);
+      ctx.fillStyle = 'rgba(217, 119, 6, 0.32)';
       ctx.fill();
       ctx.stroke();
       // Hai cánh mây uốn lượn hai bên
       for (const side of [-1, 1]) {
         ctx.beginPath();
         ctx.moveTo(side * 4, -5);
-        ctx.bezierCurveTo(side * 12, -16, side * 24, -12, side * 22, -2);
-        ctx.bezierCurveTo(side * 20, 2, side * 14, -1, side * 15, -5);
+        ctx.bezierCurveTo(side * 14, -18, side * 27, -13, side * 24, -2);
+        ctx.bezierCurveTo(side * 22, 2, side * 15, -1, side * 16, -6);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(side * 6, -12);
-        ctx.quadraticCurveTo(side * 15, -22, side * 10, -26);
+        ctx.moveTo(side * 6, -13);
+        ctx.quadraticCurveTo(side * 16, -24, side * 11, -28);
         ctx.stroke();
       }
-      // Hạt châu nhỏ đỉnh hoa văn
+      // Hạt châu vàng đỉnh hoa văn
       ctx.beginPath();
-      ctx.arc(0, -24, 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = '#b45309';
+      ctx.arc(0, -26, 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = '#d97706';
       ctx.fill();
+      ctx.stroke();
       ctx.restore();
     };
-    drawFinial(topY - 2, 1);
-    drawFinial(botY + 2, -1);
+    drawFinial(topY - 4, 1);
+    drawFinial(botY + 4, -1);
     ctx.restore();
   };
 
@@ -141,7 +185,7 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
   const coupletFontStr = (size: number) => `700 ${size}px "Charm", "Noto Serif", Georgia, serif`;
   const coupletSize = (words: string[]) => {
     if (!words.length) return 38;
-    const step = Math.min(68, 580 / words.length);
+    const step = Math.min(68, 560 / words.length);
     let size = Math.min(40, step * 0.72);
     do {
       ctx.font = coupletFontStr(size);
@@ -150,17 +194,24 @@ export function drawPosterTitle(ctx: Ctx, members: Member[], text?: PosterTextSe
     } while (size > 18);
     return size;
   };
-  const leftWords = coupletWords(text?.cau_doi_trai?.trim() || DEFAULT_COUPLET_LEFT);
-  const rightWords = coupletWords(text?.cau_doi_phai?.trim() || DEFAULT_COUPLET_RIGHT);
+  const rawLeft = text?.cau_doi_trai?.trim() || '';
+  const rawRight = text?.cau_doi_phai?.trim() || '';
+  const leftWords = coupletWords(
+    !rawLeft || rawLeft === 'Phúc Đức Tổ Tiên Gieo Trồng Từ Kiếp Trước' ? DEFAULT_COUPLET_LEFT : rawLeft
+  );
+  const rightWords = coupletWords(
+    !rawRight || rawRight === 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau' ? DEFAULT_COUPLET_RIGHT : rawRight
+  );
   const sharedSize = Math.min(coupletSize(leftWords), coupletSize(rightWords));
   const couplet = (words: string[], cx: number) => {
     if (!words.length) return;
-    const frameTop = 285, frameBot = 915;
-    drawCoupletFrame(cx, frameTop, frameBot, 31);
+    // Đẩy 2 câu đối lên cao 5cm (50mm: từ 285..915 lên 235..865)
+    const frameTop = 235, frameBot = 865;
+    drawCoupletFrame(cx, frameTop, frameBot, 32);
     const top = frameTop + 34, bottom = frameBot - 34;
-    const step = Math.min(66, (bottom - top) / words.length);
+    const step = Math.min(68, (bottom - top) / words.length);
     ctx.font = coupletFontStr(sharedSize);
-    ctx.fillStyle = '#29150c';
+    ctx.fillStyle = '#450a0a';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const y0 = (top + bottom) / 2 - ((words.length - 1) * step) / 2;
@@ -191,7 +242,7 @@ export function drawRootScrollBox(
   const rawName = (box.member.ho_ten || '').trim().toUpperCase();
   const displayName = rawName.startsWith('CỤ ') ? rawName : `CỤ ${rawName}`;
   const cx = box.x + box.w / 2;
-  const cy = box.y + box.h * 0.50; // chính giữa vùng lụa đỏ cuốn thư
+  const cy = box.y + box.h * 0.46; // vị trí cân đối chữ chính trong lòng cuốn thư
   const maxTextW = box.w * 0.72;
   let nameMm = isA0 ? 12.5 : 17.5;
   const minMm = isA0 ? 7.5 : 10.5;
@@ -202,30 +253,40 @@ export function drawRootScrollBox(
     if (ctx.measureText(displayName).width <= maxTextW) break;
     nameMm -= 0.4;
   }
-  const titleMm = isA0 ? 6.0 : 8.6;
-  const subMm = isA0 ? 5.4 : 7.6;
+  const titleMm = isA0 ? 5.8 : 8.2;
+  let subMm = isA0 ? 7.8 : 11.2;
+  const subLabel = 'PHẠM HÙNG (范雄)';
+  while (subMm > (isA0 ? 5.2 : 7.5)) {
+    ctx.font = `700 ${subMm}px "Noto Serif", "Noto Serif CJK SC", Georgia, serif`;
+    if (ctx.measureText(subLabel).width <= maxTextW * 0.92) break;
+    subMm -= 0.3;
+  }
   // Dòng 1: THỦY TỔ
   ctx.font = `700 ${titleMm}px "Noto Serif", Georgia, serif`;
   ctx.fillStyle = '#450a0a';
-  ctx.fillText('THỦY TỔ', cx + 0.45, box.y + box.h * 0.31 + 0.45);
+  ctx.fillText('THỦY TỔ', cx + 0.45, box.y + box.h * 0.28 + 0.45);
   ctx.fillStyle = '#fde68a';
-  ctx.fillText('THỦY TỔ', cx, box.y + box.h * 0.31);
+  ctx.fillText('THỦY TỔ', cx, box.y + box.h * 0.28);
   // Dòng 2: CỤ PHẠM VĂN HÙNG - kéo cao thanh thoát chuẩn chữ đại tự cuốn thư
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.scale(1, 1.25);
+  ctx.scale(1, 1.22);
   ctx.font = `800 ${nameMm}px "Noto Serif", Georgia, serif`;
   ctx.fillStyle = '#450a0a';
   ctx.fillText(displayName, 0.5, 0.45);
   ctx.fillStyle = '#fef08a';
   ctx.fillText(displayName, 0, 0);
   ctx.restore();
-  // Dòng 3: Phạm Hùng (范雄) khắc trên Bia Tiến sĩ Văn Miếu
-  ctx.font = `600 ${subMm}px "Noto Serif", "Noto Serif CJK SC", Georgia, serif`;
+  // Dòng 3: PHẠM HÙNG (范雄) viết hoa, cao thanh thoát sát chữ chính
+  ctx.save();
+  ctx.translate(cx, box.y + box.h * 0.65);
+  ctx.scale(1, 1.16);
+  ctx.font = `700 ${subMm}px "Noto Serif", "Noto Serif CJK SC", Georgia, serif`;
   ctx.fillStyle = '#450a0a';
-  ctx.fillText('Phạm Hùng (范雄)', cx + 0.4, box.y + box.h * 0.69 + 0.4);
+  ctx.fillText(subLabel, 0.45, 0.4);
   ctx.fillStyle = '#fde68a';
-  ctx.fillText('Phạm Hùng (范雄)', cx, box.y + box.h * 0.69);
+  ctx.fillText(subLabel, 0, 0);
+  ctx.restore();
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 }

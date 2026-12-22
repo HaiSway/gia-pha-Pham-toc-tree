@@ -100,16 +100,44 @@ export function parseCSVToMembers(content: string): {
     }
     seen.add(id);
     const vaiTroRaw = get('vai_tro');
+    if (vaiTroRaw && !['xuat_dinh', 'vo_dau', 'con_gai'].includes(vaiTroRaw)) {
+      errors.push(`Dòng ${line + 1} (${id}): vai_tro không hợp lệ "${vaiTroRaw}" (chỉ nhận xuat_dinh, vo_dau, con_gai).`);
+      continue;
+    }
     const vai_tro: VaiTro =
       vaiTroRaw === 'vo_dau' ? 'vo_dau' : vaiTroRaw === 'con_gai' ? 'con_gai' : 'xuat_dinh';
+
     const gioiTinhRaw = get('gioi_tinh');
+    if (gioiTinhRaw && gioiTinhRaw !== 'Nam' && gioiTinhRaw !== 'Nu') {
+      errors.push(`Dòng ${line + 1} (${id}): gioi_tinh không hợp lệ "${gioiTinhRaw}" (chỉ nhận Nam hoặc Nu).`);
+      continue;
+    }
     const gioi_tinh: GioiTinh =
       gioiTinhRaw === 'Nu' || vai_tro !== 'xuat_dinh'
         ? gioiTinhRaw === 'Nam'
           ? 'Nam'
           : 'Nu'
         : 'Nam';
+
+    const doiRaw = (r[colIdx.doi] ?? '').trim();
+    if (!/^\d+$/.test(doiRaw) || Number(doiRaw) < 1) {
+      errors.push(`Dòng ${line + 1} (${id}): doi không hợp lệ "${doiRaw}" (phải là số nguyên >= 1).`);
+      continue;
+    }
+    const doiNum = Number(doiRaw);
+
+    const thuTuRaw = get('thu_tu');
+    if (thuTuRaw && (!/^\d+$/.test(thuTuRaw) || Number(thuTuRaw) < 1)) {
+      errors.push(`Dòng ${line + 1} (${id}): thu_tu không hợp lệ "${thuTuRaw}" (phải là số nguyên >= 1).`);
+      continue;
+    }
+    const thuTuNum = thuTuRaw ? Number(thuTuRaw) : 1;
+
     const trangThaiRaw = get('trang_thai');
+    if (trangThaiRaw && trangThaiRaw !== 'con_song' && trangThaiRaw !== 'da_mat') {
+      errors.push(`Dòng ${line + 1} (${id}): trang_thai không hợp lệ "${trangThaiRaw}" (chỉ nhận con_song hoặc da_mat).`);
+      continue;
+    }
     // Khóa liên động: có ngày giỗ thì đã mất.
     const trang_thai: TrangThai =
       trangThaiRaw === 'da_mat' || get('ngay_gio_am').trim() ? 'da_mat' : 'con_song';
@@ -118,10 +146,10 @@ export function parseCSVToMembers(content: string): {
       ho_ten: normalizeHoTen(get('ho_ten')),
       vai_tro,
       gioi_tinh,
-      doi: Math.max(1, parseInt(r[colIdx.doi] ?? '1', 10) || 1),
+      doi: doiNum,
       id_bo: get('id_bo'),
       id_chong: get('id_chong'),
-      thu_tu: Math.max(1, parseInt(get('thu_tu') || '1', 10) || 1),
+      thu_tu: thuTuNum,
       trang_thai,
       nam_sinh: get('nam_sinh'),
       ngay_mat: get('ngay_mat'),

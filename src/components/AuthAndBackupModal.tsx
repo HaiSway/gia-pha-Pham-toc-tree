@@ -295,7 +295,7 @@ export const AdminBackupModal: React.FC<AdminBackupModalProps> = ({
       `gia-pha-mau-backup-${dateStamp}.json`,
       'application/json;charset=utf-8;'
     );
-    setStatusMsg(`✅ Đã xuất bản sao lưu JSON đầy đủ (${members.length} thành viên).`);
+    setStatusMsg(`✅ Đã xuất bản sao lưu JSON thành viên & đề xuất (${members.length} thành viên; ảnh & lịch sử DB sao lưu riêng trên Supabase).`);
   };
 
   // Lệnh 013: nhập gia phả từ file Excel mẫu (cột STT). Chỉ thêm người mới.

@@ -1164,26 +1164,29 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
             style={{ fontFamily: '"Noto Serif", Georgia, serif' }}
           >
             <span
-              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[11.5px] font-bold tracking-[0.14em] text-amber-200 leading-none drop-shadow-[0_1.5px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
-              style={{ top: '31%' }}
+              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[11px] font-bold tracking-[0.15em] text-amber-200 leading-none drop-shadow-[0_1.5px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
+              style={{ top: '28%' }}
             >
               THỦY TỔ
             </span>
             <span
               className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-extrabold text-amber-100 leading-none drop-shadow-[0_2px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
               style={{
-                top: '50%',
+                top: '46%',
                 fontSize: displayName.length > 18 ? 17 : displayName.length > 14 ? 19.5 : 22,
-                transform: 'scaleY(1.25)',
+                transform: 'scaleY(1.22)',
               }}
             >
               {displayName}
             </span>
             <span
-              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[11px] font-semibold tracking-[0.05em] text-amber-200/95 leading-none drop-shadow-[0_1.5px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
-              style={{ top: '69%' }}
+              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[14.5px] font-bold tracking-[0.06em] text-amber-200 leading-none drop-shadow-[0_1.8px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
+              style={{
+                top: '65%',
+                transform: 'scaleY(1.16)',
+              }}
             >
-              Phạm Hùng (范雄)
+              PHẠM HÙNG (范雄)
             </span>
           </div>
           {card.childrenCount > 0 && (

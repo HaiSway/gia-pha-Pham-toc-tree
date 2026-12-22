@@ -1,3 +1,6 @@
+/** 4 gốc nhánh lịch sử chưa xác định tổ tiên đời trước (có chủ đích, không tự nối về Đời 1). */
+export const KNOWN_UNLINKED_BRANCH_ROOTS = new Set(['D16_006', 'D16_007', 'D17_016', 'D17_017']);
+
 // Kiểm tra dữ liệu tự động R1–R9 (mục 3 cải tiến 12/12/2026).
 // Module dùng chung cho app (import qua dataRules.d.ts), script
 // scripts/validate-csv.mjs và bước kiểm tra trước khi xuất/in.
@@ -181,7 +184,18 @@ export function checkDataRules(members, opts = {}) {
       }
     } else if (doi > 1) {
       if (!m.id_bo) {
-        push('R2', m, `Đời ${doi} chưa nối bố/mẹ.`);
+        if (KNOWN_UNLINKED_BRANCH_ROOTS.has(m.id)) {
+          issues.push({
+            rule: 'R2',
+            level: 'warn',
+            memberId: m.id,
+            ho_ten: m.ho_ten || '',
+            doi,
+            message: `Nhánh lịch sử Đời ${doi} chưa xác định tổ tiên đời trước (có chủ đích, giữ nguyên chưa nối).`,
+          });
+        } else {
+          push('R2', m, `Đời ${doi} chưa nối bố/mẹ.`);
+        }
       } else {
         const father = byId.get(m.id_bo);
         if (!father) push('R2', m, 'Người thân đã nối không tồn tại.');

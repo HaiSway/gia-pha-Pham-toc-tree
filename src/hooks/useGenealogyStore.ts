@@ -74,8 +74,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   reminder_email: '',
   reminder_days_before: 3,
   ten_ho: 'PHẠM',
-  cau_doi_trai: 'Phúc Đức Tổ Tiên Gieo Trồng Từ Kiếp Trước',
-  cau_doi_phai: 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau',
+  cau_doi_trai: 'Muôn Thuở Công Thành Danh Hiển Đạt',
+  cau_doi_phai: 'Nghìn Thu Đức Sáng Họ Phồn Vinh',
 };
 
 /** Chuẩn hóa 1 hàng app_settings (từ Supabase / localStorage / realtime). */
@@ -88,8 +88,8 @@ function normalizeSettings(row: any): AppSettings {
     reminder_email: typeof row?.reminder_email === 'string' ? row.reminder_email : '',
     reminder_days_before: Number.isFinite(days) ? Math.min(30, Math.max(0, Math.round(days))) : 3,
     ten_ho: !rawTenHo ? 'PHẠM' : rawTenHo,
-    cau_doi_trai: typeof row?.cau_doi_trai === 'string' ? row.cau_doi_trai : 'Phúc Đức Tổ Tiên Gieo Trồng Từ Kiếp Trước',
-    cau_doi_phai: typeof row?.cau_doi_phai === 'string' ? row.cau_doi_phai : 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau',
+    cau_doi_trai: typeof row?.cau_doi_trai === 'string' && row.cau_doi_trai.trim() !== 'Phúc Đức Tổ Tiên Gieo Trồng Từ Kiếp Trước' ? row.cau_doi_trai : 'Muôn Thuở Công Thành Danh Hiển Đạt',
+    cau_doi_phai: typeof row?.cau_doi_phai === 'string' && row.cau_doi_phai.trim() !== 'Nhân Tâm Con Cháu Bồi Đắp Mãi Về Sau' ? row.cau_doi_phai : 'Nghìn Thu Đức Sáng Họ Phồn Vinh',
     updated_at: row?.updated_at,
   };
 }
@@ -2181,25 +2181,35 @@ export function useGenealogyStore() {
       }));
       const shiftedById = new Map(shiftedRows.map((m) => [m.id, m]));
       const next = shifted.members.map((m) => shiftedById.get(m.id) ?? m);
-      membersRef.current = next;
-      setMembers(next);
-
       if (isSupabaseConfigured && supabase) {
         const deleteCtx = buildContext({
           source: 'delete',
           confirmedBy: ctxPartial?.confirmedBy,
           changedBy: ctxPartial?.changedBy,
         });
-        await deleteMembersWithContext([memberId], deleteCtx);
-        if (shiftedRows.length > 0) {
-          await upsertMemberRowsToSupabase(shiftedRows, deleteCtx);
+        try {
+          await deleteMembersWithContext([memberId], deleteCtx);
+          if (shiftedRows.length > 0) {
+            await upsertMemberRowsToSupabase(shiftedRows, deleteCtx);
+          }
+          membersRef.current = next;
+          setMembers(next);
+        } catch (err) {
+          await fetchFreshMembers();
+          showToast(
+            `Không thể xóa thẻ ${target.ho_ten} do lỗi kết nối máy chủ. Đã tải lại dữ liệu gốc.`,
+            'error',
+          );
+          throw err;
         }
       } else {
+        membersRef.current = next;
+        setMembers(next);
         persistLocal(next);
       }
       showToast(`Đã xóa thẻ ${target.ho_ten}. Có thể bấm Hoàn tác nếu nhầm.`, 'info');
     },
-    [buildContext, deleteMembersWithContext, members, persistLocal, pushUndo, showToast, upsertMemberRowsToSupabase]
+    [buildContext, deleteMembersWithContext, fetchFreshMembers, members, persistLocal, pushUndo, showToast, upsertMemberRowsToSupabase]
   );
 
   // Admin: Undo last action (nhật ký ghi source='undo', cùng một batch_id)
@@ -2484,10 +2494,13 @@ export function useGenealogyStore() {
             await deleteMembersWithContext(plan.deleteIds, ctx);
           }
         } catch (err) {
-          if (err instanceof VersionConflictError) {
-            await fetchFreshMembers();
-            showToast(err.message, 'error');
-          }
+          await fetchFreshMembers();
+          showToast(
+            err instanceof VersionConflictError
+              ? err.message
+              : 'Lỗi kết nối hoặc ghi dữ liệu máy chủ. Đã tải lại dữ liệu hiện tại để tránh lệch trạng thái.',
+            'error',
+          );
           throw err;
         }
       }
