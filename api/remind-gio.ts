@@ -38,6 +38,10 @@ function json(body: unknown, status = 200): Response {
 export async function GET(req: Request): Promise<Response> {
   // Cron máy chủ gửi Authorization: Bearer <CRON_SECRET> nếu đã đặt biến này.
   const cronSecret = process.env.CRON_SECRET;
+  const isProd = process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production';
+  if (process.env.RESEND_API_KEY && isProd && !cronSecret) {
+    return json({ error: 'Thiếu biến CRON_SECRET bắt buộc trên môi trường production' }, 500);
+  }
   if (cronSecret) {
     const auth = req.headers.get('authorization') || '';
     if (auth !== `Bearer ${cronSecret}`) {

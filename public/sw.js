@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gia-pha-pham-toc-v2.9';
+const CACHE_NAME = 'gia-pha-pham-toc-v3.2.3';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML navigation and app bundles so new versions apply immediately
+  // Network-first for same-origin requests; only fall back to index.html for HTML navigations
   if (request.mode === 'navigate' || url.origin === self.location.origin) {
     event.respondWith(
       fetch(request)
@@ -44,7 +44,13 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(request).then((c) => c || caches.match('/index.html')))
+        .catch(() =>
+          caches.match(request).then((c) => {
+            if (c) return c;
+            if (request.mode === 'navigate') return caches.match('/index.html');
+            return Response.error();
+          })
+        )
     );
     return;
   }

@@ -1,18 +1,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DATA_RULES, checkDataRules } from '../src/utils/dataRules.mjs';
+import { DATA_RULES, KNOWN_UNLINKED_BRANCH_ROOTS, checkDataRules } from '../src/utils/dataRules.mjs';
 
 // Nhận đường dẫn file CSV làm tham số; mặc định file bundle trong app.
 //   node scripts/validate-csv.mjs [đường dẫn CSV]
 const CSV_PATH = process.argv[2]
   ? path.resolve(process.cwd(), process.argv[2])
   : path.resolve(process.cwd(), 'data/gia-pha-mau.csv');
-const EXPECTED_HEADERS = [
+const EXPECTED_HEADERS_26 = [
   'id', 'ho_ten', 'vai_tro', 'gioi_tinh', 'doi', 'id_bo', 'id_chong', 'thu_tu',
   'trang_thai', 'nam_sinh', 'ngay_mat', 'ngay_gio_am', 'thong_tin_chong',
   'nghe_nghiep', 'noi_cong_tac', 'hoc_vi', 'hoc_ham', 'giai_thuong',
-  'so_dien_thoai', 'dia_chi', 'ghi_chu', 'chua_xac_minh', 'id_me'
+  'so_dien_thoai', 'dia_chi', 'ghi_chu', 'chua_xac_minh', 'id_me',
+  'biet_danh', 'noi_an_tang', 'link_ban_do'
 ];
+const EXPECTED_HEADERS = EXPECTED_HEADERS_26;
 
 function parseCSV(text) {
   const clean = text.replace(/^\uFEFF/, '');
@@ -47,8 +49,9 @@ const headers = rows[0];
 const errors = [];
 const warnings = [];
 
-if (headers.length !== EXPECTED_HEADERS.length || headers.some((h, i) => h !== EXPECTED_HEADERS[i])) {
-  errors.push(`Header CSV không khớp 23 cột chuẩn.`);
+const validLengths = [22, 23, 26];
+if (!validLengths.includes(headers.length) || headers.some((h, i) => h !== EXPECTED_HEADERS[i])) {
+  errors.push(`Header CSV không khớp chuẩn (22, 23 hoặc 26 cột); nhận ${headers.length} cột.`);
 }
 
 const members = rows.slice(1).map((r, idx) => {
@@ -70,8 +73,9 @@ for (const m of members) {
   if (!['Nam', 'Nu'].includes(m.gioi_tinh)) {
     errors.push(`Dòng ${m._line} (${m.id}): gioi_tinh không hợp lệ "${m.gioi_tinh}".`);
   }
-  if (m.chua_xac_minh !== '' && m.chua_xac_minh !== '0' && m.chua_xac_minh !== '1') {
-    errors.push(`Dòng ${m._line} (${m.id}): chua_xac_minh chỉ nhận "" / "0" / "1", gặp "${m.chua_xac_minh}".`);
+  const cxmLow = m.chua_xac_minh.toLowerCase();
+  if (!['', '0', '1', 'true', 'false'].includes(cxmLow)) {
+    errors.push(`Dòng ${m._line} (${m.id}): chua_xac_minh chỉ nhận "" / "0" / "1" / "true" / "false", gặp "${m.chua_xac_minh}".`);
   }
   const doi = Number(m.doi);
   if (!Number.isInteger(doi) || doi < 1) {
@@ -102,7 +106,11 @@ for (const m of members) {
     }
   } else if (doi > 1) {
     if (!m.id_bo || !byId.has(m.id_bo)) {
-      errors.push(`Dòng ${m._line} (${m.id}): Đời ${doi} thiếu hoặc sai id_bo "${m.id_bo}".`);
+      if (!m.id_bo && KNOWN_UNLINKED_BRANCH_ROOTS.has(m.id)) {
+          warnings.push(`Nhánh lịch sử chưa nối tổ tiên (có chủ đích): ${m.ho_ten} (${m.id}, Đời ${doi}).`);
+        } else {
+          errors.push(`Dòng ${m._line} (${m.id}): Đời ${doi} thiếu hoặc sai id_bo "${m.id_bo}".`);
+        }
     } else {
       const dad = byId.get(m.id_bo);
       if (dad.vai_tro === 'con_gai') {
