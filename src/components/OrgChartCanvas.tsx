@@ -1151,7 +1151,7 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
         className={`org-card ${onDuongTo ? 'org-card-duong-to' : ''} group absolute rounded-xl cursor-pointer transition hover:brightness-105 ${
             isDimmed ? 'opacity-25' : 'opacity-100'
           } ${isSelected ? 'ring-4 ring-amber-400 shadow-xl z-10' : isHighlighted ? 'ring-4 ring-amber-500 animate-pulse shadow-xl z-10' : ''}`}
-          title={`Thủy Tổ ${displayName} — bấm để xem chi tiết`}
+          title={`Thủy Tổ ${displayName} - bấm để xem chi tiết`}
         >
           <img
             src="/images/a0-root-scroll.png"
@@ -1164,20 +1164,26 @@ const OrgMemberCard: React.FC<OrgMemberCardProps> = React.memo(
             style={{ fontFamily: '"Noto Serif", Georgia, serif' }}
           >
             <span
-              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[12px] font-bold tracking-[0.14em] text-amber-200 leading-none drop-shadow-[0_1.5px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
-              style={{ top: '35%' }}
+              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[11.5px] font-bold tracking-[0.14em] text-amber-200 leading-none drop-shadow-[0_1.5px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
+              style={{ top: '31%' }}
             >
               THỦY TỔ
             </span>
             <span
               className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 font-extrabold text-amber-100 leading-none drop-shadow-[0_2px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
               style={{
-                top: '52%',
+                top: '50%',
                 fontSize: displayName.length > 18 ? 17 : displayName.length > 14 ? 19.5 : 22,
-                transform: 'scaleY(1.32)',
+                transform: 'scaleY(1.25)',
               }}
             >
               {displayName}
+            </span>
+            <span
+              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 text-[11px] font-semibold tracking-[0.05em] text-amber-200/95 leading-none drop-shadow-[0_1.5px_2px_rgba(69,10,10,0.95)] whitespace-nowrap"
+              style={{ top: '69%' }}
+            >
+              Phạm Hùng (范雄)
             </span>
           </div>
           {card.childrenCount > 0 && (

@@ -191,7 +191,7 @@ export function drawRootScrollBox(
   const rawName = (box.member.ho_ten || '').trim().toUpperCase();
   const displayName = rawName.startsWith('CỤ ') ? rawName : `CỤ ${rawName}`;
   const cx = box.x + box.w / 2;
-  const cy = box.y + box.h * 0.52; // chính giữa vùng lụa đỏ cuốn thư
+  const cy = box.y + box.h * 0.50; // chính giữa vùng lụa đỏ cuốn thư
   const maxTextW = box.w * 0.72;
   let nameMm = isA0 ? 12.5 : 17.5;
   const minMm = isA0 ? 7.5 : 10.5;
@@ -202,23 +202,30 @@ export function drawRootScrollBox(
     if (ctx.measureText(displayName).width <= maxTextW) break;
     nameMm -= 0.4;
   }
-  const titleMm = isA0 ? 6.4 : 9.0;
+  const titleMm = isA0 ? 6.0 : 8.6;
+  const subMm = isA0 ? 5.4 : 7.6;
   // Dòng 1: THỦY TỔ
   ctx.font = `700 ${titleMm}px "Noto Serif", Georgia, serif`;
   ctx.fillStyle = '#450a0a';
-  ctx.fillText('THỦY TỔ', cx + 0.45, cy - box.h * 0.17 + 0.45);
+  ctx.fillText('THỦY TỔ', cx + 0.45, box.y + box.h * 0.31 + 0.45);
   ctx.fillStyle = '#fde68a';
-  ctx.fillText('THỦY TỔ', cx, cy - box.h * 0.17);
-  // Dòng 2: CỤ PHẠM VĂN HÙNG - kéo cao thanh thoát 1,32× chuẩn chữ đại tự cuốn thư
+  ctx.fillText('THỦY TỔ', cx, box.y + box.h * 0.31);
+  // Dòng 2: CỤ PHẠM VĂN HÙNG - kéo cao thanh thoát chuẩn chữ đại tự cuốn thư
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.scale(1, 1.32);
+  ctx.scale(1, 1.25);
   ctx.font = `800 ${nameMm}px "Noto Serif", Georgia, serif`;
   ctx.fillStyle = '#450a0a';
   ctx.fillText(displayName, 0.5, 0.45);
   ctx.fillStyle = '#fef08a';
   ctx.fillText(displayName, 0, 0);
   ctx.restore();
+  // Dòng 3: Phạm Hùng (范雄) khắc trên Bia Tiến sĩ Văn Miếu
+  ctx.font = `600 ${subMm}px "Noto Serif", "Noto Serif CJK SC", Georgia, serif`;
+  ctx.fillStyle = '#450a0a';
+  ctx.fillText('Phạm Hùng (范雄)', cx + 0.4, box.y + box.h * 0.69 + 0.4);
+  ctx.fillStyle = '#fde68a';
+  ctx.fillText('Phạm Hùng (范雄)', cx, box.y + box.h * 0.69);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
 }
