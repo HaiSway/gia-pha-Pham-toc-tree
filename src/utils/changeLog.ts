@@ -45,7 +45,7 @@ export function makeChangeContext(partial: {
   requestId?: string;
 }): ChangeContext {
   return {
-    changedBy: (partial.changedBy ?? '').trim(),
+    changedBy: (partial.changedBy ?? '').trim() || 'Admin',
     source: partial.source,
     confirmedBy: (partial.confirmedBy ?? '').trim(),
     batchId: partial.batchId || newBatchId(),
