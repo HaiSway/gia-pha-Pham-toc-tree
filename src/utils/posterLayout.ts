@@ -1,4 +1,4 @@
-// Lệnh CL 011 — xếp phả đồ khổ 120×240 theo cành (contour), đơn vị mm.
+// Lệnh CL 011 - xếp phả đồ khổ 120×240 theo cành (contour), đơn vị mm.
 // Hàm thuần: không DOM/canvas. renderPosterCanvas chỉ vẽ theo kết quả này.
 // Lần 2 (nhận xét CL 13/12): bề ngang đo bằng xếp thật contour từng đời,
 // không phải số cột lá × bề rộng ô. Anh em liền nhau không con gom thành
@@ -13,7 +13,7 @@ export type { PosterFontKey };
 export const POSTER_MM = { w: 2400, h: 1200, pxPerMm: 4 } as const;
 export const A0_MM = { w: 1189, h: 841, pxPerMm: 6 } as const;
 export const GAP_6_14_ID = '__GAP_6_14__';
-export const GAP_6_14_TEXT = '9 ĐỜI THẤT TRUYỀN PHẢ KÝ — ĐANG TIẾP TỤC TRA CỨU';
+export const GAP_6_14_TEXT = '9 ĐỜI THẤT TRUYỀN PHẢ KÝ - ĐANG TIẾP TỤC TRA CỨU';
 // Vùng cấm đo theo ảnh nền print-frame.webp 2880×1440px = khổ 2400×1200mm
 // (1,2px/mm): viền hoa văn ~15mm; cột câu đối trái/phải ~110mm; rồng+cuộn
 // thư chiếm tới y~265mm (đáy hoa văn cuộn thư) nên vùng cây bắt đầu 265.
@@ -69,7 +69,7 @@ export interface PosterLayoutOptions {
   lineGapByDoi?: Record<number, number>;
   /** Dãn khe cho kín khổ khi đã vừa (bước 3.6). Đo bề ngang cần thì tắt. */
   stretch?: boolean;
-  /** Số dòng tên tối đa ô đời 3–4 (bề rộng theo nội dung). Mặc định 3. */
+  /** Số dòng tên tối đa ô đời 3-4 (bề rộng theo nội dung). Mặc định 3. */
   earlyNameLines?: number;
   /** Khối dọc cao hơn mức này (mm) thì chia 2 cột (bước 3.4). */
   blockSplitHeightMm?: number;
@@ -77,7 +77,7 @@ export interface PosterLayoutOptions {
   paper?: '120x240' | 'a0';
   /** Ngắt mỗi tiếng 1 dòng (ô đứng) từ đời này trở đi (vd: 5). */
   verticalFromDoi?: number;
-  /** Nhãn hiển thị cho từng đời sau khi gộp (vd: { 6: '6–14', 7: '15' }). */
+  /** Nhãn hiển thị cho từng đời sau khi gộp (vd: { 6: '6-14', 7: '15' }). */
   labelByDoi?: Record<number, string>;
 }
 
@@ -176,7 +176,7 @@ export function splitOneWordPerLine(text: string, fontMm?: number, innerW?: numb
   return out;
 }
 
-/** Gộp Đời 6–14 thành 1 băng ngang; các đời >= 15 dịch tạm doi xuống -8 để xếp hàng liên tục. */
+/** Gộp Đời 6-14 thành 1 băng ngang; các đời >= 15 dịch tạm doi xuống -8 để xếp hàng liên tục. */
 export function collapseLostGenerations(members: Member[]): {
   members: Member[];
   labelByDoi: Record<number, string>;
@@ -209,7 +209,7 @@ export function collapseLostGenerations(members: Member[]): {
     ghi_chu: '',
     chua_xac_minh: false,
   };
-  const labelByDoi: Record<number, string> = { 6: '6–14' };
+  const labelByDoi: Record<number, string> = { 6: '6-14' };
   const mapped: Member[] = [];
   for (const m of members) {
     if (m.doi >= 6 && m.doi <= 14) continue;
@@ -234,13 +234,13 @@ export const isStandaloneDau = (m: Member) =>
   m.vai_tro === 'vo_dau' && !String(m.id_chong || '').trim() && Boolean(String(m.id_bo || '').trim());
 const isMain = (m: Member) => m.vai_tro !== 'vo_dau' || isStandaloneDau(m);
 
-/** Dòng năm gọn cho bản in: "1892–1970" / "1892–" / "1892" (không "Sinh:"). */
+/** Dòng năm gọn cho bản in: "1892-1970" / "1892-" / "1892" (không "Sinh:"). */
 export function posterLifeText(m: Member): string {
   const yearOf = (v: string) => String(v || '').match(/\b(1[6-9]\d{2}|20\d{2})\b/)?.[1] ?? '';
   const yB = yearOf(m.nam_sinh);
   const yM = yearOf(m.ngay_mat);
-  if (yB && yM) return `${yB}–${yM}`;
-  if (yB) return m.trang_thai === 'da_mat' ? `${yB}–` : yB;
+  if (yB && yM) return `${yB}-${yM}`;
+  if (yB) return m.trang_thai === 'da_mat' ? `${yB}-` : yB;
   return yM;
 }
 
@@ -340,7 +340,7 @@ export function stdBoxWidth5(members: Member[], o?: PosterLayoutOptions): number
   return Math.ceil((longestStdWord(members, o).mm + 2 * (o?.padMm ?? PAD_MM)) * 2) / 2;
 }
 
-/** Bề rộng ô một người: đời 5+ dùng ô chuẩn; đời 1–4 rộng theo nội dung. */
+/** Bề rộng ô một người: đời 5+ dùng ô chuẩn; đời 1-4 rộng theo nội dung. */
 export function boxWidthMm(m: Member, wives: Member[], stdW: number, o?: PosterLayoutOptions): number {
   if (m.id === GAP_6_14_ID) {
     const isA0 = o?.paper === 'a0';
@@ -396,7 +396,7 @@ export function leafColumns(members: Member[], group: boolean): number {
     if (!ch.length) return 1;
     let total = 0, i = 0;
     while (i < ch.length) {
-      // Suất đinh đời 1–4 luôn ô riêng; đời 5+ giữ gom anh em không con
+      // Suất đinh đời 1-4 luôn ô riêng; đời 5+ giữ gom anh em không con
       // như chuẩn cũ để vừa khổ (tách hết suất đinh: needW 291,7cm > 216cm).
       // (vd hai suất đinh đời 4 không gộp chung khung);
       // con dâu chưa rõ chồng cũng ô riêng cuối (chuẩn 13/12).
@@ -443,7 +443,7 @@ export interface PosterLine {
   motherLink: boolean;
 }
 export interface PosterBand { doi: number; foldRow: number; y: number; h: number }
-/** Vòng nhãn "Đời N" (bán kính 9mm) — toạ độ dùng chung vẽ + script kiểm. */
+/** Vòng nhãn "Đời N" (bán kính 9mm) - toạ độ dùng chung vẽ + script kiểm. */
 export interface PosterLabel { doi: number; text?: string; cx: number; cy: number; r: number }
 /**
  * Huy hiệu số đời trên đầu mỗi khung phả đồ trực quan (bổ sung 012):
@@ -540,14 +540,14 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
   // Gom anh em liền nhau không con thành khối dọc (không đảo thứ tự).
   // Khối 1 người = ô thường. Trả danh sách nhóm con của một cha.
   // Con dâu chưa rõ chồng KHÔNG bao giờ gom: luôn ô riêng "- CHƯA RÕ CHỒNG"
-  // xếp cuối anh chị em (chuẩn 13/12) — sửa lỗi gộp chung với chị gái kề
+  // xếp cuối anh chị em (chuẩn 13/12) - sửa lỗi gộp chung với chị gái kề
   // (con dâu chưa rõ chồng đời 3 bị gộp vào ô người khác).
   const childGroups = (parent: Member): Member[][] => {
     const kids = childrenOf.get(parent.id) ?? [];
     const groups: Member[][] = [];
     let i = 0;
     while (i < kids.length) {
-      // Suất đinh đời 1–4 ô riêng; đời 5+ gom như cũ.
+      // Suất đinh đời 1-4 ô riêng; đời 5+ gom như cũ.
       if ((kids[i].vai_tro === 'con_gai' || (kids[i].doi >= 5 && !isStandaloneDau(kids[i]))) && !hasKids(kids[i])) {
         let j = i;
         while (j < kids.length && (kids[j].vai_tro === 'con_gai' || (kids[j].doi >= 5 && !isStandaloneDau(kids[j]))) && !hasKids(kids[j])) j++;
@@ -690,7 +690,7 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
           mergedR[s] = mergedR[s] === null ? child.right[s]! + shift : Math.max(mergedR[s]!, child.right[s]! + shift);
       }
     }
-    // Cha nằm giữa trên các con (trung điểm tâm con đầu–con cuối).
+    // Cha nằm giữa trên các con (trung điểm tâm con đầu-con cuối).
     const mid = (offsets[0] + offsets[offsets.length - 1]) / 2;
     node.children.forEach((c, i) => { c.relCx = offsets[i] - mid; });
     for (let s = 0; s < slots.length; s++) {
@@ -748,7 +748,7 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
   const ox = zone.x - minX + (needW <= zone.w ? (zone.w - needW) / 2 : 0);
   const oy = zone.y;
   // Chỉ căn ô Cụ Tổ (gốc duy nhất) vào giữa vùng cây,
-  // không dịch đời 2–3 hay phần dưới đang đúng. Line nối xuống đời 2
+  // không dịch đời 2-3 hay phần dưới đang đúng. Line nối xuống đời 2
   // tự chỉnh theo vì vẽ từ tâm ô cha; huy hiệu số đời suy từ khung.
   if (rootNodes.length === 1) {
     const rootPlaced = placed.find((p) => p.node === rootNodes[0]);
@@ -779,7 +779,7 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
       textLines, personTops,
     };
   });
-  // Cân tâm từng hàng đời về giữa vùng cây —
+  // Cân tâm từng hàng đời về giữa vùng cây -
   // dịch cứng cả hàng theo đời (giữ thứ tự/khoảng cách trong hàng),
   // kẹp trong vùng cây; Cụ Tổ đã căn giữa hẳn ở trên nên hàng đời 1
   // không dịch thêm. Line vẽ sau bước này nên tự nối theo vị trí mới.
@@ -854,7 +854,7 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
       (b) => b.y < oy + slot.y + slot.h && b.y + b.h > oy + slot.y,
     ).length;
   }
-  // Nhãn đời: làn 20mm giữa câu đối trái và vùng cây; đời 1–2 câu đối thực
+  // Nhãn đời: làn 20mm giữa câu đối trái và vùng cây; đời 1-2 câu đối thực
   // tế rộng hơn 110mm nên nhãn dời sát vùng cây (x=185mm). Vòng nhãn không
   // được chồng ô/line (nhận xét CL lần 3 mục 2): chồng thì dời lên trên dải,
   // vào khoảng trống dưới tiêu đề / khe line phía trên, quét từng 1mm.
@@ -889,7 +889,7 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
   const decidingDoi = Object.entries(occupiedByDoi)
     .sort((a, b) => b[1] - a[1] || (spanByDoi[Number(b[0])] ?? 0) - (spanByDoi[Number(a[0])] ?? 0))[0]?.[0];
 
-  // Huy hiệu số đời: đúng một cái cho mỗi ô/khối (bỏ qua cuốn thư Cụ Tổ và dải băng gộp 6–14).
+  // Huy hiệu số đời: đúng một cái cho mỗi ô/khối (bỏ qua cuốn thư Cụ Tổ và dải băng gộp 6-14).
   const badges: PosterBadge[] = boxes
     .filter((b) => b.doi !== 1 && b.id !== GAP_6_14_ID)
     .map((b) => ({
@@ -901,7 +901,7 @@ function layoutOnce(members: Member[], o: PosterLayoutOptions): PosterLayout {
       r: POSTER_BADGE.r,
     }));
 
-  // Căn giữa dải băng Đời 6–14 thẳng trục Cụ Tổ (Đời 1) xuống và nối đúng 1 đường gọn gàng
+  // Căn giữa dải băng Đời 6-14 thẳng trục Cụ Tổ (Đời 1) xuống và nối đúng 1 đường gọn gàng
   const rootBox = boxes.find((b) => b.doi === 1);
   const gapBox = boxes.find((b) => b.id === GAP_6_14_ID);
   if (rootBox && gapBox) {
@@ -1020,7 +1020,7 @@ export function layoutPoster(members: Member[], o: PosterLayoutOptions = {}): Po
   }
   let cur = layoutOnce(members, { ...o, lineGapMm: lineGap });
   if (!cur.fits) cur = base;
-  // Mục 3: chia lại khe dọc từng đời — khe nào có khối kéo đáy xuống sâu
+  // Mục 3: chia lại khe dọc từng đời - khe nào có khối kéo đáy xuống sâu
   // thì nhận đủ để bus cách đáy khối ≥6mm và cách nóc hàng con ≥6mm,
   // phần còn lại chia đều (tổng chiều cao không đổi).
   {

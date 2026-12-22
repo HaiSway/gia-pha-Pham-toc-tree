@@ -292,9 +292,9 @@ export function drawRootScrollBox(
 }
 
 
-/** Vẽ 1 ô thành viên (hoặc băng Đời 6–14) đồng bộ giao diện thẻ trong app:
+/** Vẽ 1 ô thành viên (hoặc băng Đời 6-14) đồng bộ giao diện thẻ trong app:
  *  bo góc, thanh tiêu đề màu "Đời X" (đỏ suất đinh / xanh con gái / xám con dâu),
- *  tên ngắt tiếng sắc nét, năm sinh–mất gọn, gạch ngang mảnh ngăn cách vợ/chồng. */
+ *  tên ngắt tiếng sắc nét, năm sinh-mất gọn, gạch ngang mảnh ngăn cách vợ/chồng. */
 export function drawAppStyleCard(
   ctx: Ctx,
   box: PosterBox,
@@ -521,7 +521,7 @@ export function drawPosterLegendCard(
   const x = isA0 ? 32 : 148;
   const y = isA0 ? 34 : 244; // Đẩy 2 khung trái phải lên 2cm (20mm khổ 240x120cm; 14mm khổ A0)
   const w = isA0 ? 330 : 528;
-  const h = isA0 ? 360 : 478;
+  const h = isA0 ? 382 : 504;
   const r = isA0 ? 4.5 : 6.0;
 
   const roundRect = (rx: number, ry: number, rw: number, rh: number, rr: number) => {
@@ -735,24 +735,32 @@ export function drawPosterLegendCard(
     cy += isA0 ? 0.25 : 0.4;
   }
 
-  cy += isA0 ? 1.8 : 2.6;
+  cy += isA0 ? 1.5 : 2.2;
   ctx.fillStyle = '#991b1b';
   ctx.font = `800 ${secFont}px "Be Vietnam Pro", sans-serif`;
   ctx.fillText('III. Nguyên tắc lập phả và lưu giữ gia phả', textX, cy);
-  cy += lineStep + (isA0 ? 0.4 : 0.6);
-  drawWrapped(
-    '• Con gái và dòng ngoại: Ghi nhận đầy đủ tên các con gái họ Phạm cùng con cháu bên ngoại dưới nhánh người mẹ để lưu giữ tình thân nội - ngoại. Không triển khai tiếp các đời chắt ngoại trong bản in chung để bảo đảm bố cục gọn sáng.',
-    textX, innerW, `500 ${bodyFont}px "Be Vietnam Pro", sans-serif`, bodyColor, lineStep,
-  );
-  drawWrapped(
-    '• Tư liệu thất truyền: Phả ký từ Đời 6 đến Đời 14 hiện bị thất lạc, ghi nhận tại mục "9 ĐỜI THẤT TRUYỀN PHẢ KÝ". Kính mong các cụ và con cháu tiếp tục sưu tầm, đối chiếu, bổ sung để từng bước phục dựng đầy đủ.',
-    textX, innerW, `500 ${bodyFont}px "Be Vietnam Pro", sans-serif`, bodyColor, lineStep,
-  );
+  const p3Font = isA0 ? 3.15 : 4.65;
+  const p3Step = isA0 ? 3.95 : 5.75;
+  cy += p3Step + (isA0 ? 0.3 : 0.5);
+  const principles = [
+    '• Tôn trọng sự thật lịch sử: Việc lập phả căn cứ vào các nguồn tư liệu đã được đối chiếu, xác minh. Không suy diễn hoặc tự ý xác lập quan hệ huyết thống khi chưa đủ căn cứ.',
+    '• Con gái và dòng ngoại: Trân trọng ghi nhận các thành viên nữ cùng con cháu bên ngoại để gìn giữ tình thân nội - ngoại. Bản in chung trình bày dòng ngoại đến đời cháu ngoại; các thế hệ tiếp theo được tiếp tục lưu giữ trong gia phả điện tử.',
+    '• Tư liệu thất truyền: Phả ký từ Đời 6 đến Đời 14 hiện chưa tìm lại được, ghi nhận tại mục "9 ĐỜI THẤT TRUYỀN PHẢ KÝ". Kính mong các bậc cao niên và con cháu tiếp tục sưu tầm, đối chiếu để từng bước phục dựng.',
+    '• Các nhánh chưa nối phả: Những chi, nhánh đã xác định được hậu duệ nhưng chưa đủ căn cứ xác định liên kết với các đời trước được ghi nhận và trình bày riêng, chờ bổ sung tư liệu xác thực.',
+    '• Bổ sung và đính chính: Con cháu các chi có trách nhiệm cung cấp, bổ sung thông tin. Mọi đính chính cần được xem xét, xác minh trước khi cập nhật vào gia phả chính thức.',
+    '• Lưu giữ và kế thừa: Gia phả là di sản chung của dòng họ, được bảo tồn bằng bản in và bản điện tử, trao truyền qua các thế hệ nhằm gìn giữ nguồn cội, gia phong và tình thân nội tộc.',
+  ];
+  for (const item of principles) {
+    drawWrapped(
+      item,
+      textX, innerW, `500 ${p3Font}px "Be Vietnam Pro", sans-serif`, bodyColor, p3Step,
+    );
+  }
 
-  // 3. LỜI TRI ÂN (nâu trầm đậm-nghiêng đồng nhất, "Cụ" viết hoa cho đời 18)
-  cy += isA0 ? 2.2 : 3.2;
+  // 3. LỜI TRI ÂN (đồng bộ nguyên văn với cuốn gia phả in 2026)
+  cy += isA0 ? 1.6 : 2.4;
   const triBoxTop = cy;
-  const triBoxH = Math.max(isA0 ? 48 : 66, (y + h - (isA0 ? 11.5 : 16.5)) - triBoxTop);
+  const triBoxH = Math.max(isA0 ? 48 : 66, (y + h - (isA0 ? 10.5 : 15.0)) - triBoxTop);
   ctx.fillStyle = '#fef9e7';
   ctx.strokeStyle = '#d97706';
   ctx.lineWidth = isA0 ? 0.6 : 0.85;
@@ -762,30 +770,26 @@ export function drawPosterLegendCard(
 
   const triX = textX + (isA0 ? 2.5 : 4.0);
   const triW = innerW - (isA0 ? 5.0 : 8.0);
-  const triHdrFont = `italic 700 ${isA0 ? 4.3 : 6.4}px "Noto Serif", Georgia, serif`;
-  const triFont = `italic 700 ${isA0 ? 3.55 : 5.25}px "Noto Serif", Georgia, serif`;
-  const triStep = isA0 ? 4.7 : 6.8;
+  const triHdrFont = `italic 700 ${isA0 ? 4.0 : 5.9}px "Noto Serif", Georgia, serif`;
+  const triFont = `italic 700 ${isA0 ? 3.1 : 4.6}px "Noto Serif", Georgia, serif`;
+  const triStep = isA0 ? 4.0 : 5.85;
 
-  cy = triBoxTop + (isA0 ? 6.0 : 8.8);
+  cy = triBoxTop + (isA0 ? 5.0 : 7.4);
   ctx.fillStyle = brownWarm;
   ctx.font = triHdrFont;
   ctx.fillText('LỜI TRI ÂN', triX, cy);
-  cy += isA0 ? 5.2 : 7.6;
+  cy += isA0 ? 4.5 : 6.6;
 
-  drawWrapped(
-    'Trân trọng tri ân các bậc cao niên đã gìn giữ tư liệu quý và toàn thể con cháu các chi đã đóng góp công sức, thông tin để hoàn thành bản phả đồ này.',
-    triX, triW, triFont, brownWarm, triStep,
-  );
-  cy += isA0 ? 1.0 : 1.5;
-  drawWrapped(
-    'Phục dựng từ bản Gia phả họ Phạm Tộc dịch Quốc văn tháng 10/2012 (thôn Vân Bảng, xã Liên Minh, huyện Vụ Bản, tỉnh Nam Định - có công sưu tầm của Cụ Phạm Văn Úy và Cụ Phạm Văn Nhận đời 18), đối chiếu thực tế các chi đến năm 2026.',
-    triX, triW, triFont, brownWarm, triStep,
-  );
-  cy += isA0 ? 1.0 : 1.5;
-  drawWrapped(
-    'Biên soạn bởi Gia Đình Cụ Phạm Viết Song - Cụ Phạm Khánh Hội đời 18 theo Phả đồ đã lưu hành, ấn hành năm Bính Ngọ (2026).',
-    triX, triW, triFont, brownWarm, triStep,
-  );
+  const gratitudeParas = [
+    'Trân trọng tri ân các bậc cao niên đã gìn giữ những tư liệu quý báu cùng toàn thể con cháu các chi, nhánh đã đóng góp công sức và thông tin để hoàn thành bản phả đồ này.',
+    'Phả đồ được phục dựng trên cơ sở bản Gia phả họ Phạm Tộc dịch Quốc văn tháng 10 năm 2012 (thôn Vân Bảng, xã Liên Minh, huyện Vụ Bản, tỉnh Nam Định), với công lao sưu tầm của Cụ Phạm Văn Úy và Cụ Phạm Văn Nhận (Đời 18), đồng thời đối chiếu, bổ sung tư liệu thực tế của các chi đến năm 2026.',
+    'Biên soạn bởi gia đình Cụ Phạm Viết Song - Cụ Phạm Khánh Hội (Đời 18), kế thừa phả đồ đã lưu hành, ấn hành năm Bính Ngọ (2026).',
+    'Kính mong các thế hệ con cháu tiếp tục gìn giữ, bổ sung và trao truyền gia phả, để nguồn cội được sáng tỏ, tình thân được bền chặt, gia phong được lưu truyền muôn đời.',
+  ];
+  for (let i = 0; i < gratitudeParas.length; i++) {
+    drawWrapped(gratitudeParas[i], triX, triW, triFont, brownWarm, triStep);
+    if (i < gratitudeParas.length - 1) cy += isA0 ? 0.6 : 0.9;
+  }
 
   // Lời dặn cuối khung
   ctx.textAlign = 'center';
@@ -1045,7 +1049,7 @@ export function drawPoster(
   }
   ctx.setLineDash([]);
 
-  // Ô/khối đồng bộ kiểu thẻ app: Đời 1 cuốn thư đỏ, Đời 2–5 & 15–21 thẻ bo góc có thanh tiêu đề Đời X.
+  // Ô/khối đồng bộ kiểu thẻ app: Đời 1 cuốn thư đỏ, Đời 2-5 & 15-21 thẻ bo góc có thanh tiêu đề Đời X.
   const byId = new Map(members.map((m) => [m.id, m]));
   const labelByDoi = new Map(layout.labels.map((l) => [l.doi, l.text ?? String(l.doi)]));
   for (const box of layout.boxes) {
@@ -1062,7 +1066,7 @@ export function drawPoster(
   for (const label of layout.labels) {
     const { cx, cy } = label;
     const labelStr = label.text ?? String(label.doi);
-    const isRange = labelStr.includes('–');
+    const isRange = labelStr.includes('-');
     ctx.fillStyle = '#b91c1c';
     ctx.beginPath();
     if (isRange) {
